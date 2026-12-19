@@ -1,304 +1,104 @@
 'use strict';
 
 import '../index';
-import { BaseElement } from '@itharbors/ui-core';
 import { registerLine, registerNode, registerGraphOption } from '../manager';
 
 function getAngle(x1: number, y1: number, x2: number, y2: number) {
     const deltaX = x2 - x1;
     const deltaY = y2 - y1;
     const angleRadians = Math.atan2(deltaY, deltaX);
-    const angleDegrees = angleRadians * 180 / Math.PI;
-    return angleDegrees;
+    return (angleRadians * 180) / Math.PI;
 }
 
 registerGraphOption('class-diagram', {
-    backgroundColor: '#2f2f2f',
+    backgroundColor: '#1e1e1e',
+    gridColor: 'rgba(255, 255, 255, 0.05)',
+    gridSize: 40,
 });
 
-// 继承关系：用一个带空心三角形的实线箭头表示，箭头指向父类
-registerLine('class-diagram', 'inheritance', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="inheritance"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-        g[type="inheritance"] > polygon {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
+function createUMLArrowLine(
+    lineType: string,
+    options: { dashed?: boolean; filled?: boolean; diamond?: boolean; tipLength: number },
+) {
+    const { dashed = false, filled = false, diamond = false, tipLength } = options;
+    return {
+        template: /*svg*/`
+            <path class="stroke" d=""></path>
+            <path class="background" d=""></path>
+            <polygon points=""></polygon>
+        `,
+        style: /*css*/`
+            g[type="${lineType}"] > path.stroke {
+                fill: none;
+                stroke: #fafafa;
+                stroke-width: 1px;
+                ${dashed ? 'stroke-dasharray: 5, 5;' : ''}
+            }
+            g[type="${lineType}"] > path.background {
+                fill: none;
+                stroke: transparent;
+                stroke-width: 10px;
+                cursor: pointer;
+            }
+            g[type="${lineType}"] > polygon {
+                fill: ${filled ? '#fafafa' : 'none'};
+                stroke: ${filled ? 'none' : '#fafafa'};
+                stroke-width: 1px;
+            }
+            g[type="${lineType}"][selected] > path.stroke,
+            g[type="${lineType}"]:hover > path.stroke {
+                stroke: var(--ui-color-primary, #1677ff);
+            }
+        `,
+        updateSVGPath($g: SVGGElement, _scale: number, info: any) {
+            info.transform(
+                !info.line.input.param ? 'shortest' : 'normal',
+                !info.line.output.param ? 'shortest' : 'normal',
+            );
+            const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
 
-        const a = 10 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 10 * Math.sin((180 - angle) * Math.PI / 180);
+            const a = tipLength * Math.cos(((180 - angle) * Math.PI) / 180);
+            const b = tipLength * Math.sin(((180 - angle) * Math.PI) / 180);
 
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
+            const dStr = `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`;
+            const $paths = $g.querySelectorAll('path');
+            $paths[0]?.setAttribute('d', dStr);
+            $paths[1]?.setAttribute('d', dStr);
 
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
+            const c1x = info.x2;
+            const c1y = info.y2;
+            const c2x = c1x + 6;
+            const c2y = c1y - 10;
+            const c3x = c1x - 6;
+            const c3y = c1y - 10;
 
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
+            let points: string;
+            if (diamond) {
+                points = `${c1x},${c1y} ${c2x},${c2y} ${c1x},${c1y - 20} ${c3x},${c3y}`;
+            } else if (filled) {
+                points = `${c1x},${c1y} ${c2x},${c2y} ${c1x},${c1y - 6} ${c3x},${c3y}`;
+            } else {
+                points = `${c1x},${c1y} ${c2x},${c2y} ${c3x},${c3y}`;
+            }
 
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
+            const $polygon = $g.querySelector('polygon')!;
+            $polygon.setAttribute('points', points);
+            $polygon.setAttribute(
+                'style',
+                `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`,
+            );
+        },
+    };
+}
 
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
+registerLine('class-diagram', 'inheritance', createUMLArrowLine('inheritance', { tipLength: 10 }));
+registerLine('class-diagram', 'realization', createUMLArrowLine('realization', { dashed: true, tipLength: 10 }));
+registerLine('class-diagram', 'association', createUMLArrowLine('association', { filled: true, tipLength: 6 }));
+registerLine('class-diagram', 'aggregation', createUMLArrowLine('aggregation', { diamond: true, tipLength: 20 }));
+registerLine('class-diagram', 'composition', createUMLArrowLine('composition', { diamond: true, filled: true, tipLength: 20 }));
+registerLine('class-diagram', 'dependency', createUMLArrowLine('dependency', { dashed: true, filled: true, tipLength: 6 }));
 
-// 实现关系：用一个带空心三角形的虚线箭头表示，箭头指向实现的接口
-registerLine('class-diagram', 'realization', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="realization"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-            stroke-dasharray: 5, 5;
-        }
-        g[type="realization"] > polygon {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
-
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
-
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
-
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
-
-        const a = 10 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 10 * Math.sin((180 - angle) * Math.PI / 180);
-
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
-
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
-
-// 关联关系：用一个带实心箭头的实线表示，箭头指向关联的类
-registerLine('class-diagram', 'association', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="association"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-        g[type="association"] > polygon {
-            fill: #fafafa;
-            stroke: none;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
-
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
-
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
-
-        const c4x = c1x;
-        const c4y = c1y - 6;
-
-        const a = 6 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 6 * Math.sin((180 - angle) * Math.PI / 180);
-
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
-
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c4x},${c4y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
-
-// 聚合关系：用一个带空心菱形的实线表示，菱形指向整体，箭头指向局部
-registerLine('class-diagram', 'aggregation', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="aggregation"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-        g[type="aggregation"] > polygon {
-            fill: none;
-            stroke: #fafafa;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
-
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
-
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
-
-        const c4x = c1x;
-        const c4y = c1y - 20;
-
-        const a = 20 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 20 * Math.sin((180 - angle) * Math.PI / 180);
-
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
-
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c4x},${c4y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
-
-// 组合关系：用一个带实心菱形的实线表示，菱形指向整体，箭头指向局部
-registerLine('class-diagram', 'composition', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="composition"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-        }
-        g[type="composition"] > polygon {
-            fill: #fafafa;
-            stroke: none;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
-
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
-
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
-
-        const c4x = c1x;
-        const c4y = c1y - 20;
-
-        const a = 20 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 20 * Math.sin((180 - angle) * Math.PI / 180);
-
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
-
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c4x},${c4y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
-
-// 依赖关系：用一个带箭头的虚线表示，箭头指向被依赖的类
-registerLine('class-diagram', 'dependency', {
-    template: /*svg*/`
-        <path d=""></path>
-        <polygon points=""></polygon>
-    `,
-    style: /*css*/`
-        g[type="dependency"] > path {
-            fill: none;
-            stroke: #fafafa;
-            stroke-width: 1px;
-            stroke-dasharray: 5, 5;
-        }
-        g[type="dependency"] > polygon {
-            fill: #fafafa;
-            stroke: none;
-        }
-    `,
-    updateSVGPath($g, scale, info) {
-        info.transform(
-            !info.line.input.param ? 'shortest' : 'normal',
-            !info.line.output.param ? 'shortest' : 'normal',
-        );
-        const angle = getAngle(info.x1, info.y1, info.x2, info.y2);
-        const c1x = info.x2; // 三角形顶点坐标
-        const c1y = info.y2;
-
-        const c2x = c1x + 6;
-        const c2y = c1y - 10;
-
-        const c3x = c1x - 6;
-        const c3y = c1y - 10;
-
-        const c4x = c1x;
-        const c4y = c1y - 6;
-
-        const a = 6 * Math.cos((180 - angle) * Math.PI / 180);
-        const b = 6 * Math.sin((180 - angle) * Math.PI / 180);
-
-        const $path = $g.querySelector(`path`)!;
-        $path.setAttribute('d', `M${info.x1},${info.y1} L${info.x2 + a},${info.y2 - b}`);
-
-        const $polygon = $g.querySelector(`polygon`)!;
-        $polygon.setAttribute('points', `${c1x},${c1y} ${c2x},${c2y} ${c4x},${c4y} ${c3x},${c3y}`);
-        $polygon.setAttribute('style', `transform-origin: ${c1x}px ${c1y}px; transform: rotate(${angle - 90}deg)`);
-    },
-});
-
-// 节点
+// UML 类图节点（全程使用 textContent 安全渲染泛型签名如 Map<string, Node>）
 registerNode('class-diagram', 'class-node', {
     template: /*html*/`
         <header class="class-name"></header>
@@ -314,105 +114,151 @@ registerNode('class-diagram', 'class-node', {
             <div>Dependency</div>
         </div>
     `,
-
     style: /*css*/`
         :host {
-            background: #2b2b2bcc;
-            border: 1px solid #333;
-            border-radius: 4px;
-            color: #ccc;
-            transition: box-shadow 0.2s, border 0.2s;
+            background: #27272cee;
+            border: 1px solid #484852;
+            border-radius: 6px;
+            color: #e4e4e7;
+            font-size: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: box-shadow 0.2s, border-color 0.2s;
             white-space: nowrap;
+            user-select: none;
+            cursor: grab;
         }
         :host(:hover) {
-            border-color: white;
-            box-shadow: 0px 0px 14px 2px white;
+            border-color: #69b1ff;
+        }
+        :host([selected]) {
+            border-color: #1677ff;
+            box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
         }
         header {
-            background: #227f9b;
-            border-radius: 4px 4px 0 0;
-            padding: 4px 10px;
+            background: #1765ad;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 5px 5px 0 0;
+            padding: 5px 12px;
             text-align: center;
         }
+        :host header:only-child,
+        header {
+            border-radius: 5px;
+        }
         section {
-            min-height: 20px;
-            border-left: 1px solid #666;
-            border-right: 1px solid #666;
-            border-bottom: 1px solid #666;
-            padding: 4px 0;
+            border-top: 1px solid #3f3f46;
+            padding: 5px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            color: #d4d4d8;
+        }
+        section:empty {
+            display: none;
         }
         section > div {
-            padding: 2px 10px;
+            padding: 2px 12px;
         }
         .menu {
             position: absolute;
-            left: 0;
+            left: 100%;
             top: 0;
-            background: #2b2b2bcc;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+            margin-left: 6px;
+            background: #1f1f24;
+            border: 1px solid #52525b;
+            border-radius: 6px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+            overflow: hidden;
         }
         .menu > div {
-            padding: 4px 10px;
-            border-bottom: 1px solid #ccc;
+            padding: 6px 12px;
+            border-bottom: 1px solid #32323a;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .menu > div:hover {
+            background: #1677ff;
+            color: #ffffff;
         }
         .menu > div:last-child {
             border: none;
         }
     `,
+    onInit() {
+        const $menu = this.shadowRoot!.querySelector('.menu') as HTMLElement;
 
-    onInit(details) {
-        const $menu = this.shadowRoot!.querySelector('.menu')!;
-        this.shadowRoot!.querySelector('.class-name')!.innerHTML = details.name;
-
-        this.addEventListener('mousedown', (event) => {
+        this.addEventListener('pointerdown', (event: PointerEvent) => {
             event.stopPropagation();
             event.preventDefault();
 
             if (event.button === 0) {
-                this.startMove();
+                if (this.hasConnect()) {
+                    this.startConnect('', undefined, undefined, undefined, event);
+                    return;
+                }
+                const additive = Boolean(event.metaKey || event.ctrlKey);
+                if (!this.hasAttribute('selected')) {
+                    this.select({ clearLines: !additive, clearNodes: !additive });
+                }
+                this.startMove(event);
                 return;
             }
 
             if (this.hasConnect()) {
-                this.startConnect('');
+                this.startConnect('', undefined, undefined, undefined, event);
                 return;
             }
+
             $menu.removeAttribute('hidden');
-            function mousedown(event: MouseEvent) {
+            const closeMenu = () => {
                 $menu.setAttribute('hidden', '');
-                document.removeEventListener('mousedown', mousedown, true);
+                if (typeof document !== 'undefined') {
+                    document.removeEventListener('pointerdown', closeMenu, true);
+                }
+            };
+            if (typeof document !== 'undefined') {
+                document.addEventListener('pointerdown', closeMenu, true);
             }
-            document.addEventListener('mousedown', mousedown, true);
         });
 
-        $menu.addEventListener('mousedown', (event) => {
+        $menu.addEventListener('pointerdown', (event: PointerEvent) => {
             event.stopPropagation();
             event.preventDefault();
-            const type = (event.target! as HTMLDivElement).innerHTML.toLocaleLowerCase();
-
-            this.startConnect(type);
+            const type = ((event.target as HTMLElement)?.textContent || '').trim().toLowerCase();
+            $menu.setAttribute('hidden', '');
+            if (type) {
+                this.startConnect(type, undefined, undefined, undefined, event);
+            }
         });
     },
     onUpdate(details) {
-        const updateHTML = (type: string, list: string[]) => {
+        const $header = this.shadowRoot!.querySelector('.class-name');
+        if ($header) {
+            $header.textContent = details && details.name !== undefined ? String(details.name) : '';
+        }
+
+        const renderSectionList = (selector: string, list: unknown) => {
+            const $container = this.shadowRoot!.querySelector(selector);
+            if (!$container) {
+                return;
+            }
+            if (typeof $container.replaceChildren === 'function') {
+                $container.replaceChildren();
+            } else {
+                $container.textContent = '';
+            }
             if (!Array.isArray(list)) {
                 return;
             }
-            let HTML = ``;
             for (const item of list) {
-            HTML += `<div>${item}</div>`;
+                const row = document.createElement('div');
+                row.textContent = String(item ?? '');
+                $container.appendChild(row);
             }
-            this.shadowRoot!.querySelector(`.${type}`)!.innerHTML = HTML;
-        }
-        this.data.addPropertyListener('details', (details) => {
-            updateHTML('property', details.property);
-        });
-        updateHTML('property', details.property);
+        };
 
-        this.data.addPropertyListener('details', (details) => {
-            updateHTML('function', details.function);
-        });
-        updateHTML('function', details.function);
+        renderSectionList('.property', details?.property);
+        renderSectionList('.function', details?.function);
     },
 });

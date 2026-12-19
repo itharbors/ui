@@ -3,157 +3,165 @@
 import type { GraphNodeElement } from '../graph-node';
 import type { GraphElement } from '../index';
 import type { NodeInfo, LineInfo, GraphOption } from '../../interface';
-import type { BaseElement } from '@itharbors/ui-core';
+import type { GeometryCache } from './geometry';
 
-import { getParamElementOffset, requestAnimtionFrameThrottling } from '../utils';
+import { getParamElementOffset } from '../utils';
 import { ParamConnectData } from './data';
-import { queryLine } from '../../manager';
-import { MoveNodeDetail, SelectLineDetail, UnselectLineDetail, SelectNodeDetail, UnselectNodeDetail, InterruptMoveNodeDetail, LineSelectedDetail, LineUnselectedDetail, NodeSelectedDetail, NodeUnselectedDetail, NodePositionChangedDetail } from '../event-interface';
+import { queryGraphOption, queryLine } from '../../manager';
+import type {
+    MoveNodeDetail,
+    SelectLineDetail,
+    UnselectLineDetail,
+    SelectNodeDetail,
+    UnselectNodeDetail,
+    NodePositionChangedDetail,
+} from '../event-interface';
 
 export const nodeElementMap: WeakMap<NodeInfo, GraphNodeElement> = new WeakMap();
 
-export function resizeCanvas($elem: GraphElement, $canvas: HTMLCanvasElement, box: {width: number, height: number}) {
-    $canvas.setAttribute('width', box.width + '');
-    $canvas.setAttribute('height', box.height + '');
+/**
+ * 按 window.devicePixelRatio 调整 Canvas 物理像素缓冲区，确保 Retina 高分屏网格锐利
+ */
+export function resizeCanvas(
+    $elem: GraphElement,
+    $canvas: HTMLCanvasElement,
+    ctx: CanvasRenderingContext2D | null,
+    box: { width: number; height: number },
+): void {
+    const dpr =
+        typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && window.devicePixelRatio > 0
+            ? window.devicePixelRatio
+            : 1;
+
+    const cssWidth = Math.max(0, box.width || 0);
+    const cssHeight = Math.max(0, box.height || 0);
+    const physWidth = Math.max(1, Math.round(cssWidth * dpr));
+    const physHeight = Math.max(1, Math.round(cssHeight * dpr));
+
+    if ($canvas.width !== physWidth) {
+        $canvas.width = physWidth;
+        $canvas.setAttribute('width', String(physWidth));
+    }
+    if ($canvas.height !== physHeight) {
+        $canvas.height = physHeight;
+        $canvas.setAttribute('height', String(physHeight));
+    }
+
+    if (ctx && typeof ctx.setTransform === 'function') {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
 
     const calibration = $elem.data.getProperty('calibration');
-    calibration.x = box.width / 2;
-    calibration.y = box.height / 2;
-    $elem.data.emitProperty('calibration', calibration, calibration);
-};
+    calibration.x = cssWidth / 2;
+    calibration.y = cssHeight / 2;
+}
 
-export function renderMesh($elem: GraphElement, ctx: CanvasRenderingContext2D, box: {width: number, height: number}, offset: {x: number, y: number}, scale: number, option: GraphOption) {
-    $elem.setAttribute('style', `--background-color: ${option.backgroundColor};`);
-    const step = (option.gridSize || 50) * scale;
+function readThemeVar($elem: HTMLElement, varName: string, fallback: string): string {
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        try {
+            const val = window.getComputedStyle($elem).getPropertyValue(varName);
+            if (val && val.trim()) {
+                return val.trim();
+            }
+        } catch {
+            // ignore in mock DOM
+        }
+    }
+    return fallback;
+}
+
+/**
+ * 渲染无限画布网格与原点基准轴（默认接入 @itharbors/ui-core 明暗双主题令牌）
+ */
+export function renderMesh(
+    $elem: GraphElement,
+    ctx: CanvasRenderingContext2D | null,
+    box: { width: number; height: number },
+    offset: { x: number; y: number },
+    scale: number,
+    option: GraphOption,
+): void {
+    if (option.backgroundColor) {
+        if ($elem.style && typeof $elem.style.setProperty === 'function') {
+            $elem.style.setProperty('--background-color', option.backgroundColor);
+        } else {
+            $elem.setAttribute('style', `--background-color: ${option.backgroundColor};`);
+        }
+    } else if ($elem.style && typeof $elem.style.removeProperty === 'function') {
+        $elem.style.removeProperty('--background-color');
+    }
+
+    if (!ctx || box.width <= 0 || box.height <= 0) {
+        return;
+    }
 
     ctx.clearRect(0, 0, box.width, box.height);
-    if (option.gridColor || option.gridSize) {
-        const center = {
-            x: Math.round(box.width / 2) + 0.5 + offset.x,
-            y: Math.round(box.height / 2) + 0.5 + offset.y,
-        };
 
-        if (option.showOriginPoint) {
-            ctx.beginPath();
-            ctx.fillStyle = option.originPointColor || '#ccc';
-            ctx.arc(center.x, center.y, 5 * scale, 0, 2 * Math.PI, true);
-            ctx.fill();
-            ctx.closePath();
-        }
+    const baseGridSize = option.gridSize ?? 50;
+    if (baseGridSize <= 0) {
+        return;
+    }
 
+    const step = baseGridSize * scale;
+    const gridColor = option.gridColor || readThemeVar($elem, '--ui-color-grid', '#3a3a3a');
+    const originColor = option.originPointColor || readThemeVar($elem, '--ui-color-text-secondary', '#8c8c8c');
+
+    const center = {
+        x: Math.round(box.width / 2) + 0.5 + offset.x,
+        y: Math.round(box.height / 2) + 0.5 + offset.y,
+    };
+
+    if (step >= 4) {
         ctx.beginPath();
 
+        const startX = ((center.x % step) + step) % step;
+        for (let x = startX; x <= box.width; x += step) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, box.height);
+        }
+
+        const startY = ((center.y % step) + step) % step;
+        for (let y = startY; y <= box.height; y += step) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(box.width, y);
+        }
+
+        ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
+        ctx.stroke();
+    }
 
-        ctx.fill();
-
+    if (option.showOriginPoint) {
+        ctx.beginPath();
         ctx.moveTo(center.x, 0);
         ctx.lineTo(center.x, box.height);
-
         ctx.moveTo(0, center.y);
         ctx.lineTo(box.width, center.y);
-
-        ctx.closePath();
-        ctx.strokeStyle = option.originPointColor || '#ccc';
+        ctx.strokeStyle = originColor;
         ctx.lineWidth = 1;
         ctx.stroke();
 
         ctx.beginPath();
-
-        let x = center.x;
-        do {
-            x = x - step;
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, box.height);
-        } while (x > 0);
-
-        x = center.x;
-        do {
-            x = x + step;
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, box.height);
-        } while (x < box.width);
-
-        let y = center.y;
-        do {
-            y = y - step;
-            ctx.moveTo(0, y);
-            ctx.lineTo(box.width, y);
-        } while (y > 0);
-
-        y = center.y;
-        do {
-            y = y + step;
-            ctx.moveTo(0, y);
-            ctx.lineTo(box.width, y);
-        } while (y < box.height);
-
-        ctx.closePath();
-        ctx.strokeStyle =  option.gridColor || '#666';
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.fillStyle = originColor;
+        ctx.arc(center.x, center.y, Math.max(3, 5 * scale), 0, 2 * Math.PI, true);
+        ctx.fill();
     }
-};
+}
 
-const refreshFlag = new Set();
-export const renderNodes = requestAnimtionFrameThrottling(_renderNodes);
-function _renderNodes($elem: GraphElement, offset: {x: number, y: number}, scale: number) {
-    const $nodes = $elem.shadowRoot!.querySelectorAll('#nodes > v-graph-node');
-    const nodes = $elem.data.getProperty('nodes');
-    const graphType = $elem.data.getAttribute('type') || 'default';
-
-    const $root = $elem.shadowRoot!.querySelector('#nodes')!;
-
-    // 循环已有的 HTML 节点
-    for (let i = 0; i < $nodes.length; i++) {
-        const $node = $nodes[i] as BaseElement;
-        const uuid = $node.getAttribute('node-uuid') || '';
-        const node = nodes[uuid];
-
-        refreshFlag.add(uuid);
-        if (!node) {
-            // 删除数据不存在的 HTML 节点
-            $node.remove();
-        } else {
-            // 更新已存在的节点内的数据
-            $node.data.setAttribute('node-uuid', uuid);
-            $node.data.setProperty('scale', Math.floor(scale * 100) / 100);
-            $node.data.setProperty('graphType', graphType);
-            $node.data.setProperty('type', node.type);
-            $node.data.setProperty('position', node.position);
-            $node.data.setProperty('details', node.details);
-        }
-    }
-
-    // 循环 nodes 数据，新增数据的话，创建新节点
-    for (const uuid in nodes) {
-        const node = nodes[uuid];
-        if (!node || refreshFlag.has(uuid)) {
-            continue;
-        }
-        const $node = document.createElement('v-graph-node') as GraphNodeElement;
-        // 关联数据
-        nodeElementMap.set(node, $node);
-        $root.appendChild($node);
-
-        $node.data.setAttribute('node-uuid', uuid);
-        $node.data.setProperty('scale', Math.floor(scale * 100) / 100);
-        $node.data.setProperty('graphType', graphType);
-        $node.data.setProperty('type', node.type);
-        $node.data.setProperty('position', node.position);
-        $node.data.setProperty('details', node.details);
-
-        $node.data.addPropertyListener('position', (reOffset) => {
-            node.position = reOffset;
-            const scale = $elem.data.getProperty('scale');
-            renderNodes($elem, offset, scale);
-            renderLines($elem, offset, scale);
-        });
-    }
-    refreshFlag.clear();
-};
-
-export function renderLine(graphType: string, $line: SVGGElement, line: LineInfo, lines: { [key: string]: LineInfo | undefined }, nodes: { [key: string]: NodeInfo | undefined }, scale: number) {
+/**
+ * 基于 GeometryCache 零回流计算并更新单条 SVG 连线路径
+ */
+export function renderLine(
+    graphType: string,
+    $line: SVGGElement,
+    line: LineInfo,
+    lines: { [key: string]: LineInfo | undefined },
+    nodes: { [key: string]: NodeInfo | undefined },
+    scale: number,
+    geometryCache?: GeometryCache,
+): void {
+    const isFakeA = Boolean(line.input.__fake);
+    const isFakeB = Boolean(line.output.__fake);
     const nodeA = line.input.__fake || nodes[line.input.node];
     const nodeB = line.output.__fake || nodes[line.output.node];
 
@@ -161,445 +169,437 @@ export function renderLine(graphType: string, $line: SVGGElement, line: LineInfo
         return;
     }
 
-    const $nodeA = nodeElementMap.get(nodeA);
-    const $nodeB = nodeElementMap.get(nodeB);
+    const $nodeA = isFakeA ? undefined : nodeElementMap.get(nodeA);
+    const $nodeB = isFakeB ? undefined : nodeElementMap.get(nodeB);
 
-    const d = new ParamConnectData(line, scale, $nodeA, $nodeB, nodeA, nodeB);
+    const geomA = isFakeA
+        ? { width: 0, height: 0 }
+        : geometryCache?.getNodeGeometry(line.input.node);
+    const geomB = isFakeB
+        ? { width: 0, height: 0 }
+        : geometryCache?.getNodeGeometry(line.output.node);
 
-    let flagA = false;
-    if ($nodeA && line.input.param) {
-        const offset = getParamElementOffset($nodeA, `v-graph-node-param[name="${line.input.param}"]`);
-        if (offset) {
-            flagA = true;
-            d.x1 += offset.x / scale;
-            d.y1 += offset.y / scale;
-            d.r1 = offset.role;
+    const d = new ParamConnectData(line, scale, $nodeA, $nodeB, nodeA, nodeB, geomA, geomB);
+
+    if (!isFakeA && line.input.param) {
+        const cachedPortA = geometryCache?.getPortGeometry(line.input.node, line.input.param);
+        if (cachedPortA && !cachedPortA.hidden) {
+            d.x1 += cachedPortA.x;
+            d.y1 += cachedPortA.y;
+            d.r1 = cachedPortA.role;
+        } else if ($nodeA) {
+            const offset = getParamElementOffset($nodeA, `v-graph-node-param[name="${line.input.param}"]`);
+            if (offset) {
+                d.x1 += offset.x / (scale || 1);
+                d.y1 += offset.y / (scale || 1);
+                d.r1 = offset.role;
+            }
         }
     }
 
-    let flagB = false;
-    if ($nodeB && line.output.param) {
-        const offset = getParamElementOffset($nodeB, `v-graph-node-param[name="${line.output.param}"]`);
-        if (offset) {
-            flagB = true;
-            d.x2 += offset.x / scale;
-            d.y2 += offset.y / scale;
-            d.r2 = offset.role;
+    if (!isFakeB && line.output.param) {
+        const cachedPortB = geometryCache?.getPortGeometry(line.output.node, line.output.param);
+        if (cachedPortB && !cachedPortB.hidden) {
+            d.x2 += cachedPortB.x;
+            d.y2 += cachedPortB.y;
+            d.r2 = cachedPortB.role;
+        } else if ($nodeB) {
+            const offset = getParamElementOffset($nodeB, `v-graph-node-param[name="${line.output.param}"]`);
+            if (offset) {
+                d.x2 += offset.x / (scale || 1);
+                d.y2 += offset.y / (scale || 1);
+                d.r2 = offset.role;
+            }
         }
     }
 
     const lineAdapter = queryLine(graphType, line.type);
     lineAdapter.updateSVGPath($line, scale, d, line, lines);
-};
+}
 
-export const renderLines = requestAnimtionFrameThrottling(_renderLines);
-function _renderLines($elem: GraphElement, offset: {x: number, y: number }, scale: number) {
-    const $root = $elem.shadowRoot!.querySelector('#lines')!;
-    if ($root.hasAttribute('hidden')) {
-        return;
-    }
+/**
+ * 获取指针事件相对 <v-graph> 左上角的稳定画布屏幕坐标 (sx, sy)
+ */
+export function getCanvasRelativePoint(
+    $elem: GraphElement,
+    event: { clientX?: number; clientY?: number; pageX?: number; pageY?: number },
+): { x: number; y: number } {
+    const rect =
+        typeof $elem.getBoundingClientRect === 'function'
+            ? $elem.getBoundingClientRect()
+            : { left: 0, top: 0 };
+    const cx = typeof event.clientX === 'number' ? event.clientX : event.pageX || 0;
+    const cy = typeof event.clientY === 'number' ? event.clientY : event.pageY || 0;
+    return {
+        x: cx - (rect.left || 0),
+        y: cy - (rect.top || 0),
+    };
+}
 
-    const graphType = $elem.data.getAttribute('type') || 'default';
-    const lines = $elem.data.getProperty('lines');
-    const nodes = $elem.data.getProperty('nodes');
-    const $lines = $elem.shadowRoot!.querySelectorAll('#lines > g[line-uuid]');
+/**
+ * 绑定画布级 PointerEvent 交互：
+ * - 框选（左键空白）
+ * - 平移（中键 / 右键 / Space + 左键，连线全程常驻可见）
+ * - 光标中心缩放（Zoom-to-Cursor）
+ * - 节点拖拽（支持网格吸附 snapToGrid 与邻接边增量实时更新，不再隐藏 #lines）
+ */
+export function bindEventListener($elem: GraphElement, signal: AbortSignal): void {
+    const docTarget: EventTarget | undefined =
+        typeof document !== 'undefined' && typeof document.addEventListener === 'function'
+            ? document
+            : undefined;
 
-    const refreshFlag = new Set();
-    for (let i = 0; i < $lines.length; i++) {
-        const $line = $lines[i] as SVGPathElement;
-        const uuid = $line.getAttribute('line-uuid') || '';
-        const line = lines[uuid];
-
-        refreshFlag.add(uuid);
-        if (!line) {
-            // 删除数据不存在的 HTML 节点
-            $line.remove();
-        } else {
-            // 更新已存在的节点内的数据
-            $line.setAttribute('line-uuid', uuid);
-            renderLine(graphType, $line, line, lines, nodes, scale);
-        }
-    }
-
-
-    // 循环 nodes 数据，新增数据的话，创建新节点
-    for (const uuid in lines) {
-        const line = lines[uuid];
-        if (!line || refreshFlag.has(uuid)) {
-            continue;
-        }
-        const $line = document.createElementNS('http://www.w3.org/2000/svg', 'g') as SVGGElement;
-        $line.setAttribute('line-uuid', uuid);
-        const lineAdapter = queryLine(graphType, line.type);
-
-        $line.addEventListener('click', (event) => {
-            event.preventDefault();
+    // 阻止画布内默认浏览器右键菜单
+    $elem.shadowRoot.addEventListener(
+        'contextmenu',
+        (event) => {
             event.stopPropagation();
+            event.preventDefault();
+        },
+        { signal },
+    );
 
-            const custom = new CustomEvent<SelectLineDetail>('select-line', {
-                bubbles: false,
-                cancelable: false,
-                detail: {
-                    target: $line,
-                },
-            });
-            ($line.getRootNode() as ShadowRoot).dispatchEvent(custom);
-        });
-
-        const $style = $elem.shadowRoot!.querySelector(`style[line-type="${line.type}"]`);
-        if (!$style) {
-            const $style = document.createElement('style');
-            $style.setAttribute('line-type', line.type);
-            $style.innerHTML = lineAdapter.style;
-            $elem.shadowRoot.appendChild($style);
-        }
-
-        $line.setAttribute('type', line.type);
-        $line.innerHTML = lineAdapter.template;
-        renderLine(graphType, $line, line, lines, nodes, scale);
-        $root.appendChild($line);
-    }
-};
-
-export function bindEventListener($elem: GraphElement) {
-
-    function selectLine($g: SVGGElement) {
-        $g.setAttribute('selected', '');
-        $elem.__selectLines__.add($g);
-        const lineMap = $elem.getProperty('lines');
-        const uuid = $g.getAttribute('line-uuid');
-        if (uuid) {
-            const line = lineMap[uuid];
-            line && $elem.dispatch<LineSelectedDetail>('line-selected', {
-                cancelable: false,
-                bubbles: false,
-                detail: {
-                    line,
-                },
-            });
-        }
-    }
-    function unselectLine($g: SVGGElement) {
-        if ($g.hasAttribute('selected')) {
-            $g.removeAttribute('selected');
-            $elem.__selectLines__.delete($g);
-            const lineMap = $elem.getProperty('lines');
-            const uuid = $g.getAttribute('line-uuid');
-            if (uuid) {
-                const line = lineMap[uuid];
-                line && $elem.dispatch<LineUnselectedDetail>('line-unselected', {
-                    cancelable: false,
-                    bubbles: false,
-                    detail: {
-                        line,
-                    },
-                });
-            }
-        }
-    }
-
-    // 阻止右键菜单
-    $elem.shadowRoot.addEventListener('contextmenu', (event) => {
-        event.stopPropagation();
-        event.preventDefault();
-    });
-
-    // 处理选中 line 的情况
-    $elem.shadowRoot.addEventListener('select-line', (event) => {
-        const cEvent = event as CustomEvent<SelectLineDetail>;
-        if (!(event as MouseEvent).metaKey && !(event as MouseEvent).ctrlKey) {
-            $elem.clearAllBlockSelected();
+    // 内部协调事件：连线选中/取消选中
+    $elem.shadowRoot.addEventListener(
+        'select-line',
+        (event) => {
+            const cEvent = event as CustomEvent<SelectLineDetail>;
+            const additive = Boolean(cEvent.detail.additive);
+            $elem._handleInternalSelectLine(cEvent.detail.target, additive);
+        },
+        { signal },
+    );
+    $elem.shadowRoot.addEventListener(
+        'unselect-line',
+        (event) => {
+            const cEvent = event as CustomEvent<UnselectLineDetail>;
+            $elem._handleInternalUnselectLine(cEvent.detail.target);
+        },
+        { signal },
+    );
+    $elem.shadowRoot.addEventListener(
+        'clear-select-line',
+        () => {
             $elem.clearAllLineSelected();
-        }
-        selectLine(cEvent.detail.target);
-    });
-    $elem.shadowRoot.addEventListener('unselect-line', (event) => {
-        const cEvent = event as CustomEvent<UnselectLineDetail>;
-        unselectLine(cEvent.detail.target);
-    });
-    $elem.shadowRoot.addEventListener('clear-select-line', (event) => {
-        $elem.clearAllLineSelected();
-    });
+        },
+        { signal },
+    );
 
-    // 处理选中 node 的情况
-    $elem.shadowRoot.addEventListener('select-node', (event) => {
-        const cEvent = event as CustomEvent<SelectNodeDetail>;
-        const $node = cEvent.detail.target;
-        $node.setProperty('selected', true);
-
-        if (cEvent.detail.clearLines) {
-            $elem.clearAllLineSelected();
-        }
-        if (cEvent.detail.clearNodes) {
+    // 内部协调事件：节点选中/取消选中
+    $elem.shadowRoot.addEventListener(
+        'select-node',
+        (event) => {
+            const cEvent = event as CustomEvent<SelectNodeDetail>;
+            $elem._handleInternalSelectNode(
+                cEvent.detail.target,
+                cEvent.detail.clearNodes,
+                cEvent.detail.clearLines,
+            );
+        },
+        { signal },
+    );
+    $elem.shadowRoot.addEventListener(
+        'unselect-node',
+        (event) => {
+            const cEvent = event as CustomEvent<UnselectNodeDetail>;
+            $elem._handleInternalUnselectNode(cEvent.detail.target);
+        },
+        { signal },
+    );
+    $elem.shadowRoot.addEventListener(
+        'clear-select-node',
+        () => {
             $elem.clearAllBlockSelected();
-        }
+        },
+        { signal },
+    );
 
-        const nodeMap = $elem.getProperty('nodes');
-        const uuid = $node.getAttribute('node-uuid');
-        if (uuid) {
-            const node = nodeMap[uuid];
-            node && $elem.dispatch<NodeSelectedDetail>('node-selected', {
-                cancelable: false,
-                bubbles: false,
-                detail: {
-                    node,
-                },
-            });
-        }
-    });
-    $elem.shadowRoot.addEventListener('unselect-node', (event) => {
-        const cEvent = event as CustomEvent<UnselectNodeDetail>;
-        const $node = cEvent.detail.target;
-        $node.setProperty('selected', false);
-
-        const nodeMap = $elem.getProperty('nodes');
-        const uuid = $node.getAttribute('node-uuid');
-        if (uuid) {
-            const node = nodeMap[uuid];
-            node && $elem.dispatch<NodeUnselectedDetail>('node-unselected', {
-                cancelable: false,
-                bubbles: false,
-                detail: {
-                    node,
-                },
-            });
-        }
-    });
-    $elem.shadowRoot.addEventListener('clear-select-node', (event) => {
-        $elem.clearAllBlockSelected();
-    });
-
-    $elem.addEventListener('mousedown', (event) => {
-        if ($elem.hasConnect()) {
-            $elem.stopConnect();
-            return;
-        }
-        switch (event.button) {
-            // 框选
-            case 0: {
-                // event.stopPropagation();
-                // event.preventDefault();
-
-                const selectBox = $elem.data.getProperty('selectBox');
-                // const offset = $elem.data.getProperty('offset');
-                const startPoint = {
-                    x: event.pageX,
-                    y: event.pageY,
-                };
-                selectBox.x = event.offsetX;
-                selectBox.y = event.offsetY;
-
-                const mousemove = (event: MouseEvent) => {
-                    const scale = $elem.data.getProperty('scale');
-                    const point = {
-                        x: event.pageX - startPoint.x,
-                        y: event.pageY - startPoint.y,
-                    }
-
-                    const reSelectBox = {
-                        x: selectBox.x,
-                        y: selectBox.y,
-                        w: point.x,
-                        h: point.y,
-                    };
-                    if (reSelectBox.w < 0) {
-                        reSelectBox.x += reSelectBox.w;
-                        reSelectBox.w = -reSelectBox.w;
-                    }
-                    if (reSelectBox.h < 0) {
-                        reSelectBox.y += reSelectBox.h;
-                        reSelectBox.h = -reSelectBox.h;
-                    }
-
-                    $elem.data.setProperty('selectBox', reSelectBox);
+    // 画布空白处指针按下：框选 或 平移（Space+左键 / 中键 / 右键）
+    $elem.addEventListener(
+        'pointerdown',
+        (event: PointerEvent) => {
+            if (typeof $elem.focus === 'function') {
+                try {
+                    $elem.focus({ preventScroll: true });
+                } catch {
+                    // ignore in mock DOM
                 }
-                const mouseup = (event: MouseEvent) => {
-                    if (event.pageX !== startPoint.x || event.pageY !== startPoint.y) {
-                        event.stopPropagation();
-                        event.preventDefault();
-                    }
-                    document.removeEventListener('mousemove', mousemove);
-                    document.removeEventListener('mouseup', mouseup, true);
-                    const reSelectBox = { x: 0, y: 0, w: 0, h: 0 };
-                    $elem.data.setProperty('selectBox', reSelectBox);
-                }
-                document.addEventListener('mousemove', mousemove);
-                document.addEventListener('mouseup', mouseup, true);
-                break;
             }
 
-            // 拖拽移动整个画布
-            case 1:
-            case 2: {
-                // event.stopPropagation();
-                // event.preventDefault();
-
-                const offset = $elem.data.getProperty('offset');
-                const start = {
-                    x: offset.x,
-                    y: offset.y,
-                };
-                const point = {
-                    x: event.pageX,
-                    y: event.pageY,
-                };
-
-                const $root = $elem.shadowRoot!.querySelector('#lines')!;
-                $root.setAttribute('hidden', '');
-
-                const mousemove = (event: MouseEvent) => {
-                    start.x = event.pageX - point.x;
-                    start.y = event.pageY - point.y;
-                    const reOffset = {
-                        x: offset.x + start.x,
-                        y: offset.y + start.y,
-                    };
-                    $elem.data.setProperty('offset', reOffset);
-                }
-                const mouseup = (event: MouseEvent) => {
-                    $root.removeAttribute('hidden');
-                    if (event.pageX !== point.x || event.pageY !== point.y) {
-                        event.stopPropagation();
-                        event.preventDefault();
-                    }
-                    document.removeEventListener('mousemove', mousemove);
-                    document.removeEventListener('mouseup', mouseup, true);
-                }
-                document.addEventListener('mousemove', mousemove);
-                document.addEventListener('mouseup', mouseup, true);
-                break;
-            }
-
-        }
-
-    });
-
-    // 鼠标滚轮
-    $elem.addEventListener('wheel', (event) => {
-        event.stopPropagation();
-        event.preventDefault();
-        const delta = event.deltaY > 0 ? 0.05 : -0.05;
-        let scale = $elem.data.getProperty('scale');
-        scale += delta;
-        scale = Math.min(2, Math.max(0.2, scale));
-        $elem.data.setProperty('scale', Math.floor(scale * 100) / 100);
-    });
-
-    // 拖拽节点
-    $elem.shadowRoot.addEventListener('move-node', (event) => {
-        const cEvent = event as CustomEvent<MoveNodeDetail>;
-        const $nodeInfoList = $elem.getSelectedNodeList();
-
-        if ($nodeInfoList.length === 0 && cEvent.detail.node) {
-            const nodes = $elem.data.getProperty('nodes');
-            const uuid = cEvent.detail.node.getAttribute('node-uuid') || '';
-            const node = nodes[uuid];
-            if (node) {
-                $nodeInfoList.push({
-                    id: uuid,
-                    target: node,
-                });
-            }
-        }
-        
-        let t = false;
-        let at = false;
-
-        const $root = $elem.shadowRoot!.querySelector('#lines')!;
-        $root.setAttribute('hidden', '');
-
-        const scale = $elem.getProperty('scale');
-        const mousemove = (event: MouseEvent) => {
-            if (!t) {
-                const scale = $elem.getProperty('scale');
-                $nodeInfoList.forEach((info) => {
-                    const $node = nodeElementMap.get(info.target)!;
-                    $node.setAttribute('moving', '');
-                    const position = $node.getProperty('position');
-                    const moveStartPoint = $node.getProperty('moveStartPoint');
-                    moveStartPoint.x = position.x * scale;
-                    moveStartPoint.y = position.y * scale;
-                    moveStartPoint.pageX = event.pageX;
-                    moveStartPoint.pageY = event.pageY;
-                });
-                t = true;
-            }
-
-            if (at === true) {
+            // Click-to-Connect 预览态下点击画布空白处 -> 取消连线
+            if ($elem.hasConnect()) {
+                $elem.stopConnect();
                 return;
             }
-            at = true;
-            requestAnimationFrame(() => {
-                at = false;
-                const scale = $elem.getProperty('scale');
-                $nodeInfoList.forEach((info) => {
-                    const $node = nodeElementMap.get(info.target)!;
-                    const moveStartPoint = $node.getProperty('moveStartPoint');
-                    const reOffset = {
-                        x: (moveStartPoint.x + (event.pageX - moveStartPoint.pageX)) / scale,
-                        y: (moveStartPoint.y + (event.pageY - moveStartPoint.pageY)) / scale,
-                    };
-                    $node.setProperty('position', reOffset);
-                });
-            });
-        }
-        const mouseup = (event: MouseEvent) => {
-            const scale = $elem.getProperty('scale');
-            const offset = $elem.getProperty('offset');
-            if (t) {
-                $nodeInfoList.forEach((info) => {
-                    const $node = nodeElementMap.get(info.target)!;
-                    $node.setAttribute('moving', '');
-                    const moveStartPoint = $node.getProperty('moveStartPoint');
-                    
-                    const offset = {
-                        x: event.pageX - moveStartPoint.pageX,
-                        y: event.pageY - moveStartPoint.pageY,
-                    };
-                    const reOffset = {
-                        x: (moveStartPoint.x + offset.x) / scale,
-                        y: (moveStartPoint.y + offset.y) / scale,
-                    };
-                    $node.setProperty('position', reOffset);
+
+            const button = typeof event.button === 'number' ? event.button : 0;
+            const isPanGesture = button === 1 || button === 2 || (button === 0 && $elem.isSpacePressed());
+
+            if (isPanGesture) {
+                if (!docTarget) {
+                    return;
+                }
+                const initialOffset = { ...$elem.data.getProperty('offset') };
+                const startClientX = event.clientX ?? event.pageX ?? 0;
+                const startClientY = event.clientY ?? event.pageY ?? 0;
+
+                const onPointerMove = (moveEvt: Event) => {
+                    const pe = moveEvt as PointerEvent;
+                    const cx = pe.clientX ?? pe.pageX ?? 0;
+                    const cy = pe.clientY ?? pe.pageY ?? 0;
+                    $elem.data.setProperty('offset', {
+                        x: initialOffset.x + (cx - startClientX),
+                        y: initialOffset.y + (cy - startClientY),
+                    });
+                };
+
+                const onPointerUp = (upEvt: Event) => {
+                    const pe = upEvt as PointerEvent;
+                    const cx = pe.clientX ?? pe.pageX ?? 0;
+                    const cy = pe.clientY ?? pe.pageY ?? 0;
+                    if (cx !== startClientX || cy !== startClientY) {
+                        upEvt.stopPropagation();
+                        upEvt.preventDefault();
+                    }
+                    docTarget.removeEventListener('pointermove', onPointerMove);
+                    docTarget.removeEventListener('pointerup', onPointerUp, true);
+                };
+
+                docTarget.addEventListener('pointermove', onPointerMove, { signal });
+                docTarget.addEventListener('pointerup', onPointerUp, { capture: true, signal });
+                return;
+            }
+
+            // 左键框选
+            if (button === 0 && docTarget) {
+                const startLocal = getCanvasRelativePoint($elem, event);
+                const startClientX = event.clientX ?? event.pageX ?? 0;
+                const startClientY = event.clientY ?? event.pageY ?? 0;
+                let dragged = false;
+
+                const onPointerMove = (moveEvt: Event) => {
+                    const pe = moveEvt as PointerEvent;
+                    const curLocal = getCanvasRelativePoint($elem, pe);
+                    const dx = curLocal.x - startLocal.x;
+                    const dy = curLocal.y - startLocal.y;
+                    if (!dragged && Math.hypot(dx, dy) < 2) {
+                        return;
+                    }
+                    dragged = true;
+
+                    const boxX = dx >= 0 ? startLocal.x : startLocal.x + dx;
+                    const boxY = dy >= 0 ? startLocal.y : startLocal.y + dy;
+                    $elem.data.setProperty('selectBox', {
+                        x: boxX,
+                        y: boxY,
+                        w: Math.abs(dx),
+                        h: Math.abs(dy),
+                    });
+                };
+
+                const onPointerUp = (upEvt: Event) => {
+                    const pe = upEvt as PointerEvent;
+                    const cx = pe.clientX ?? pe.pageX ?? 0;
+                    const cy = pe.clientY ?? pe.pageY ?? 0;
+                    docTarget.removeEventListener('pointermove', onPointerMove);
+                    docTarget.removeEventListener('pointerup', onPointerUp, true);
+
+                    if (dragged) {
+                        if (cx !== startClientX || cy !== startClientY) {
+                            upEvt.stopPropagation();
+                            upEvt.preventDefault();
+                        }
+                        $elem.data.setProperty('selectBox', { x: 0, y: 0, w: 0, h: 0 });
+                    } else if (!pe.metaKey && !pe.ctrlKey && !pe.shiftKey) {
+                        // 单击空白处清空选中
+                        $elem._clearAllSelectionsWithSummary();
+                    }
+                };
+
+                docTarget.addEventListener('pointermove', onPointerMove, { signal });
+                docTarget.addEventListener('pointerup', onPointerUp, { capture: true, signal });
+            }
+        },
+        { signal },
+    );
+
+    // 滚轮 / 触控板光标锚定缩放（Zoom-to-Cursor）
+    $elem.addEventListener(
+        'wheel',
+        (event: WheelEvent) => {
+            event.stopPropagation();
+            event.preventDefault();
+
+            const graphType = $elem.data.getAttribute('type') || 'default';
+            const option = queryGraphOption(graphType);
+            const minScale = option.minScale ?? 0.2;
+            const maxScale = option.maxScale ?? 3.0;
+
+            const s0 = $elem.data.getProperty('scale') || 1;
+            const offset0 = $elem.data.getProperty('offset');
+            const cal = $elem.data.getProperty('calibration');
+
+            const localPt = getCanvasRelativePoint($elem, event);
+            const sx = localPt.x;
+            const sy = localPt.y;
+
+            const absDelta = Math.abs(event.deltaY);
+            const factor =
+                absDelta >= 40
+                    ? event.deltaY < 0
+                        ? 1.1
+                        : 1 / 1.1
+                    : Math.pow(1.002, -event.deltaY);
+
+            const rawScale = s0 * factor;
+            const s1 = Math.round(Math.min(maxScale, Math.max(minScale, rawScale)) * 1000) / 1000;
+            if (s1 === s0) {
+                return;
+            }
+
+            const nextOffset = {
+                x: sx - cal.x - ((sx - cal.x - offset0.x) / s0) * s1,
+                y: sy - cal.y - ((sy - cal.y - offset0.y) / s0) * s1,
+            };
+
+            $elem.data.setProperty('scale', s1);
+            $elem.data.setProperty('offset', nextOffset);
+        },
+        { passive: false, signal } as AddEventListenerOptions,
+    );
+
+    // 节点拖拽（全程保持 #lines 可见，支持网格吸附与邻接边增量重算）
+    $elem.shadowRoot.addEventListener(
+        'move-node',
+        (event) => {
+            if (!docTarget) {
+                return;
+            }
+            const cEvent = event as CustomEvent<MoveNodeDetail>;
+            const nodeInfoList = $elem.getSelectedNodeList();
+
+            if (nodeInfoList.length === 0 && cEvent.detail.node) {
+                const nodes = $elem.data.getProperty('nodes');
+                const uuid = cEvent.detail.node.getAttribute('node-uuid') || '';
+                const node = nodes[uuid];
+                if (node) {
+                    nodeInfoList.push({
+                        id: uuid,
+                        target: node,
+                    });
+                }
+            }
+            if (nodeInfoList.length === 0) {
+                return;
+            }
+
+            const initEvt = cEvent.detail.pointerEvent;
+            let initialized = false;
+            let startClientX = initEvt ? initEvt.clientX ?? initEvt.pageX ?? 0 : 0;
+            let startClientY = initEvt ? initEvt.clientY ?? initEvt.pageY ?? 0 : 0;
+
+            const startPositions = new Map<string, { x: number; y: number }>();
+            for (const info of nodeInfoList) {
+                startPositions.set(info.id, {
+                    x: info.target.position.x,
+                    y: info.target.position.y,
                 });
             }
-            stopmove();
 
-            const $root = $elem.shadowRoot!.querySelector('#lines')!;
-            $root.removeAttribute('hidden');
-            renderLines($elem, offset, scale);
-        }
-        const stopmove = (event?: Event) => {
-            const cEvent = event as CustomEvent<InterruptMoveNodeDetail> | undefined;
-            document.removeEventListener('mousemove', mousemove);
-            document.removeEventListener('mouseup', mouseup, true);
-            $elem.shadowRoot.removeEventListener('move-node', stopmove);
+            if (initEvt && (typeof initEvt.clientX === 'number' || typeof initEvt.pageX === 'number')) {
+                initialized = true;
+            }
 
-            $nodeInfoList.forEach((info) => {
-                const $node = nodeElementMap.get(info.target)!;
-                $node.removeAttribute('moving');
-            });
-            const moveList = $nodeInfoList.map((info) => {
-                const $node = nodeElementMap.get(info.target)!;
-                const moveStartPoint = $node.getProperty('moveStartPoint');
-                const position = $node.getProperty('position');
-                return {
-                    id: $node.getAttribute('node-uuid') || '',
-                    source: {
-                        x: moveStartPoint.x / scale,
-                        y: moveStartPoint.y / scale,
-                    },
-                    target: position,
+            const applyDelta = (clientX: number, clientY: number) => {
+                const currentScale = $elem.getProperty('scale') || 1;
+                const graphType = $elem.data.getAttribute('type') || 'default';
+                const option = queryGraphOption(graphType);
+                const snapToGrid = Boolean(option.snapToGrid);
+                const snapSize = option.snapSize && option.snapSize > 0 ? option.snapSize : 10;
+
+                const worldDx = (clientX - startClientX) / currentScale;
+                const worldDy = (clientY - startClientY) / currentScale;
+
+                const movedNodeIds: string[] = [];
+                for (const info of nodeInfoList) {
+                    const basePos = startPositions.get(info.id)!;
+                    let nextX = basePos.x + worldDx;
+                    let nextY = basePos.y + worldDy;
+                    if (snapToGrid) {
+                        nextX = Math.round(nextX / snapSize) * snapSize;
+                        nextY = Math.round(nextY / snapSize) * snapSize;
+                    }
+
+                    const $node = nodeElementMap.get(info.target);
+                    if ($node) {
+                        $node.setAttribute('moving', '');
+                        $node.setProperty('position', { x: nextX, y: nextY });
+                    }
+                    info.target.position = { x: nextX, y: nextY };
+                    movedNodeIds.push(info.id);
                 }
-            });
-            $elem.dispatch<NodePositionChangedDetail>('node-position-changed', {
-                detail: {
-                    moveList,
+
+                // 仅标记移动节点的邻接边并集，在下一帧 onRender 中增量重算
+                $elem._markIncidentLinesDirty(movedNodeIds);
+            };
+
+            const onPointerMove = (moveEvt: Event) => {
+                const pe = moveEvt as PointerEvent;
+                const cx = pe.clientX ?? pe.pageX ?? 0;
+                const cy = pe.clientY ?? pe.pageY ?? 0;
+                if (!initialized) {
+                    startClientX = cx;
+                    startClientY = cy;
+                    initialized = true;
+                    return;
                 }
-            });
-        };
-        document.addEventListener('mousemove', mousemove);
-        document.addEventListener('mouseup', mouseup, true);
-        $elem.shadowRoot.addEventListener('interrupt-move-node', stopmove);
-    });
-};
+                applyDelta(cx, cy);
+            };
+
+            const finishMove = () => {
+                docTarget.removeEventListener('pointermove', onPointerMove);
+                docTarget.removeEventListener('pointerup', onPointerUp, true);
+                $elem.shadowRoot.removeEventListener('interrupt-move-node', onInterrupt);
+
+                const moveList: NodePositionChangedDetail['moveList'] = [];
+                for (const info of nodeInfoList) {
+                    const $node = nodeElementMap.get(info.target);
+                    $node?.removeAttribute('moving');
+
+                    const source = startPositions.get(info.id)!;
+                    const target = info.target.position;
+                    if (source.x !== target.x || source.y !== target.y) {
+                        moveList.push({
+                            id: info.id,
+                            source: { ...source },
+                            target: { ...target },
+                        });
+                    }
+                }
+
+                if (moveList.length > 0) {
+                    $elem.dispatch<NodePositionChangedDetail>('node-position-changed', {
+                        detail: { moveList },
+                    });
+                }
+            };
+
+            const onPointerUp = (upEvt: Event) => {
+                const pe = upEvt as PointerEvent;
+                if (initialized && (typeof pe.clientX === 'number' || typeof pe.pageX === 'number')) {
+                    applyDelta(pe.clientX ?? pe.pageX ?? 0, pe.clientY ?? pe.pageY ?? 0);
+                }
+                finishMove();
+            };
+
+            const onInterrupt = () => {
+                finishMove();
+            };
+
+            docTarget.addEventListener('pointermove', onPointerMove, { signal });
+            docTarget.addEventListener('pointerup', onPointerUp, { capture: true, signal });
+            $elem.shadowRoot.addEventListener('interrupt-move-node', onInterrupt, { signal });
+        },
+        { signal },
+    );
+}

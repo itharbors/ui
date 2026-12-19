@@ -1,43 +1,93 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
-    <title>My Website</title>
+    <title>UI Graph - Custom Nodes & Ports</title>
     <style>
         html,
         body {
             height: 100%;
             margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+            background: #18181b;
+            color: #e4e4e7;
         }
 
         body {
             display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #1f1f23;
+            color: #e4e4e7;
+            align-items: center;
+            border-bottom: 1px solid #2e2e34;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #e4e4e7;
+            background: #2a2a30;
+            border: 1px solid #3f3f46;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar button:hover {
+            background: #36363e;
+            border-color: #52525b;
+            color: #ffffff;
+        }
+
+        .toolbar button.primary {
+            background: #1677ff;
+            border-color: #1677ff;
+            color: #ffffff;
+        }
+
+        .toolbar .hint {
+            margin-left: auto;
+            color: #a1a1aa;
+            font-size: 12px;
         }
 
         v-graph {
             flex: 1;
+            border: none;
+            border-radius: 0;
         }
     </style>
 </head>
 
 <body>
-    <v-graph type="test-graph"></v-graph>
+    <div class="toolbar">
+        <button id="btn-focus-core" class="primary" type="button">聚焦核心端口区</button>
+        <button id="btn-fit-all" type="button">鸟瞰全图 (1000+ 节点)</button>
+        <span class="hint">同色端口支持拖拽/点击连线（异色端口自动拦截） · Test C 支持右键拉线</span>
+    </div>
+    <v-graph type="test-graph" auto-delete></v-graph>
 
     <script type="module">
         import { registerNode, registerGraphOption } from './ui-graph.esm.js';
         import { data } from './custom-data.esm.js';
 
         registerGraphOption('test-graph', {
-            type: 'mesh',
-            meshSize: 70,
-            meshColor: '#333',
-            backgroundColor: '#1f1f1f',
-            originPoint: true,
-            originColor: '#555',
+            gridSize: 60,
+            gridColor: 'rgba(255, 255, 255, 0.05)',
+            backgroundColor: '#1a1a1e',
+            showOriginPoint: true,
+            originPointColor: 'rgba(255, 255, 255, 0.18)',
         });
-
-        ////////////// test-a
 
         registerNode('test-graph', 'test-a', {
             template: /*html*/`
@@ -48,7 +98,7 @@
             <v-graph-node-param direction="input" type="test-2" name="input2" role="left"></v-graph-node-param>
           </div>
           <div class="center">
-            <div></div>
+            <div class="label"></div>
           </div>
           <div class="right">
             <v-graph-node-param direction="output" type="test-1" name="output1" role="right"></v-graph-node-param>
@@ -56,53 +106,61 @@
           </div>
         </section>
       `,
-
             style: /*css*/`
         :host {
-          background: #2b2b2b99;
-          border: 1px solid #333;
-          border-radius: 4px;
-          width: 120px;
+          background: #27272cee;
+          border: 1px solid #484852;
+          border-radius: 6px;
+          width: 132px;
           text-align: center;
-          color: #ccc;
-          transition: box-shadow 0.2s, border 0.2s;
+          color: #e4e4e7;
+          font-size: 12px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+          transition: box-shadow 0.2s, border-color 0.2s;
+          user-select: none;
         }
-        :host(:hover), :host([selected]) {
-          border-color: white;
-          box-shadow: 0px 0px 14px 2px white;
+        :host(:hover) {
+          border-color: #69b1ff;
+        }
+        :host([selected]) {
+          border-color: #1677ff;
+          box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
         }
         header {
-          background: #227f9b;
-          border-radius: 4px 4px 0 0;
+          background: #1765ad;
+          color: #fff;
+          font-weight: 600;
+          padding: 4px 8px;
+          border-radius: 5px 5px 0 0;
         }
         section {
           display: flex;
+          align-items: center;
+          padding: 6px 0;
         }
         section > .center {
           flex: 1;
-        }
-        footer {
-          border-radius: 0 0 4px 4px;
         }
         v-graph-node-param {
           width: 10px;
           height: 10px;
           border-radius: 10px;
-          margin-top: 4px;
-          transition: box-shadow 0.2s;
-          border: 1px solid #ccc;
+          margin: 5px 0;
+          transition: box-shadow 0.15s, transform 0.15s;
+          border: 1.5px solid #e4e4e7;
+          cursor: crosshair;
         }
         v-graph-node-param[type=test-1] {
-          background: #9a2020;
+          background: #e34d59;
         }
         v-graph-node-param[type=test-1]:hover {
-          box-shadow: 0px 0px 6px 6px #9a2020;
+          box-shadow: 0 0 0 4px rgba(227, 77, 89, 0.35);
         }
         v-graph-node-param[type=test-2] {
-          background: #209a52;
+          background: #00b578;
         }
         v-graph-node-param[type=test-2]:hover {
-          box-shadow: 0px 0px 6px 6px #209a52;
+          box-shadow: 0 0 0 4px rgba(0, 181, 120, 0.35);
         }
         v-graph-node-param[direction="input"] {
           transform: translateX(-50%);
@@ -111,21 +169,15 @@
           transform: translateX(50%);
         }
       `,
-
             onInit(details) {
                 this.bindDefaultParamEvent();
                 this.bindDefaultMoveEvent();
-                this.shadowRoot.querySelector('.center > div').innerHTML = details.label;
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
             },
-
-            onMounted() { },
-
-            onUpdate() { },
-
-            onRemoved() { },
+            onUpdate(details) {
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
+            },
         });
-
-        ////////////// test-b
 
         registerNode('test-graph', 'test-b', {
             template: /*html*/`
@@ -136,7 +188,7 @@
             <v-graph-node-param direction="input" type="test-2" name="input2" role="up"></v-graph-node-param>
           </div>
           <div class="center">
-            <div></div>
+            <div class="label"></div>
           </div>
           <div class="down">
             <v-graph-node-param direction="output" type="test-1" name="output1" role="down"></v-graph-node-param>
@@ -144,65 +196,72 @@
           </div>
         </section>
       `,
-
             style: /*css*/`
         :host {
-          background: #2b2b2b99;
-          border: 1px solid #333;
-          border-radius: 4px;
-          width: 120px;
+          background: #27272cee;
+          border: 1px solid #484852;
+          border-radius: 6px;
+          width: 132px;
           text-align: center;
-          color: #ccc;
-          transition: box-shadow 0.2s, border 0.2s;
+          color: #e4e4e7;
+          font-size: 12px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+          transition: box-shadow 0.2s, border-color 0.2s;
           display: flex;
           flex-direction: row;
+          user-select: none;
         }
-        :host(:hover), :host([selected]) {
-          border-color: white;
-          box-shadow: 0px 0px 14px 2px white;
+        :host(:hover) {
+          border-color: #69b1ff;
+        }
+        :host([selected]) {
+          border-color: #1677ff;
+          box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
         }
         header {
-          background: #9b2291;
+          background: #9254de;
+          color: #fff;
+          font-weight: 600;
           writing-mode: vertical-rl;
-          padding: 16px 4px;
-          border-radius: 4px 4px 0 0;
+          padding: 12px 5px;
+          border-radius: 5px 0 0 5px;
         }
         section {
           display: flex;
           flex: 1;
           flex-direction: column;
           align-items: center;
+          justify-content: space-between;
         }
         section > .center {
           display: flex;
           flex: 1;
           align-items: center;
+          padding: 8px 4px;
         }
         section > .up, section > .down {
           display: flex;
-        }
-        footer {
-          border-radius: 0 0 4px 4px;
+          gap: 12px;
         }
         v-graph-node-param {
           width: 10px;
           height: 10px;
           border-radius: 10px;
-          margin-right: 10px;
-          transition: box-shadow 0.2s;
-          border: 1px solid #ccc;
+          transition: box-shadow 0.15s;
+          border: 1.5px solid #e4e4e7;
+          cursor: crosshair;
         }
         v-graph-node-param[type=test-1] {
-          background: #9a2020;
+          background: #e34d59;
         }
         v-graph-node-param[type=test-1]:hover {
-          box-shadow: 0px 0px 6px 6px #9a2020;
+          box-shadow: 0 0 0 4px rgba(227, 77, 89, 0.35);
         }
         v-graph-node-param[type=test-2] {
-          background: #209a52;
+          background: #00b578;
         }
         v-graph-node-param[type=test-2]:hover {
-          box-shadow: 0px 0px 6px 6px #209a52;
+          box-shadow: 0 0 0 4px rgba(0, 181, 120, 0.35);
         }
         v-graph-node-param[direction="input"] {
           transform: translateY(-50%);
@@ -211,82 +270,94 @@
           transform: translateY(50%);
         }
       `,
-
             onInit(details) {
                 this.bindDefaultParamEvent();
                 this.bindDefaultMoveEvent();
-                this.shadowRoot.querySelector('.center > div').innerHTML = details.label;
-                this.shadowRoot.querySelector('section').addEventListener('mousedown', (event) => {
-                    event.stopPropagation();
-                    event.preventDefault();
-                });
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
             },
-
-            onMounted() { },
-
-            onUpdate() { },
-
-            onRemoved() { },
+            onUpdate(details) {
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
+            },
         });
-
-        ////////////// test-c
 
         registerNode('test-graph', 'test-c', {
             template: /*html*/`
           <header>Test C</header>
-          <div>
+          <div class="body">
             <div class="label"></div>
           </div>
         `,
-
             style: /*css*/`
           :host {
-            background: #2b2b2b99;
-            border: 1px solid #333;
-            border-radius: 4px;
-            width: 120px;
+            background: #27272cee;
+            border: 1px solid #484852;
+            border-radius: 6px;
+            width: 112px;
             text-align: center;
-            color: #ccc;
-            transition: box-shadow 0.2s, border 0.2s;
+            color: #e4e4e7;
+            font-size: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: box-shadow 0.2s, border-color 0.2s;
+            user-select: none;
           }
-          :host(:hover), :host([selected]) {
-            border-color: white;
-            box-shadow: 0px 0px 14px 2px white;
+          :host(:hover) {
+            border-color: #69b1ff;
+          }
+          :host([selected]) {
+            border-color: #1677ff;
+            box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.35);
           }
           header {
-            background: #8f9b22;
-            border-radius: 4px 4px 0 0;
+            background: #d48806;
+            color: #fff;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 5px 5px 0 0;
           }
-          footer {
-            border-radius: 0 0 4px 4px;
+          .body {
+            padding: 6px 8px;
           }
         `,
-
             onInit(details) {
-                // this.bindDefaultParamEvent();
                 this.bindDefaultMoveEvent();
-                this.shadowRoot.querySelector('.label').innerHTML = details.label;
-                this.addEventListener('mousedown', (event) => {
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
+                this.addEventListener('pointerdown', (event) => {
                     if (event.button !== 2) {
                         return;
                     }
                     event.stopPropagation();
                     event.preventDefault();
-                    this.startConnect('straight');
+                    this.startConnect('straight', undefined, undefined, undefined, event);
                 });
             },
-
-            onMounted() { },
-
-            onUpdate() { },
-
-            onRemoved() { },
+            onUpdate(details) {
+                this.shadowRoot.querySelector('.label').textContent = details.label || '';
+            },
         });
 
         const $graph = document.querySelector('v-graph');
-        for (let key in data) {
+        for (const key in data) {
             $graph.data.setProperty(key, data[key]);
         }
+
+        // 默认聚焦中心端口交互演示区
+        requestAnimationFrame(() => {
+            $graph.setProperty('scale', 1);
+            $graph.setProperty('offset', { x: 40, y: 60 });
+        });
+
+        $graph.addEventListener('node-connected', (e) => {
+            $graph.addLine(e.detail.line);
+        });
+
+        document.querySelector('#btn-focus-core').addEventListener('click', () => {
+            $graph.setProperty('scale', 1);
+            $graph.setProperty('offset', { x: 40, y: 60 });
+        });
+
+        document.querySelector('#btn-fit-all').addEventListener('click', () => {
+            $graph.fitView(32);
+        });
     </script>
 </body>
 

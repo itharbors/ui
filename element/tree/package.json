@@ -1,8 +1,21 @@
 {
   "name": "@itharbors/ui-tree",
-  "version": "0.2.1",
-  "description": "",
-  "main": "index.js",
+  "version": "0.3.0",
+  "description": "Virtualized custom-element tree view (<v-tree>) for @itharbors/ui.",
+  "main": "./dist/index.js",
+  "module": "./bundle/ui-tree.esm.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "bundle"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./bundle/ui-tree.esm.js",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "dev": "node ./scripts/dev",
     "build": "node ./scripts/build"
@@ -11,8 +24,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
-    "@itharbors/ui-core": "^1.0.2"
+    "@itharbors/ui-core": "^1.1.0"
   }
 }

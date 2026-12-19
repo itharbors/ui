@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ui-theme="dark" data-skin="wireframe">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@itharbors/ui — 设计规范与组件总览</title>
+    <style>
+        /* =====================================================================
+         * 文档页自身视觉令牌（与预览组件 --ui-* 解耦，严格适配明暗双主题）
+         * ===================================================================== */
+        :root,
+        [data-ui-theme="dark"] {
+            --doc-bg: #121215;
+            --doc-surface: #18181c;
+            --doc-stage: #141418;
+            --doc-subtle: #202026;
+            --doc-border: #2a2a33;
+            --doc-border-strong: #3a3a46;
+            --doc-text: #f4f4f5;
+            --doc-text-muted: #a1a1aa;
+            --doc-text-dim: #71717a;
+            --doc-accent: #4096ff;
+            --doc-accent-soft: rgba(22, 119, 255, 0.14);
+            --doc-green: #34d399;
+            --doc-green-soft: rgba(16, 185, 129, 0.14);
+            --doc-amber: #fbbf24;
+            --doc-amber-soft: rgba(245, 158, 11, 0.14);
+            --doc-purple: #a78bfa;
+            --doc-purple-soft: rgba(139, 92, 246, 0.15);
+            --doc-rose: #fb7185;
+            --doc-rose-soft: rgba(244, 63, 94, 0.14);
+            --doc-code-bg: #0f0f13;
+            --doc-grid-dot: rgba(255, 255, 255, 0.06);
+        }
+
+        [data-ui-theme="light"] {
+            --doc-bg: #f6f7f9;
+            --doc-surface: #ffffff;
+            --doc-stage: #fafbfc;
+            --doc-subtle: #f1f3f6;
+            --doc-border: #e5e7eb;
+            --doc-border-strong: #d1d5db;
+            --doc-text: #111827;
+            --doc-text-muted: #4b5563;
+            --doc-text-dim: #6b7280;
+            --doc-accent: #1677ff;
+            --doc-accent-soft: #eff6ff;
+            --doc-green: #059669;
+            --doc-green-soft: #ecfdf5;
+            --doc-amber: #b45309;
+            --doc-amber-soft: #fffbeb;
+            --doc-purple: #6d28d9;
+            --doc-purple-soft: #f5f3ff;
+            --doc-rose: #e11d48;
+            --doc-rose-soft: #fff1f2;
+            --doc-code-bg: #f3f4f6;
+            --doc-grid-dot: rgba(15, 23, 42, 0.07);
+        }
+
+        * { box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--doc-bg);
+            color: var(--doc-text);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Helvetica Neue", sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+            background: var(--doc-bg);
+            color: var(--doc-text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9em;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--doc-subtle);
+            border: 1px solid var(--doc-border);
+            color: var(--doc-text);
+        }
+
+        a { color: var(--doc-accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* ---- 顶部精简皮肤控制条 ---- */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 24px;
+            background: color-mix(in srgb, var(--doc-surface) 92%, transparent);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--doc-border);
+            flex-wrap: wrap;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--doc-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-right: 4px;
+        }
+
+        .skin-btn {
+            height: 26px;
+            padding: 0 10px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--doc-text-muted);
+            background: transparent;
+            border: 1px solid var(--doc-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .skin-btn:hover {
+            color: var(--doc-text);
+            background: var(--doc-subtle);
+            border-color: var(--doc-border-strong);
+        }
+
+        .skin-btn.active {
+            background: var(--doc-accent-soft);
+            border-color: var(--doc-accent);
+            color: var(--doc-accent);
+        }
+
+        .focus-readout {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--doc-text-muted);
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--doc-subtle);
+            border: 1px solid var(--doc-border);
+            max-width: 340px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .focus-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--doc-text-dim);
+            flex-shrink: 0;
+        }
+
+        .focus-dot.live {
+            background: var(--doc-green);
+            box-shadow: 0 0 0 3px var(--doc-green-soft);
+        }
+
+        /* ---- 双栏文档骨架：主内容区 + 右侧本页目录 TOC ---- */
+        .doc-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 216px;
+            gap: 28px;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 28px 28px 72px;
+            align-items: start;
+        }
+
+        .doc-main {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 44px;
+        }
+
+        .toc-rail {
+            position: sticky;
+            top: 62px;
+            border-left: 1px solid var(--doc-border);
+            padding-left: 14px;
+            max-height: calc(100vh - 82px);
+            overflow-y: auto;
+        }
+
+        .toc-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--doc-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 0 0 10px;
+        }
+
+        .toc-group {
+            margin-bottom: 14px;
+        }
+
+        .toc-group-label {
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--doc-text-dim);
+            margin-bottom: 4px;
+        }
+
+        .toc-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 3.5px 8px;
+            margin-left: -8px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: var(--doc-text-muted);
+            text-decoration: none;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .toc-link:hover {
+            background: var(--doc-subtle);
+            color: var(--doc-text);
+            text-decoration: none;
+        }
+
+        .toc-link.active {
+            background: var(--doc-accent-soft);
+            color: var(--doc-accent);
+            font-weight: 500;
+        }
+
+        .toc-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+        }
+
+        .toc-mini {
+            font-size: 10px;
+            color: var(--doc-text-dim);
+        }
+
+        @media (max-width: 1020px) {
+            .doc-layout {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 20px 18px 60px;
+            }
+            .toc-rail { display: none; }
+        }
+
+        /* ---- Hero 概览 ---- */
+        .hero {
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--doc-border);
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--doc-accent);
+            background: var(--doc-accent-soft);
+            padding: 2px 9px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            font-weight: 700;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 720px;
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--doc-text-muted);
+        }
+
+        .kpi-grid {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .kpi-card {
+            padding: 12px 14px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+        }
+
+        .kpi-value {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--doc-text);
+            line-height: 1.2;
+        }
+
+        .kpi-label {
+            margin-top: 4px;
+            font-size: 11.5px;
+            color: var(--doc-text-muted);
+        }
+
+        /* ---- 章节标题 ---- */
+        .section-block {
+            scroll-margin-top: 66px;
+        }
+
+        .section-head {
+            margin-bottom: 16px;
+        }
+
+        .section-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--doc-accent);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .section-head h2 {
+            margin: 0 0 6px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .section-head p {
+            margin: 0;
+            color: var(--doc-text-muted);
+            font-size: 13px;
+            max-width: 760px;
+        }
+
+        .subsection-title {
+            margin: 22px 0 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--doc-text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ---- 语义徽章 ---- */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        .pill-cat { background: var(--doc-subtle); color: var(--doc-text-muted); border-color: var(--doc-border); }
+        .pill-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--doc-subtle); color: var(--doc-text-muted); border-color: var(--doc-border); }
+        .pill-no-focus { background: var(--doc-subtle); color: var(--doc-text-dim); border-color: var(--doc-border); }
+        .pill-host-focus { background: var(--doc-green-soft); color: var(--doc-green); }
+        .pill-proxy-focus { background: var(--doc-accent-soft); color: var(--doc-accent); }
+        .pill-roving-focus { background: var(--doc-purple-soft); color: var(--doc-purple); }
+        .pill-warn { background: var(--doc-amber-soft); color: var(--doc-amber); }
+        .pill-rose { background: var(--doc-rose-soft); color: var(--doc-rose); }
+
+        /* ---- 规范表格 ---- */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+            background: var(--doc-surface);
+        }
+
+        table.spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.25px;
+            text-align: left;
+        }
+
+        table.spec-table th {
+            padding: 9px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--doc-text-dim);
+            background: var(--doc-subtle);
+            border-bottom: 1px solid var(--doc-border);
+            white-space: nowrap;
+        }
+
+        table.spec-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--doc-border);
+            vertical-align: top;
+            color: var(--doc-text);
+            line-height: 1.55;
+        }
+
+        table.spec-table code {
+            white-space: nowrap;
+            font-size: 11px;
+        }
+
+        table.spec-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        table.spec-table td.muted {
+            color: var(--doc-text-muted);
+        }
+
+        /* ---- 节点结构图卡片 ---- */
+        .node-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+            gap: 12px;
+        }
+
+        .cat-roadmap {
+            margin-top: 2px;
+            font-size: 10.5px;
+            color: var(--doc-text-dim);
+            line-height: 1.4;
+        }
+
+        .node-card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+        }
+
+        .node-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .node-card-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .node-card p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--doc-text-muted);
+            line-height: 1.5;
+        }
+
+        .wire-mock {
+            margin-top: auto;
+            padding: 10px;
+            border-radius: 6px;
+            background-color: var(--doc-stage);
+            background-image: radial-gradient(var(--doc-grid-dot) 1px, transparent 1px);
+            background-size: 12px 12px;
+            border: 1px solid var(--doc-border);
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mock-card {
+            width: 100%;
+            border: 1px solid var(--ui-color-border);
+            border-radius: 4px;
+            background: var(--ui-color-surface);
+            color: var(--ui-color-text);
+            font-size: 10.5px;
+            overflow: hidden;
+        }
+
+        .mock-card-h {
+            padding: 3px 7px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--ui-color-border);
+        }
+
+        .mock-card-b {
+            padding: 4px 7px;
+            color: var(--ui-color-text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mock-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            border: 1.5px solid var(--doc-accent);
+            background: var(--ui-color-surface);
+        }
+
+        .mock-text-node {
+            padding: 4px 8px;
+            border: 1px dashed var(--doc-border-strong);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--ui-color-text);
+        }
+
+        .mock-unknown-node {
+            padding: 5px 10px;
+            border: 1px dashed var(--doc-amber);
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--doc-amber);
+            background: var(--doc-amber-soft);
+        }
+
+        /* ---- 元素 6 大分类卡片 ---- */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        @media (max-width: 860px) {
+            .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .cat-card {
+            padding: 15px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.15s;
+        }
+
+        .cat-card:hover {
+            border-color: var(--doc-border-strong);
+        }
+
+        .cat-card-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .cat-num {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--doc-accent);
+        }
+
+        .cat-card h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .cat-card p {
+            margin: 0;
+            font-size: 12px;
+            color: var(--doc-text-muted);
+            line-height: 1.5;
+        }
+
+        .cat-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: auto;
+            padding-top: 4px;
+        }
+
+        .cat-tags a {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            padding: 1.5px 6px;
+            border-radius: 4px;
+            background: var(--doc-subtle);
+            border: 1px solid var(--doc-border);
+            color: var(--doc-text);
+            text-decoration: none;
+        }
+
+        .cat-tags a:hover {
+            border-color: var(--doc-accent);
+            color: var(--doc-accent);
+        }
+
+        /* ---- 行为过滤条 + 实时 Tab 焦点沙盒 ---- */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            height: 25px;
+            padding: 0 10px;
+            font-size: 11.5px;
+            border-radius: 999px;
+            border: 1px solid var(--doc-border);
+            background: transparent;
+            color: var(--doc-text-muted);
+            cursor: pointer;
+        }
+
+        .filter-chip:hover {
+            color: var(--doc-text);
+            background: var(--doc-subtle);
+        }
+
+        .filter-chip.active {
+            border-color: var(--doc-accent);
+            background: var(--doc-accent-soft);
+            color: var(--doc-accent);
+            font-weight: 500;
+        }
+
+        .focus-lab {
+            margin-top: 14px;
+            padding: 14px 16px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+        }
+
+        .focus-lab-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .focus-lab-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: var(--doc-stage);
+            border: 1px dashed var(--doc-border-strong);
+        }
+
+        .focus-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .focus-caption {
+            font-size: 10.5px;
+            color: var(--doc-text-dim);
+        }
+
+        /* ---- 单元素规范文档块 (Element Spec Entry) ---- */
+        .elem-entry {
+            scroll-margin-top: 66px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .elem-header {
+            padding: 16px 20px 14px;
+            border-bottom: 1px solid var(--doc-border);
+        }
+
+        .elem-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .elem-title-left {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .elem-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--doc-text);
+            margin: 0;
+        }
+
+        .elem-cn {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--doc-text-muted);
+        }
+
+        .elem-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .elem-desc {
+            margin: 8px 0 0;
+            font-size: 13px;
+            color: var(--doc-text-muted);
+            line-height: 1.6;
+            max-width: 820px;
+        }
+
+        .elem-stage {
+            padding: 22px 20px;
+            background-color: var(--doc-stage);
+            background-image: radial-gradient(var(--doc-grid-dot) 1px, transparent 1px);
+            background-size: 16px 16px;
+            border-bottom: 1px solid var(--doc-border);
+        }
+
+        .stage-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stage-row + .stage-row {
+            margin-top: 14px;
+        }
+
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .stage-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stage-caption {
+            font-size: 11px;
+            color: var(--doc-text-dim);
+        }
+
+        .stage-note {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            color: var(--doc-text-dim);
+        }
+
+        .elem-event {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: var(--doc-accent);
+            background: var(--doc-accent-soft);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .elem-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-bottom: 1px solid var(--doc-border);
+        }
+
+        @media (max-width: 780px) {
+            .elem-meta-grid { grid-template-columns: 1fr; }
+        }
+
+        .elem-meta-col {
+            padding: 12px 16px;
+            border-right: 1px solid var(--doc-border);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .elem-meta-col:last-child { border-right: none; }
+
+        @media (max-width: 780px) {
+            .elem-meta-col { border-right: none; border-bottom: 1px solid var(--doc-border); }
+            .elem-meta-col:last-child { border-bottom: none; }
+        }
+
+        .meta-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--doc-text-dim);
+            margin-bottom: 5px;
+        }
+
+        .meta-val {
+            color: var(--doc-text-muted);
+        }
+
+        .meta-val code {
+            margin: 1px 2px 1px 0;
+            display: inline-block;
+            font-size: 11px;
+        }
+
+        details.code-box {
+            background: var(--doc-code-bg);
+        }
+
+        details.code-box summary {
+            padding: 9px 16px;
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--doc-text-muted);
+            cursor: pointer;
+            user-select: none;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        details.code-box summary::-webkit-details-marker { display: none; }
+        details.code-box summary:hover { color: var(--doc-text); }
+
+        .code-pre-wrap {
+            position: relative;
+            border-top: 1px solid var(--doc-border);
+        }
+
+        pre.snippet {
+            margin: 0;
+            padding: 13px 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11.5px;
+            line-height: 1.55;
+            color: var(--doc-text);
+            overflow-x: auto;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            height: 24px;
+            padding: 0 8px;
+            font-size: 11px;
+            border-radius: 5px;
+            border: 1px solid var(--doc-border);
+            background: var(--doc-surface);
+            color: var(--doc-text-muted);
+            cursor: pointer;
+        }
+
+        .copy-btn:hover { color: var(--doc-text); border-color: var(--doc-accent); }
+
+        .clip-box {
+            height: 74px;
+            overflow: hidden;
+            border: 1px dashed var(--doc-border-strong);
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .popover-demo-card {
+            padding: 10px 14px;
+            border: 1px solid var(--ui-color-border);
+            border-radius: var(--ui-radius);
+            background: var(--doc-surface);
+            color: var(--doc-text);
+            font-size: 12px;
+            max-width: 240px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+        }
+
+        /* ---- 颜色令牌色板 ---- */
+        .swatch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 10px;
+        }
+
+        .swatch-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 10px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 7px;
+        }
+
+        .swatch-color {
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            border: 1px solid var(--doc-border-strong);
+            flex-shrink: 0;
+        }
+
+        .swatch-name {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            color: var(--doc-text);
+            word-break: break-all;
+        }
+
+        .cta-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid var(--doc-border-strong);
+            background: var(--doc-surface);
+            color: var(--doc-text);
+            text-decoration: none;
+        }
+
+        .cta-link:hover {
+            border-color: var(--doc-accent);
+            color: var(--doc-accent);
+            text-decoration: none;
+        }
+
+        .contract-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 820px) {
+            .contract-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .contract-card {
+            padding: 13px;
+            background: var(--doc-surface);
+            border: 1px solid var(--doc-border);
+            border-radius: 8px;
+        }
+
+        .contract-layer {
+            font-size: 10.5px;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            color: var(--doc-accent);
+            margin-bottom: 4px;
+        }
+
+        .contract-card h4 { margin: 0 0 4px; font-size: 13px; }
+        .contract-card p { margin: 0; font-size: 12px; color: var(--doc-text-muted); line-height: 1.5; }
+
+        /* =====================================================================
+         * 上层外部皮肤注入演示（100% 零侵入组件内部，仅使用 ::part + 反射属性 + CSS 变量）
+         * ===================================================================== */
+        html[data-skin="saas"] {
+            --ui-color-primary: #6366f1;
+            --ui-radius: 10px;
+            --ui-line-height: 28px;
+        }
+        html[data-skin="saas"] v-button::part(base) {
+            border-radius: 999px;
+            padding: 3px 15px;
+            font-weight: 600;
+        }
+        html[data-skin="saas"] v-button[color="primary"][variant="solid"]::part(base) {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: transparent;
+        }
+        html[data-skin="saas"] v-input::part(base),
+        html[data-skin="saas"] v-number::part(base),
+        html[data-skin="saas"] v-select::part(trigger) {
+            border-radius: 10px;
+        }
+        html[data-skin="saas"] v-input[focused]::part(base),
+        html[data-skin="saas"] v-number[focused]::part(base),
+        html[data-skin="saas"] v-select[open]::part(trigger) {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+        }
+        html[data-skin="saas"] v-checkbox::part(control) { border-radius: 5px; }
+        html[data-skin="saas"] v-switch[checked]::part(track) {
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            border-color: transparent;
+        }
+
+        html[data-skin="cyber"] {
+            --ui-color-primary: #00e5a3;
+            --ui-radius: 0px;
+        }
+        html[data-skin="cyber"] v-panel::part(base) {
+            border-width: 1.5px;
+            border-left: 3px solid #00e5a3;
+        }
+        html[data-skin="cyber"] v-panel::part(header) {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-size: 11px;
+        }
+        html[data-skin="cyber"] v-button::part(base),
+        html[data-skin="cyber"] v-input::part(base),
+        html[data-skin="cyber"] v-number::part(base),
+        html[data-skin="cyber"] v-select::part(trigger),
+        html[data-skin="cyber"] v-select::part(listbox) {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            border-width: 1.5px;
+        }
+        html[data-skin="cyber"] v-button[color="primary"][variant="solid"]::part(base) {
+            color: #091310;
+            font-weight: 700;
+        }
+        html[data-skin="cyber"] v-switch::part(track),
+        html[data-skin="cyber"] v-switch::part(thumb),
+        html[data-skin="cyber"] v-checkbox::part(control) {
+            border-radius: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部皮肤切换 + 实时焦点追踪 -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <span class="topbar-label">皮肤预设</span>
+            <button class="skin-btn active" data-set-skin="wireframe" type="button">Wireframe 默认骨架</button>
+            <button class="skin-btn" data-set-skin="saas" type="button">SaaS Rounded</button>
+            <button class="skin-btn" data-set-skin="cyber" type="button">Cyber Terminal</button>
+            <button class="skin-btn" data-set-skin="adopted" type="button">registerClassStyle()</button>
+        </div>
+        <div id="global-focus-pill" class="focus-readout" title="实时追踪当前文档获得焦点的元素">
+            <span id="focus-dot" class="focus-dot"></span>
+            <span id="focus-text">当前焦点: none（按 Tab 键体验焦点模型）</span>
+        </div>
+    </div>
+
+    <div class="doc-layout">
+        <main class="doc-main">
+            <!-- ===============================================================
+             * Hero 概览
+             * =============================================================== -->
+            <header id="overview" class="hero section-block">
+                <div class="hero-eyebrow">@itharbors/ui · Design System &amp; Specification</div>
+                <h1>骨架优先的通用 UI 框架设计规范</h1>
+                <p>
+                    <code>@itharbors/ui</code> 将<strong>语义结构、交互状态机、焦点无障碍与视口定位</strong>封装在零依赖的 Web Components 骨架中，默认仅提供克制的 1px 线框基态（Wireframe Baseline），将圆角、配色、阴影等品牌皮肤 100% 开放给上层定义。本页提供完整的<strong>节点与元素分类规范、行为与焦点矩阵</strong>，以及每个元素的独立说明与实时交互展示。
+                </p>
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-value">3.50 KB</div>
+                        <div class="kpi-label"><code>@itharbors/ui-core</code> 底座 Gzip</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">8.43 KB</div>
+                        <div class="kpi-label"><code>ui-primitives</code> 全量 10 原语 Gzip</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">6 类 / 12+</div>
+                        <div class="kpi-label">正交元素分类与已落地标签</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-value">0 依赖</div>
+                        <div class="kpi-label">纯原生 Custom Elements + Shadow DOM</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===============================================================
+             * 规范 1：节点怎么分类？
+             * =============================================================== -->
+            <section id="node-taxonomy" class="section-block">
+                <div class="section-head">
+                    <div class="section-kicker">01 · Node Taxonomy</div>
+                    <h2>节点怎么分类？</h2>
+                    <p>在 <code>@itharbors/ui</code> 中，“节点（Node）”在两个正交维度上严格分层：一是 <strong>DOM / 渲染管线层节点</strong>（决定样式隔离、事件穿透与焦点归属），二是 <strong><code>&lt;v-graph&gt;</code> 画布业务层节点</strong>（决定图编辑器的复用粒度与回退链）。</p>
+                </div>
+
+                <h3 class="subsection-title">1.1 框架 DOM 与渲染层级节点（5 类）</h3>
+                <div class="table-wrap">
+                    <table class="spec-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 24%;">节点类别 / 典型形态</th>
+                                <th style="width: 36%;">核心职责与生命周期</th>
+                                <th style="width: 22%;">外部定制通道</th>
+                                <th style="width: 18%;">Tab 焦点参与</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>宿主元素节点</strong>
+                                    <div style="margin-top:3px;"><span class="pill pill-mono">Host Element</span></div>
+                                    <div style="margin-top:4px;"><code>&lt;v-button&gt;</code> <code>&lt;v-tree&gt;</code> <code>&lt;v-graph&gt;</code></div>
+                                </td>
+                                <td class="muted">框架唯一公开实例边界，统一使用 <code>v-</code> 前缀。负责声明公开属性、派发 <code>CustomEvent</code>、反射状态属性及托管 <code>mountSignal</code>。</td>
+                                <td class="muted"><code>--ui-*</code> 变量<br>宿主状态 <code>[open]</code></td>
+                                <td><span class="pill pill-host-focus">视分类而定</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>内部骨架结构节点</strong>
+                                    <div style="margin-top:3px;"><span class="pill pill-mono">Shadow Part</span></div>
+                                    <div style="margin-top:4px;"><code>part="base"</code> <code>part="trigger"</code></div>
+                                </td>
+                                <td class="muted">封装在 Shadow DOM 内部的骨架容器与原生控件，经 <code>ShadowCache</code> 共享单例 <code>&lt;template&gt;</code> 与 <code>CSSStyleSheet</code>。</td>
+                                <td class="muted"><code>::part(name)</code><br><code>exportparts</code><br><code>registerStyle()</code></td>
+                                <td><span class="pill pill-proxy-focus">代理内可聚焦</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>投射内容节点</strong>
+                                    <div style="margin-top:3px;"><span class="pill pill-mono">Slotted Content</span></div>
+                                    <div style="margin-top:4px;"><code>slot="prefix"</code> <code>&lt;option&gt;</code></div>
+                                </td>
+                                <td class="muted">由业务写入宿主 Light DOM、通过 <code>&lt;slot&gt;</code> 投射进骨架的文本、图标或声明式子项，保留外部 CSS 作用域。</td>
+                                <td class="muted">业务全局 CSS 直接控制</td>
+                                <td><span class="pill pill-no-focus">随投射元素</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>顶层逃逸浮层节点</strong>
+                                    <div style="margin-top:3px;"><span class="pill pill-mono">Top-Layer Overlay</span></div>
+                                    <div style="margin-top:4px;"><code>popover="manual"</code></div>
+                                </td>
+                                <td class="muted">升入浏览器 Top Layer，彻底脱离祖先 <code>overflow: hidden</code> 与 <code>z-index</code> 裁切（不支持环境自动降级为 <code>fixed</code>）。</td>
+                                <td class="muted"><code>::part(popup)</code><br><code>exportparts</code></td>
+                                <td><span class="pill pill-no-focus">外壳不抢焦</span></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>虚拟池复用节点</strong>
+                                    <div style="margin-top:3px;"><span class="pill pill-mono">Virtualized Pool</span></div>
+                                    <div style="margin-top:4px;"><code>&lt;v-tree-item&gt;</code> <code>SVG &lt;g&gt;</code></div>
+                                </td>
+                                <td class="muted">面向十万级行或大规模画布的恒定 DOM 池，随滚动或帧渲染改绑数据切片，支撑高频增量更新。</td>
+                                <td class="muted">行模板 <code>slot</code><br><code>registerNode</code></td>
+                                <td><span class="pill pill-roving-focus">容器漫游</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="subsection-title">1.2 <code>&lt;v-graph&gt;</code> 画布拓扑节点分类（5 类，按注册表三级回退解析）</h3>
+                <div class="node-grid">
+                    <div class="node-card">
+                        <div class="node-card-head">
+                            <span class="node-card-title">1. 通用结构骨架节点</span>
+                            <span class="pill pill-mono">('*', 'node')</span>
+                        </div>
+                        <p>全局开箱内置，零强皮肤绑定的 <code>header / body / ports</code> 三段式线框卡片，支持动态 <code>inputs / outputs</code>。</p>
+                        <div class="wire-mock">
+                            <div class="mock-card">
+                                <div class="mock-card-h">Generic Node</div>
+                                <div class="mock-card-b"><span class="mock-dot"></span><span>payload</span><span class="mock-dot"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="node-card">
+                        <div class="node-card-head">
+                            <span class="node-card-title">2. 通用文本批注节点</span>
+                            <span class="pill pill-mono">('*', 'text')</span>
+                        </div>
+                        <p>全局开箱内置，无默认端口、透明无边框的轻量文字节点，用于在任意世界坐标添加说明或标题。</p>
+                        <div class="wire-mock">
+                            <div class="mock-text-node">✦ 画布批注 Text</div>
+                        </div>
+                    </div>
+                    <div class="node-card">
+                        <div class="node-card-head">
+                            <span class="node-card-title">3. 领域主题预设节点</span>
+                            <span class="pill pill-mono">(graph, type)</span>
+                        </div>
+                        <p>面向特定图表领域预置排版的扩展节点，例如 <code>flow-chart</code> 与 <code>class-diagram</code> UML 类图。</p>
+                        <div class="wire-mock">
+                            <div class="mock-card" style="border-color: var(--doc-accent);">
+                                <div class="mock-card-h" style="text-align: center;">&laquo;class&raquo; Element</div>
+                                <div class="mock-card-b" style="font-family: monospace; font-size: 9.5px;">+ render(): void</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="node-card">
+                        <div class="node-card-head">
+                            <span class="node-card-title">4. 端口锚点子节点</span>
+                            <span class="pill pill-mono">node-param</span>
+                        </div>
+                        <p>嵌套于节点内的 <code>&lt;v-graph-node-param&gt;</code>，声明方向（<code>direction</code>）、朝向（<code>role</code>）与类型（<code>type</code>）。</p>
+                        <div class="wire-mock" style="gap: 8px;">
+                            <span style="font-size:10px;color:var(--doc-text-dim)">in</span>
+                            <span class="mock-dot" style="width:9px;height:9px"></span>
+                            <span style="width:22px;border-top:1.5px solid var(--doc-accent)"></span>
+                            <span class="mock-dot" style="width:9px;height:9px;background:var(--doc-accent)"></span>
+                            <span style="font-size:10px;color:var(--doc-text-dim)">out</span>
+                        </div>
+                    </div>
+                    <div class="node-card">
+                        <div class="node-card-head">
+                            <span class="node-card-title">5. 容错兜底诊断节点</span>
+                            <span class="pill pill-mono">('*', 'unknown')</span>
+                        </div>
+                        <p>当数据传入未注册的 <code>node.type</code> 时安全回退至此虚线占位节点（<code>('*', '*')</code>），防止画布崩溃。</p>
+                        <div class="wire-mock">
+                            <div class="mock-unknown-node">Unknown Type</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <a class="cta-link" href="./wireframe-graph.html">前往「画布骨架与检查器」实时体验通用 Node / Text 节点 →</a>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+             * 规范 2：元素怎么分类？
+             * =============================================================== -->
+            <section id="element-taxonomy" class="section-block">
+                <div class="section-head">
+                    <div class="section-kicker">02 · Element Taxonomy</div>
+                    <h2>元素怎么分类？</h2>
+                    <p>所有 UI 组件按<strong>“是否承载交互 / 是否持有数据值 / 是否脱离文档流 / 是否管理集合虚拟化”</strong>四个正交维度，划分为 <strong>6 大标准分类</strong>。同一分类内的元素严格遵循一致的焦点策略、事件命名与样式解剖规范。</p>
+                </div>
+                <div class="cat-grid">
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>排版与静态展示</h3>
+                            <span class="cat-num">01 · Display</span>
+                        </div>
+                        <p>纯语义内容呈现。<code>Non-Focusable</code>（严禁设 <code>tabindex</code>），无交互事件，仅映射色阶、字号与截断。</p>
+                        <div class="cat-roadmap">规划：<code>v-icon</code> <code>v-tag</code> <code>v-badge</code> <code>v-progress</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-text">&lt;v-text&gt;</a>
+                        </div>
+                    </div>
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>布局与结构容器</h3>
+                            <span class="cat-num">02 · Layout</span>
+                        </div>
+                        <p>空间组织与分隔。被动容器为 <code>Non-Focusable</code>，通过命名 <code>&lt;slot&gt;</code> 自动显隐页眉/页脚/嵌字。</p>
+                        <div class="cat-roadmap">规划：<code>v-split</code> <code>v-tabs</code> <code>v-collapse</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-panel">&lt;v-panel&gt;</a>
+                            <a href="#el-divider">&lt;v-divider&gt;</a>
+                        </div>
+                    </div>
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>动作触发</h3>
+                            <span class="cat-num">03 · Action</span>
+                        </div>
+                        <p>瞬态命令触发，无持久值。<code>Host-Focusable</code>（禁用/加载移出 Tab 流），支持 <code>Enter/Space</code> 与表单联动。</p>
+                        <div class="cat-roadmap">规划：<code>v-menu-item</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-button">&lt;v-button&gt;</a>
+                        </div>
+                    </div>
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>表单录入与选择</h3>
+                            <span class="cat-num">04 · Form (4A / 4B)</span>
+                        </div>
+                        <p><strong>4A 文本/数值</strong>采用 <code>Delegated-Focus</code>；<strong>4B 布尔/选择</strong>采用宿主或触发器单站聚焦，统一 <code>input/change</code>。</p>
+                        <div class="cat-roadmap">规划：<code>v-textarea</code> <code>v-slider</code> <code>v-radio-group</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-input">&lt;v-input&gt;</a>
+                            <a href="#el-number">&lt;v-number&gt;</a>
+                            <a href="#el-checkbox">&lt;v-checkbox&gt;</a>
+                            <a href="#el-switch">&lt;v-switch&gt;</a>
+                            <a href="#el-select">&lt;v-select&gt;</a>
+                        </div>
+                    </div>
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>浮层与定位</h3>
+                            <span class="cat-num">05 · Overlay</span>
+                        </div>
+                        <p>脱离文档流的定位外壳。<code>Non-Focusable</code>（不抢焦点），内置视口 <code>flip/shift</code> 与 Top Layer 逃逸。</p>
+                        <div class="cat-roadmap">规划：<code>v-tooltip</code> <code>v-popover</code> <code>v-dropdown</code> <code>v-dialog</code> <code>v-toast</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-popup">&lt;v-popup&gt;</a>
+                        </div>
+                    </div>
+                    <div class="cat-card">
+                        <div class="cat-card-top">
+                            <h3>复合数据与画布引擎</h3>
+                            <span class="cat-num">06 · Composite</span>
+                        </div>
+                        <p>独立分包的重型容器。<code>Composite-Roving-Focus</code> 单站聚焦 + 方向键/快捷键漫游与虚拟化池复用。</p>
+                        <div class="cat-roadmap">规划：<code>v-table</code></div>
+                        <div class="cat-tags">
+                            <a href="#el-tree">&lt;v-tree&gt;</a>
+                            <a href="#el-graph">&lt;v-graph&gt;</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+             * 规范 3：每个分类有哪些表现？（焦点 / 键盘 / 状态 / 事件 / ARIA）
+             * =============================================================== -->
+            <section id="behavior-matrix" class="section-block">
+                <div class="section-head">
+                    <div class="section-kicker">03 · Behavior &amp; Focus Matrix</div>
+                    <h2>每个分类有哪些表现？</h2>
+                    <p>下表精确定义每个元素在实际源码中的<strong>焦点获取策略、键盘契约、宿主状态反射属性、派发事件与无障碍角色</strong>。点击上方筛选按钮可按焦点模型快速过滤。</p>
+                </div>
+
+                <div class="filter-row" id="matrix-filters">
+                    <button class="filter-chip active" data-filter="all" type="button">全部元素 (12)</button>
+                    <button class="filter-chip" data-filter="none" type="button">Non-Focusable 不可聚焦 (4)</button>
+                    <button class="filter-chip" data-filter="host" type="button">Host-Focusable 宿主聚焦 (4)</button>
+                    <button class="filter-chip" data-filter="proxy" type="button">Delegated-Focus 代理聚焦 (2)</button>
+                    <button class="filter-chip" data-filter="roving" type="button">Composite-Roving 容器漫游 (2)</button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="spec-table" id="behavior-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">元素 / 分类</th>
+                                <th style="width: 22%;">焦点策略</th>
+                                <th style="width: 20%;">键盘交互</th>
+                                <th style="width: 22%;">状态反射</th>
+                                <th style="width: 18%;">事件 / ARIA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr data-focus="none">
+                                <td><code>&lt;v-text&gt;</code><div class="stage-caption">01 Display</div></td>
+                                <td><span class="pill pill-no-focus">不可聚焦</span></td>
+                                <td class="muted">无</td>
+                                <td><code>[disabled]</code></td>
+                                <td class="muted">无事件 · 语义文本</td>
+                            </tr>
+                            <tr data-focus="none">
+                                <td><code>&lt;v-panel&gt;</code><div class="stage-caption">02 Layout</div></td>
+                                <td><span class="pill pill-no-focus">不可聚焦</span></td>
+                                <td class="muted">无</td>
+                                <td class="muted">无（头尾自动显隐）</td>
+                                <td class="muted">无事件 · 结构区块</td>
+                            </tr>
+                            <tr data-focus="none">
+                                <td><code>&lt;v-divider&gt;</code><div class="stage-caption">02 Layout</div></td>
+                                <td><span class="pill pill-no-focus">不可聚焦</span></td>
+                                <td class="muted">无</td>
+                                <td><code>[empty]</code></td>
+                                <td class="muted"><code>role="separator"</code></td>
+                            </tr>
+                            <tr data-focus="none">
+                                <td><code>&lt;v-popup&gt;</code><div class="stage-caption">05 Overlay</div></td>
+                                <td><span class="pill pill-no-focus">容器不抢焦</span></td>
+                                <td class="muted">交由锚点/内容</td>
+                                <td><code>[open]</code></td>
+                                <td class="muted"><code>popover="manual"</code></td>
+                            </tr>
+                            <tr data-focus="host">
+                                <td><code>&lt;v-button&gt;</code><div class="stage-caption">03 Action</div></td>
+                                <td><span class="pill pill-host-focus">Host tabindex="0"</span></td>
+                                <td><code>Enter</code> <code>Space</code></td>
+                                <td><code>[focused]</code> <code>[active]</code> <code>[disabled]</code> <code>[loading]</code></td>
+                                <td class="muted"><code>click</code><br><code>role="button"</code></td>
+                            </tr>
+                            <tr data-focus="host">
+                                <td><code>&lt;v-checkbox&gt;</code><div class="stage-caption">04B Form</div></td>
+                                <td><span class="pill pill-host-focus">Host tabindex="0"</span></td>
+                                <td><code>Space</code> 切换</td>
+                                <td><code>[checked]</code> <code>[indeterminate]</code> <code>[focused]</code> <code>[disabled]</code></td>
+                                <td class="muted"><code>change</code><br><code>role="checkbox"</code></td>
+                            </tr>
+                            <tr data-focus="host">
+                                <td><code>&lt;v-switch&gt;</code><div class="stage-caption">04B Form</div></td>
+                                <td><span class="pill pill-host-focus">Host tabindex="0"</span></td>
+                                <td><code>Space</code> <code>Enter</code></td>
+                                <td><code>[checked]</code> <code>[focused]</code> <code>[disabled]</code></td>
+                                <td class="muted"><code>change</code><br><code>role="switch"</code></td>
+                            </tr>
+                            <tr data-focus="proxy">
+                                <td><code>&lt;v-input&gt;</code><div class="stage-caption">04A Form</div></td>
+                                <td><span class="pill pill-proxy-focus">Delegated &lt;input&gt;</span></td>
+                                <td>文本编辑 · <code>Enter</code></td>
+                                <td><code>[focused]</code> <code>[filled]</code> <code>[empty]</code> <code>[invalid]</code> <code>[readonly]</code></td>
+                                <td class="muted"><code>input</code> <code>change</code> <code>clear</code></td>
+                            </tr>
+                            <tr data-focus="proxy">
+                                <td><code>&lt;v-number&gt;</code><div class="stage-caption">04A Form</div></td>
+                                <td><span class="pill pill-proxy-focus">Delegated &lt;input&gt;</span></td>
+                                <td><code>↑/↓</code> · <code>Enter</code></td>
+                                <td><code>[focused]</code> <code>[scrubbing]</code> <code>[invalid]</code> <code>[readonly]</code></td>
+                                <td class="muted"><code>input</code> <code>change</code></td>
+                            </tr>
+                            <tr data-focus="host">
+                                <td><code>&lt;v-select&gt;</code><div class="stage-caption">04B Form</div></td>
+                                <td><span class="pill pill-host-focus">触发器单站聚焦</span></td>
+                                <td><code>↑/↓</code> <code>Enter</code> <code>Esc</code></td>
+                                <td><code>[open]</code> <code>[focused]</code> <code>[filled]</code> <code>[empty]</code> <code>[invalid]</code></td>
+                                <td class="muted"><code>change</code> <code>clear</code><br><code>role="combobox"</code></td>
+                            </tr>
+                            <tr data-focus="roving">
+                                <td><code>&lt;v-tree&gt;</code><div class="stage-caption">06 Composite</div></td>
+                                <td><span class="pill pill-roving-focus">容器单站 + 漫游</span></td>
+                                <td><code>↑/↓/←/→</code> <code>Home</code> <code>End</code></td>
+                                <td>行 <code>[selected]</code> <code>[focused]</code></td>
+                                <td class="muted"><code>item-drop</code><br><code>role="tree"</code></td>
+                            </tr>
+                            <tr data-focus="roving">
+                                <td><code>&lt;v-graph&gt;</code><div class="stage-caption">06 Composite</div></td>
+                                <td><span class="pill pill-roving-focus">画布 tabindex="0"</span></td>
+                                <td><code>Space</code> <code>Esc</code> <code>Delete</code></td>
+                                <td>节点/线 <code>[selected]</code></td>
+                                <td class="muted"><code>node-connected</code><br><code>delete-requested</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 实时 Tab 焦点验证条 -->
+                <div class="focus-lab">
+                    <div class="focus-lab-head">
+                        <div>
+                            <strong style="font-size: 12.5px;">实时 Tab 焦点验证条</strong>
+                            <span style="color: var(--doc-text-dim); font-size: 12px; margin-left: 6px;">点击左侧任意项后连续按 <code>Tab</code>，观察哪些元素会获得焦点、哪些被跳过（右上角实时显示焦点宿主与内部目标）。</span>
+                        </div>
+                    </div>
+                    <div class="focus-lab-strip">
+                        <div class="focus-item">
+                            <span class="focus-caption">跳过 (Non-Focusable)</span>
+                            <v-text type="secondary">静态文本 v-text</v-text>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">跳过 (Non-Focusable)</span>
+                            <v-panel bordered padding="sm">容器 v-panel</v-panel>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">跳过 (disabled: -1)</span>
+                            <v-button disabled>禁用按钮</v-button>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">① Host-Focusable</span>
+                            <v-button color="primary">按钮</v-button>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">② Delegated-Focus</span>
+                            <v-input placeholder="输入框" style="width: 120px; min-width: 110px;"></v-input>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">③ Delegated (步进 -1)</span>
+                            <v-number value="10" style="width: 96px; min-width: 90px;"></v-number>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">④ Host-Focusable</span>
+                            <v-checkbox>选项</v-checkbox>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">⑤ Host-Focusable</span>
+                            <v-switch>开关</v-switch>
+                        </div>
+                        <div class="focus-item">
+                            <span class="focus-caption">⑥ 触发器单站聚焦</span>
+                            <v-select placeholder="选择" style="width: 110px; min-width: 100px;">
+                                <option value="1">Item A</option>
+                                <option value="2">Item B</option>
+                            </v-select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+             * Part II: 全量元素逐项说明与展示
+             * =============================================================== -->
+            <section id="elements-catalog" class="section-block" style="margin-bottom: -24px;">
+                <div class="section-head">
+                    <div class="section-kicker">04 · Component Catalog</div>
+                    <h2>元素逐项说明与实时展示</h2>
+                    <p>以下按分类依次列出全部 10 个通用骨架原语与 2 个复合引擎。每个区块包含：<strong>定位说明、焦点与体积徽章、交互式多状态展示、核心 API / Part / 事件契约</strong>以及可复制的示例代码。</p>
+                </div>
+            </section>
+
+            <!-- 1. <v-text> -->
+            <article id="el-text" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-text&gt;</h3>
+                            <span class="elem-cn">文本排版原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">01 Display</span>
+                            <span class="pill pill-no-focus">不可聚焦</span>
+                            <span class="pill pill-mono">0.60 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">语义化文本渲染框，仅映射 <code>--ui-color-*</code> 色阶、三档字号、字重、等宽代码底纹与单行溢出省略（<code>truncate</code>）。无内部状态机，不参与键盘焦点流，也不派发业务事件。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-row">
+                        <v-text>Default 默认</v-text>
+                        <v-text type="secondary">Secondary 次要</v-text>
+                        <v-text type="primary">Primary 主色</v-text>
+                        <v-text type="success">Success 成功</v-text>
+                        <v-text type="warn">Warn 警示</v-text>
+                        <v-text type="danger">Danger 危险</v-text>
+                        <v-text disabled>Disabled 禁用</v-text>
+                    </div>
+                    <div class="stage-row">
+                        <v-text size="sm">Small (sm)</v-text>
+                        <v-text size="md" weight="medium">Medium (md · medium)</v-text>
+                        <v-text size="lg" weight="bold">Large (lg · bold)</v-text>
+                        <v-text code>import '@itharbors/ui-primitives/text'</v-text>
+                    </div>
+                    <div class="stage-row">
+                        <div style="max-width: 340px;">
+                            <v-text truncate>truncate 单行省略：/element/primitives/source/popup/element.ts — 超长路径自动裁切省略而不撑破父容器</v-text>
+                        </div>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>type</code> <code>size</code> <code>weight</code> <code>code</code> <code>truncate</code> <code>disabled</code> · 默认 <code>&lt;slot&gt;</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[disabled]</code> · 无业务事件</div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/text</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-text type="primary" weight="bold"&gt;保存成功&lt;/v-text&gt;
+&lt;v-text code&gt;Ctrl + S&lt;/v-text&gt;
+&lt;v-text truncate style="max-width: 180px"&gt;超长路径自动显示省略号&lt;/v-text&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 2. <v-panel> -->
+            <article id="el-panel" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-panel&gt;</h3>
+                            <span class="elem-cn">结构容器原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">02 Layout</span>
+                            <span class="pill pill-no-focus">不可聚焦</span>
+                            <span class="pill pill-mono">0.78 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">通用 <code>header / body / footer</code> 三段式框体。当未设置 <code>title</code> 且无 <code>header</code> 插槽时自动隐藏页眉，无 <code>footer</code> 插槽时自动隐藏页脚；设为 <code>padding="none"</code> 可退化为纯净无边距弹性布局框（Box）。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-grid">
+                        <v-panel bordered title="完整三段式容器" padding="md">
+                            <v-text type="secondary">默认 body 区域（padding="md"），可放置表单、列表或任意子组件。</v-text>
+                            <div slot="footer" style="display:flex;justify-content:space-between;align-items:center;">
+                                <v-text size="sm" type="secondary">Footer 插槽</v-text>
+                                <v-text code size="sm">bordered</v-text>
+                            </div>
+                        </v-panel>
+                        <v-panel bordered padding="sm">
+                            <v-text type="secondary">无 title、无 footer 时自动隐藏页眉与页脚 DOM，仅保留纯线框主体容器。</v-text>
+                        </v-panel>
+                        <v-panel padding="none">
+                            <div style="padding:10px 12px;border:1px dashed var(--doc-border-strong);border-radius:var(--ui-radius);">
+                                <v-text size="sm" type="secondary">无边框 + <code>padding="none"</code>：纯净布局容器。</v-text>
+                            </div>
+                        </v-panel>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>title</code> <code>bordered</code> <code>padding</code> (none|sm|md|lg) · Slots: <code>header</code> 默认 <code>footer</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>header</code> <code>body</code> <code>footer</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val">无焦点/交互反射 · 无业务事件</div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/panel</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-panel bordered title="属性检查器" padding="md"&gt;
+  &lt;div&gt;主体内容&lt;/div&gt;
+  &lt;div slot="footer"&gt;底部操作区&lt;/div&gt;
+&lt;/v-panel&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 3. <v-divider> -->
+            <article id="el-divider" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-divider&gt;</h3>
+                            <span class="elem-cn">分割线原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">02 Layout</span>
+                            <span class="pill pill-no-focus">不可聚焦</span>
+                            <span class="pill pill-mono">0.69 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">语义化分隔元素（自动声明 <code>role="separator"</code> 与 <code>aria-orientation</code>）。支持水平/垂直方向、虚线框以及中间嵌字标签；默认插槽为空时自动反射 <code>[empty]</code> 隐藏标签与尾线。</p>
+                </div>
+                <div class="elem-stage">
+                    <v-divider></v-divider>
+                    <v-divider dashed>虚线嵌字分割线</v-divider>
+                    <div class="stage-row" style="margin-top: 12px;">
+                        <v-text>文件</v-text>
+                        <v-divider orientation="vertical"></v-divider>
+                        <v-text>编辑</v-text>
+                        <v-divider orientation="vertical" dashed></v-divider>
+                        <v-text type="secondary">视图</v-text>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>orientation</code> (horizontal|vertical) <code>dashed</code> · 默认 <code>&lt;slot&gt;</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>line-start</code> <code>label</code> <code>line-end</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / ARIA</div>
+                        <div class="meta-val"><code>[empty]</code> · <code>role="separator"</code> <code>aria-orientation</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/divider</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-divider dashed&gt;高级参数&lt;/v-divider&gt;
+&lt;span&gt;左&lt;/span&gt;&lt;v-divider orientation="vertical"&gt;&lt;/v-divider&gt;&lt;span&gt;右&lt;/span&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 4. <v-button> -->
+            <article id="el-button" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-button&gt;</h3>
+                            <span class="elem-cn">动作按钮原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">03 Action</span>
+                            <span class="pill pill-host-focus">宿主 tabindex="0"</span>
+                            <span class="pill pill-mono">1.42 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">默认采用克制的线框态（<code>hollow</code>），不强加圆角胶囊与重阴影。宿主直接进入 Tab 序列，支持 <code>Enter / Space</code> 激活与 <code>[active]</code> 按压反射；处于 <code>disabled</code> 或 <code>loading</code> 时自动拦截所有点击与键盘事件，并支持驱动宿主轻 DOM <code>&lt;form&gt;</code> 提交/重置。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-row">
+                        <v-button class="ev-btn">Default Hollow</v-button>
+                        <v-button class="ev-btn" color="primary">Primary Hollow</v-button>
+                        <v-button class="ev-btn" color="primary" variant="solid">Primary Solid</v-button>
+                        <v-button class="ev-btn" color="success">Success</v-button>
+                        <v-button class="ev-btn" color="warn">Warn</v-button>
+                        <v-button class="ev-btn" color="danger" variant="ghost">Danger Ghost</v-button>
+                    </div>
+                    <div class="stage-row">
+                        <v-button class="ev-btn" size="sm">Small</v-button>
+                        <v-button class="ev-btn" size="md"><span slot="prefix">⚡</span>Medium</v-button>
+                        <v-button class="ev-btn" size="lg" color="primary">Large<span slot="suffix">→</span></v-button>
+                        <v-button id="btn-async" color="primary" variant="solid">点击模拟 Loading</v-button>
+                        <v-button disabled>Disabled</v-button>
+                    </div>
+                    <div class="stage-note">
+                        <form id="demo-form" class="stage-row" style="margin:0;">
+                            <span class="stage-caption">宿主 &lt;form&gt; 联动：</span>
+                            <v-button type="submit" size="sm" color="primary">Submit Form</v-button>
+                            <v-button type="reset" size="sm">Reset Form</v-button>
+                        </form>
+                        <span id="log-button" class="elem-event">event: 点击任意按钮测试</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>color</code> <code>variant</code> (hollow|solid|ghost) <code>size</code> <code>disabled</code> <code>loading</code> <code>type</code> · Slots: <code>prefix</code> 默认 <code>suffix</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>spinner</code> <code>prefix</code> <code>label</code> <code>suffix</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[focused]</code> <code>[active]</code> <code>[disabled]</code> <code>[loading]</code> · <code>click</code> · <code>role="button"</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/button</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-button color="primary" variant="solid"&gt;
+  &lt;span slot="prefix"&gt;+&lt;/span&gt;新建节点
+&lt;/v-button&gt;
+&lt;v-button type="submit"&gt;提交表单&lt;/v-button&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 5. <v-input> -->
+            <article id="el-input" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-input&gt;</h3>
+                            <span class="elem-cn">单行文本输入框</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">04 Form</span>
+                            <span class="pill pill-proxy-focus">代理至内部 &lt;input&gt;</span>
+                            <span class="pill pill-mono">1.46 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">封装原生 <code>&lt;input&gt;</code>，支持受控/非受控值同步、前后缀装饰插槽、一键清空（<code>clearable</code>）与校验错误态。宿主自身不设置 <code>tabindex</code>，焦点自动落入内部原生 <code>part="input"</code> 并把焦点与空值态反射回宿主，方便上层 CSS 编写 <code>v-input[focused]::part(base)</code>。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-grid">
+                        <div class="stage-field">
+                            <span class="stage-caption">可清空 + 前缀插槽 (clearable)</span>
+                            <v-input id="inp-main" value="MainViewport" placeholder="输入名称..." clearable>
+                                <span slot="prefix">🔍</span>
+                            </v-input>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">校验错误态 (invalid) + 后缀</span>
+                            <v-input value="invalid-token" invalid clearable>
+                                <span slot="suffix">UTF-8</span>
+                            </v-input>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">密码框 / 只读态 / 禁用态</span>
+                            <div class="stage-row" style="gap: 8px;">
+                                <v-input type="password" value="secret" style="flex:1;min-width:90px;"></v-input>
+                                <v-input value="readonly" readonly style="flex:1;min-width:80px;"></v-input>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stage-note">
+                        <span>方法：<code>focus()</code> <code>blur()</code> <code>select()</code> <code>clear()</code></span>
+                        <span id="log-input" class="elem-event">event: 尝试输入或点击 × 清空</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>value</code> <code>placeholder</code> <code>name</code> <code>maxlength</code> <code>type</code> <code>clearable</code> <code>invalid</code> <code>readonly</code> <code>disabled</code> · Slots: <code>prefix</code> <code>suffix</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>prefix</code> <code>input</code> <code>clear</code> <code>suffix</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[focused]</code> <code>[filled]</code> <code>[empty]</code> <code>[invalid]</code> <code>[readonly]</code> <code>[disabled]</code> · <code>input</code> <code>change</code> <code>clear</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/input</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-input placeholder="搜索组件..." clearable&gt;
+  &lt;span slot="prefix"&gt;🔍&lt;/span&gt;
+&lt;/v-input&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 6. <v-number> -->
+            <article id="el-number" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-number&gt;</h3>
+                            <span class="elem-cn">数值与拖拽步进框</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">04 Form</span>
+                            <span class="pill pill-proxy-focus">代理至内部 &lt;input&gt;</span>
+                            <span class="pill pill-mono">2.00 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">兼顾通用表单与 IDE/图形参数检查器的数值控件。内置浮点精度修正与 <code>min / max / step / precision</code> 约束；右侧步进按钮使用 <code>tabindex="-1"</code> 不打断键盘 Tab 顺序；开启 <code>scrub</code> 后按住前缀区域（如 <code>X</code>、<code>Scale</code>）左右拖拽即可连续微调数值。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-grid">
+                        <div class="stage-field">
+                            <span class="stage-caption">按住 "X" 左右拖拽 (scrub, step=1)</span>
+                            <v-number id="num-x" value="128" min="-500" max="500" step="1" scrub>
+                                <span slot="prefix">X</span>
+                                <span slot="suffix">px</span>
+                            </v-number>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">小数精度 (step=0.05, precision=2)</span>
+                            <v-number id="num-scale" value="1.25" min="0.1" max="5" step="0.05" precision="2" scrub>
+                                <span slot="prefix">Scale</span>
+                                <span slot="suffix">×</span>
+                            </v-number>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">隐藏步进按钮 (controls="false")</span>
+                            <v-number value="45" min="0" max="360" controls="false">
+                                <span slot="prefix">Rot</span>
+                                <span slot="suffix">deg</span>
+                            </v-number>
+                        </div>
+                    </div>
+                    <div class="stage-note">
+                        <span>方法：<code>stepUp()</code> <code>stepDown()</code> <code>focus()</code> <code>blur()</code> · 键盘：<code>↑ / ↓</code> 步进</span>
+                        <span id="log-number" class="elem-event">event: 拖拽前缀或点击 ▴/▾</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>value</code> <code>min</code> <code>max</code> <code>step</code> <code>precision</code> <code>controls</code> <code>scrub</code> <code>invalid</code> <code>readonly</code> <code>disabled</code> · Slots: <code>prefix</code> <code>suffix</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>prefix</code> <code>input</code> <code>suffix</code> <code>stepper</code> <code>step-up</code> <code>step-down</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[focused]</code> <code>[scrubbing]</code> <code>[invalid]</code> <code>[readonly]</code> <code>[disabled]</code> · <code>input</code> <code>change</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/number</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-number value="1.25" min="0.1" max="5" step="0.05" precision="2" scrub&gt;
+  &lt;span slot="prefix"&gt;Scale&lt;/span&gt;
+  &lt;span slot="suffix"&gt;×&lt;/span&gt;
+&lt;/v-number&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 7. <v-checkbox> -->
+            <article id="el-checkbox" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-checkbox&gt;</h3>
+                            <span class="elem-cn">复选框原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">04 Form</span>
+                            <span class="pill pill-host-focus">宿主 tabindex="0"</span>
+                            <span class="pill pill-mono">1.10 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">布尔/三态选择器（自动维护 <code>role="checkbox"</code> 与 <code>aria-checked="true|false|mixed"</code>）。宿主直接接收焦点并响应 <code>Space</code> 键切换；处于半选态 <code>indeterminate</code> 时首次点击自动清除半选并转为勾选态。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-row">
+                        <v-checkbox id="cb-all" indeterminate>全选通道（点击体验 indeterminate → checked）</v-checkbox>
+                        <v-divider orientation="vertical"></v-divider>
+                        <v-checkbox class="cb-sub" checked>网格对齐</v-checkbox>
+                        <v-checkbox class="cb-sub">正交吸附</v-checkbox>
+                        <v-checkbox disabled>禁用未选</v-checkbox>
+                        <v-checkbox checked disabled>禁用已选</v-checkbox>
+                    </div>
+                    <div class="stage-note">
+                        <span>键盘：聚焦后按 <code>Space</code> 切换</span>
+                        <span id="log-checkbox" class="elem-event">event: 点击复选框观察父子联动</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>checked</code> <code>indeterminate</code> <code>disabled</code> <code>name</code> <code>value</code> · 默认 <code>&lt;slot&gt;</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>control</code> <code>indicator</code> <code>label</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[checked]</code> <code>[indeterminate]</code> <code>[focused]</code> <code>[disabled]</code> · <code>change</code> · <code>role="checkbox"</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/checkbox</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-checkbox indeterminate&gt;全选图层&lt;/v-checkbox&gt;
+&lt;v-checkbox checked&gt;启用网格吸附&lt;/v-checkbox&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 8. <v-switch> -->
+            <article id="el-switch" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-switch&gt;</h3>
+                            <span class="elem-cn">开关切换原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">04 Form</span>
+                            <span class="pill pill-host-focus">宿主 tabindex="0"</span>
+                            <span class="pill pill-mono">0.98 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">语义为即时生效的二元状态切换（区别于需提交表单的复选框），声明 <code>role="switch"</code> 与 <code>aria-checked</code>。宿主直接可聚焦，支持 <code>Space</code> 与 <code>Enter</code> 双按键切换。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-row">
+                        <v-switch id="sw-main" checked>实时拓扑重算</v-switch>
+                        <v-switch id="sw-alt">自动保存草稿</v-switch>
+                        <v-switch disabled>禁用关</v-switch>
+                        <v-switch checked disabled>禁用开</v-switch>
+                    </div>
+                    <div class="stage-note">
+                        <span>键盘：聚焦后按 <code>Space</code> 或 <code>Enter</code> 切换</span>
+                        <span id="log-switch" class="elem-event">event: 切换开关测试</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>checked</code> <code>disabled</code> <code>name</code> <code>value</code> · 默认 <code>&lt;slot&gt;</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>track</code> <code>thumb</code> <code>label</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[checked]</code> <code>[focused]</code> <code>[disabled]</code> · <code>change</code> · <code>role="switch"</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/switch</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-switch checked&gt;实时拓扑重算&lt;/v-switch&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 9. <v-popup> -->
+            <article id="el-popup" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-popup&gt;</h3>
+                            <span class="elem-cn">零依赖浮层定位底座</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">05 Overlay</span>
+                            <span class="pill pill-no-focus">容器不抢焦点</span>
+                            <span class="pill pill-mono">1.77 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">专为下拉列表、右键菜单、Tooltip 设计的无外观定位底座（不附带任何默认背景边框）。借助原生 <code>popover="manual"</code> 升入 Top Layer，彻底免疫祖先容器 <code>overflow: hidden</code> 裁切；内置零依赖 <code>computePopupPosition()</code> 实现视口边缘自动翻转（<code>flip</code>）与平移避障（<code>shift</code>）。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="clip-box">
+                        <span class="stage-caption">此虚线框为严苛 <code>overflow: hidden; height: 74px</code> 容器，浮层依然完整逃逸显示 →</span>
+                        <v-popup id="demo-popup" placement="top" distance="8">
+                            <v-button id="btn-popup" slot="anchor" color="primary" size="sm">切换气泡浮层</v-button>
+                            <div class="popover-demo-card">
+                                <v-text weight="bold" type="primary">Top Layer 浮层内容</v-text>
+                                <div style="margin-top:4px;">
+                                    <v-text type="secondary" size="sm">上层可自由填入菜单、调色板或确认卡片，不受任何祖先裁剪限制。</v-text>
+                                </div>
+                            </div>
+                        </v-popup>
+                    </div>
+                    <div class="stage-note">
+                        <span>支持 <code>anchorElement</code> 属性绑定外部 DOM 或鼠标坐标虚拟锚点</span>
+                        <span id="log-popup" class="elem-event">open: false</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>open</code> <code>placement</code> <code>distance</code> <code>skidding</code> <code>flip</code> <code>shift</code> <code>sync-width</code> · Slots: <code>anchor</code> 默认</div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>anchor</code> <code>popup</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 特性</div>
+                        <div class="meta-val"><code>[open]</code> · 自动监听 <code>scroll</code> / <code>resize</code> / <code>ResizeObserver</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/popup</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-popup placement="bottom-start" distance="6" open&gt;
+  &lt;v-button slot="anchor"&gt;触发锚点&lt;/v-button&gt;
+  &lt;div class="my-menu"&gt;自定义浮层内容&lt;/div&gt;
+&lt;/v-popup&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 10. <v-select> -->
+            <article id="el-select" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-select&gt;</h3>
+                            <span class="elem-cn">下拉选择框原语</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">04B Form</span>
+                            <span class="pill pill-host-focus">Host-Focusable (触发器单站)</span>
+                            <span class="pill pill-mono">2.50 KB gzip</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">内部组合 <code>&lt;v-popup sync-width="min" exportparts="popup"&gt;</code> 构建。同时支持 JS <code>setOptions()</code> 与声明式轻 DOM <code>&lt;option&gt;</code>；焦点代理至 <code>role="combobox"</code> 触发器，完整支持 <code>↑ / ↓</code> 跳过禁用项高亮、<code>Enter / Space</code> 确认、<code>Escape</code> 收起、首字母快速定位与点击外部自动关闭。</p>
+                </div>
+                <div class="elem-stage">
+                    <div class="stage-grid">
+                        <div class="stage-field">
+                            <span class="stage-caption">编程式 options + 清空 + 前缀</span>
+                            <v-select id="sel-main" value="orthogonal" placeholder="选择连线算法..." clearable>
+                                <span slot="prefix">⇄</span>
+                            </v-select>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">声明式 &lt;option&gt; 自动解析</span>
+                            <v-select id="sel-decl" clearable placeholder="选择方向...">
+                                <option value="LR" selected>Left → Right (水平)</option>
+                                <option value="TB">Top → Bottom (垂直)</option>
+                                <option value="RADIAL" disabled>Radial (禁用项)</option>
+                            </v-select>
+                        </div>
+                        <div class="stage-field">
+                            <span class="stage-caption">校验错误态 (invalid)</span>
+                            <v-select value="" placeholder="必填项不能为空" invalid></v-select>
+                        </div>
+                    </div>
+                    <div class="stage-note">
+                        <span>提示：聚焦下拉框后可按 <code>↓</code>、<code>↑</code>、<code>Enter</code>、<code>Esc</code> 或首字母测试键盘无障碍</span>
+                        <span id="log-select" class="elem-event">event: 选择选项测试</span>
+                    </div>
+                </div>
+                <div class="elem-meta-grid">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">属性与插槽</div>
+                        <div class="meta-val"><code>value</code> <code>placeholder</code> <code>clearable</code> <code>invalid</code> <code>disabled</code> <code>open</code> <code>options</code> · Slots: <code>prefix</code> 默认(<code>&lt;option&gt;</code>)</div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">暴露部件 ::part()</div>
+                        <div class="meta-val"><code>base</code> <code>trigger</code> <code>prefix</code> <code>value</code> <code>clear</code> <code>arrow</code> <code>popup</code> <code>listbox</code> <code>option</code> <code>empty</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">反射状态 / 事件</div>
+                        <div class="meta-val"><code>[open]</code> <code>[focused]</code> <code>[filled]</code> <code>[empty]</code> <code>[invalid]</code> <code>[disabled]</code> · <code>change</code> <code>open-changed</code> <code>clear</code></div>
+                    </div>
+                </div>
+                <details class="code-box">
+                    <summary><span>查看示例代码 · @itharbors/ui-primitives/select</span><span>展开 ▾</span></summary>
+                    <div class="code-pre-wrap">
+                        <button class="copy-btn" type="button">复制</button>
+<pre class="snippet">&lt;v-select value="orthogonal" clearable&gt;
+  &lt;option value="curve"&gt;Bezier Curve&lt;/option&gt;
+  &lt;option value="orthogonal"&gt;Orthogonal&lt;/option&gt;
+&lt;/v-select&gt;</pre>
+                    </div>
+                </details>
+            </article>
+
+            <!-- 11 & 12. Composite Engines (<v-tree> & <v-graph>) -->
+            <article id="el-tree" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-tree&gt; / &lt;v-tree-item&gt;</h3>
+                            <span class="elem-cn">虚拟化树形大纲引擎</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">06 Composite</span>
+                            <span class="pill pill-roving-focus">宿主焦点 + 行漫游</span>
+                            <span class="pill pill-mono">@itharbors/ui-tree</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">独立重型包，面向 IDE 资源管理器与百万行场景大纲。固定 DOM 池虚拟滚动 + 百万像素高度归一化，采用<strong>单容器聚焦（<code>tabindex="0"</code>）+ 键盘焦点漫游</strong>驱动 <code>ArrowUp/Down/Left/Right</code>、<code>Home/End</code>、多选与防环受控拖拽重排。</p>
+                </div>
+                <div class="elem-meta-grid" style="border-bottom:none;">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">核心交互</div>
+                        <div class="meta-val"><code>selection-mode</code> (single|multiple|none) · <code>draggable-items</code> · 关键字过滤保留祖先链</div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">ARIA / 焦点模型</div>
+                        <div class="meta-val"><code>role="tree"</code> / <code>role="treeitem"</code> · <code>aria-level</code> <code>aria-selected</code> <code>aria-expanded</code></div>
+                    </div>
+                    <div class="elem-meta-col" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <a class="cta-link" href="../tree/tree.html">IDE 树大纲 →</a>
+                        <a class="cta-link" href="../tree/list.html">100 万行滚动 →</a>
+                    </div>
+                </div>
+            </article>
+
+            <article id="el-graph" class="elem-entry">
+                <div class="elem-header">
+                    <div class="elem-title-row">
+                        <div class="elem-title-left">
+                            <h3 class="elem-tag">&lt;v-graph&gt; / &lt;v-graph-node&gt; / &lt;v-graph-node-param&gt;</h3>
+                            <span class="elem-cn">三层混合节点画布引擎</span>
+                        </div>
+                        <div class="elem-badges">
+                            <span class="pill pill-cat">06 Composite</span>
+                            <span class="pill pill-roving-focus">画布宿主 tabindex="0"</span>
+                            <span class="pill pill-mono">@itharbors/ui-graph</span>
+                        </div>
+                    </div>
+                    <p class="elem-desc">独立重型包，采用 Canvas HiDPI 网格 + SVG 常驻连线（直线/曲线/圆角正交折线）+ Shadow DOM 共享样式节点三层混合渲染。画布开箱内置通用 <code>node</code> 与 <code>text</code> 骨架节点，宿主聚焦承接 <code>Space</code> 平移、<code>Esc</code> 取消连线与 <code>Delete</code> 删除快捷键。</p>
+                </div>
+                <div class="elem-meta-grid" style="border-bottom:none;">
+                    <div class="elem-meta-col">
+                        <div class="meta-label">节点三级回退链</div>
+                        <div class="meta-val"><code>(graphType, nodeType)</code> → <code>('*', nodeType)</code> → <code>('*', '*')</code></div>
+                    </div>
+                    <div class="elem-meta-col">
+                        <div class="meta-label">公开 API</div>
+                        <div class="meta-val"><code>fitView()</code> <code>focusNode()</code> <code>exportGraph()</code> <code>importGraph()</code> <code>addNode/Line()</code></div>
+                    </div>
+                    <div class="elem-meta-col" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <a class="cta-link" href="./wireframe-graph.html">通用 Node/Text →</a>
+                        <a class="cta-link" href="../graph/flow.html">流程图 →</a>
+                        <a class="cta-link" href="../graph/class.html">UML 类图 →</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ===============================================================
+             * Part III: 四层开放样式定制契约与主题令牌
+             * =============================================================== -->
+            <section id="styling-contract" class="section-block">
+                <div class="section-head">
+                    <div class="section-kicker">05 · Styling Contract</div>
+                    <h2>四层开放样式定制契约与令牌色板</h2>
+                    <p>上层业务按定制深度逐级选用以下四条标准通道，无需 hack Shadow DOM：</p>
+                </div>
+                <div class="contract-grid">
+                    <div class="contract-card">
+                        <div class="contract-layer">LAYER 1 · TOKENS</div>
+                        <h4>CSS 变量令牌</h4>
+                        <p>覆盖 <code>--ui-color-*</code>、<code>--ui-radius</code>、<code>--ui-line-height</code>、<code>--ui-font-size</code> 即可全局换肤与明暗切换。</p>
+                    </div>
+                    <div class="contract-card">
+                        <div class="contract-layer">LAYER 2 · PART + STATE</div>
+                        <h4>::part() + 状态反射</h4>
+                        <p>配合 <code>[focused]</code>、<code>[checked]</code>、<code>[open]</code>、<code>[active]</code> 等宿主属性在普通全局 CSS 精准定制皮肤。</p>
+                    </div>
+                    <div class="contract-card">
+                        <div class="contract-layer">LAYER 3 · SLOTS</div>
+                        <h4>命名 &lt;slot&gt; 投射</h4>
+                        <p>自由替换图标、前后缀标签、面板头尾、声明式 <code>&lt;option&gt;</code> 与树节点行模板结构。</p>
+                    </div>
+                    <div class="contract-card">
+                        <div class="contract-layer">LAYER 4 · STYLESHEET</div>
+                        <h4>registerStyle()</h4>
+                        <p>调用类级 <code>registerClassStyle(css)</code> 或实例级 <code>$el.registerStyle(css)</code> 注入共享样式表。</p>
+                    </div>
+                </div>
+
+                <h3 class="subsection-title">当前主题语义令牌实时预览（随顶部亮/暗色模式自动更新）</h3>
+                <div class="swatch-grid">
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-bg)"></span><span class="swatch-name">--ui-color-bg</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-surface)"></span><span class="swatch-name">--ui-color-surface</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-surface-hover)"></span><span class="swatch-name">--ui-color-surface-hover</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-border)"></span><span class="swatch-name">--ui-color-border</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-text)"></span><span class="swatch-name">--ui-color-text</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-text-secondary)"></span><span class="swatch-name">--ui-color-text-secondary</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-primary)"></span><span class="swatch-name">--ui-color-primary</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-success)"></span><span class="swatch-name">--ui-color-success</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-warn)"></span><span class="swatch-name">--ui-color-warn</span></div>
+                    <div class="swatch-card"><span class="swatch-color" style="background:var(--ui-color-danger)"></span><span class="swatch-name">--ui-color-danger</span></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 右侧本页目录 TOC -->
+        <aside class="toc-rail" aria-label="本页目录">
+            <div class="toc-title">本页目录</div>
+            <div class="toc-group">
+                <div class="toc-group-label">框架设计规范</div>
+                <a class="toc-link" href="#overview"><span>总览与理念</span></a>
+                <a class="toc-link" href="#node-taxonomy"><span>01 节点怎么分类</span></a>
+                <a class="toc-link" href="#element-taxonomy"><span>02 元素怎么分类</span></a>
+                <a class="toc-link" href="#behavior-matrix"><span>03 分类表现与焦点</span></a>
+            </div>
+            <div class="toc-group">
+                <div class="toc-group-label">排版与布局原语</div>
+                <a class="toc-link" href="#el-text"><span class="toc-tag">&lt;v-text&gt;</span><span class="toc-mini">0.6K</span></a>
+                <a class="toc-link" href="#el-panel"><span class="toc-tag">&lt;v-panel&gt;</span><span class="toc-mini">0.8K</span></a>
+                <a class="toc-link" href="#el-divider"><span class="toc-tag">&lt;v-divider&gt;</span><span class="toc-mini">0.7K</span></a>
+            </div>
+            <div class="toc-group">
+                <div class="toc-group-label">动作与表单原语</div>
+                <a class="toc-link" href="#el-button"><span class="toc-tag">&lt;v-button&gt;</span><span class="toc-mini">1.4K</span></a>
+                <a class="toc-link" href="#el-input"><span class="toc-tag">&lt;v-input&gt;</span><span class="toc-mini">1.5K</span></a>
+                <a class="toc-link" href="#el-number"><span class="toc-tag">&lt;v-number&gt;</span><span class="toc-mini">2.0K</span></a>
+                <a class="toc-link" href="#el-checkbox"><span class="toc-tag">&lt;v-checkbox&gt;</span><span class="toc-mini">1.1K</span></a>
+                <a class="toc-link" href="#el-switch"><span class="toc-tag">&lt;v-switch&gt;</span><span class="toc-mini">1.0K</span></a>
+                <a class="toc-link" href="#el-select"><span class="toc-tag">&lt;v-select&gt;</span><span class="toc-mini">2.5K</span></a>
+            </div>
+            <div class="toc-group">
+                <div class="toc-group-label">浮层与复合引擎</div>
+                <a class="toc-link" href="#el-popup"><span class="toc-tag">&lt;v-popup&gt;</span><span class="toc-mini">1.8K</span></a>
+                <a class="toc-link" href="#el-tree"><span class="toc-tag">&lt;v-tree&gt;</span><span class="toc-mini">Engine</span></a>
+                <a class="toc-link" href="#el-graph"><span class="toc-tag">&lt;v-graph&gt;</span><span class="toc-mini">Engine</span></a>
+            </div>
+            <div class="toc-group">
+                <div class="toc-group-label">开放样式定制</div>
+                <a class="toc-link" href="#styling-contract"><span>05 四层定制契约</span></a>
+            </div>
+        </aside>
+    </div>
+
+    <script type="module">
+        import { ButtonElement, PanelElement } from './ui-primitives.esm.js';
+
+        // 1. 皮肤切换（100% 外部 CSS 变量 / ::part() / registerClassStyle 驱动）
+        function applySkin(mode) {
+            document.documentElement.setAttribute('data-skin', mode === 'adopted' ? 'wireframe' : mode);
+            document.querySelectorAll('[data-set-skin]').forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-set-skin') === mode);
+            });
+            if (mode === 'adopted') {
+                ButtonElement.registerClassStyle('[part="base"]{border-style:dashed;letter-spacing:.03em}:host([active]) [part="base"]{transform:scale(.97)}');
+                PanelElement.registerClassStyle('header{background:var(--ui-color-surface-hover)}');
+            } else {
+                ButtonElement.registerClassStyle('');
+                PanelElement.registerClassStyle('');
+            }
+        }
+        document.querySelectorAll('[data-set-skin]').forEach((btn) => {
+            btn.addEventListener('click', () => applySkin(btn.getAttribute('data-set-skin')));
+        });
+
+        // 2. 实时焦点追踪器（直观展示宿主聚焦 vs Shadow DOM 内部代理聚焦）
+        const $focusDot = document.querySelector('#focus-dot');
+        const $focusText = document.querySelector('#focus-text');
+        const updateFocusReadout = () => {
+            const host = document.activeElement;
+            if (!host || host === document.body || host === document.documentElement) {
+                $focusDot.classList.remove('live');
+                $focusText.textContent = '当前焦点: none（按 Tab 键体验焦点模型）';
+                return;
+            }
+            const tag = host.tagName.toLowerCase();
+            const inner = host.shadowRoot?.activeElement;
+            const innerHint = inner
+                ? ` → shadow ${inner.tagName.toLowerCase()}${inner.getAttribute('part') ? `[part="${inner.getAttribute('part')}"]` : ''}`
+                : '';
+            $focusDot.classList.add('live');
+            $focusText.textContent = `焦点: <${tag}>${innerHint}`;
+        };
+        document.addEventListener('focusin', updateFocusReadout, true);
+        document.addEventListener('focusout', () => setTimeout(updateFocusReadout, 0), true);
+
+        // 3. 行为矩阵按焦点策略筛选
+        document.querySelectorAll('#matrix-filters .filter-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('#matrix-filters .filter-chip').forEach((c) => c.classList.remove('active'));
+                chip.classList.add('active');
+                const mode = chip.getAttribute('data-filter');
+                document.querySelectorAll('#behavior-table tbody tr').forEach((row) => {
+                    row.hidden = mode !== 'all' && row.getAttribute('data-focus') !== mode;
+                });
+            });
+        });
+
+        // 4. 按钮互动 & 异步 Loading & 表单联动
+        const $logBtn = document.querySelector('#log-button');
+        document.querySelectorAll('.ev-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+                $logBtn.textContent = `click → "${b.textContent.trim()}"`;
+            });
+        });
+        const $asyncBtn = document.querySelector('#btn-async');
+        $asyncBtn.addEventListener('click', () => {
+            $asyncBtn.loading = true;
+            $logBtn.textContent = 'loading=true（已拦截点击与键盘）';
+            setTimeout(() => {
+                $asyncBtn.loading = false;
+                $logBtn.textContent = 'loading=false（恢复交互）';
+            }, 1000);
+        });
+        const $form = document.querySelector('#demo-form');
+        $form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            $logBtn.textContent = 'form → submit 事件已触发';
+        });
+        $form.addEventListener('reset', () => {
+            $logBtn.textContent = 'form → reset 事件已触发';
+        });
+
+        // 5. Input / Number / Checkbox / Switch / Popup / Select 局部事件回显
+        const $logInp = document.querySelector('#log-input');
+        const $inp = document.querySelector('#inp-main');
+        $inp.addEventListener('input', (e) => ($logInp.textContent = `input → "${e.detail.value}"`));
+        $inp.addEventListener('clear', () => ($logInp.textContent = 'clear → 已清空'));
+
+        const $logNum = document.querySelector('#log-number');
+        for (const id of ['#num-x', '#num-scale']) {
+            document.querySelector(id).addEventListener('input', (e) => {
+                $logNum.textContent = `${id} input → ${e.detail.value}`;
+            });
+        }
+
+        const $cbAll = document.querySelector('#cb-all');
+        const $subs = Array.from(document.querySelectorAll('.cb-sub'));
+        const $logCb = document.querySelector('#log-checkbox');
+        const syncAll = () => {
+            const cnt = $subs.filter((c) => c.checked).length;
+            $cbAll.indeterminate = cnt > 0 && cnt < $subs.length;
+            $cbAll.checked = cnt === $subs.length;
+            $logCb.textContent = `全选 checked=${$cbAll.checked}, indeterminate=${$cbAll.indeterminate}`;
+        };
+        $cbAll.addEventListener('change', (e) => {
+            $subs.forEach((c) => (c.checked = e.detail.checked));
+            $logCb.textContent = `全选切换 → checked=${e.detail.checked}`;
+        });
+        $subs.forEach((c) => c.addEventListener('change', syncAll));
+
+        const $logSw = document.querySelector('#log-switch');
+        for (const id of ['#sw-main', '#sw-alt']) {
+            document.querySelector(id).addEventListener('change', (e) => {
+                $logSw.textContent = `${id} change → checked=${e.detail.checked}`;
+            });
+        }
+
+        const $pop = document.querySelector('#demo-popup');
+        const $logPop = document.querySelector('#log-popup');
+        document.querySelector('#btn-popup').addEventListener('click', (e) => {
+            e.stopPropagation();
+            $pop.open = !$pop.open;
+            $logPop.textContent = `open: ${$pop.open}`;
+        });
+        document.addEventListener('pointerdown', (e) => {
+            if ($pop.open && !$pop.contains(e.target)) {
+                $pop.open = false;
+                $logPop.textContent = 'open: false';
+            }
+        });
+
+        const $sel = document.querySelector('#sel-main');
+        const $logSel = document.querySelector('#log-select');
+        $sel.setOptions([
+            { value: 'curve', label: 'Bezier Curve (贝塞尔曲线)' },
+            { value: 'orthogonal', label: 'Orthogonal (圆角正交折线)' },
+            { value: 'straight', label: 'Straight Line (直线连接)' },
+            { value: 'obstacle', label: 'Auto Routing (禁用项)', disabled: true },
+        ]);
+        $sel.addEventListener('change', (e) => ($logSel.textContent = `change → "${e.detail.value}"`));
+        document.querySelector('#sel-decl').addEventListener('change', (e) => ($logSel.textContent = `声明式 change → "${e.detail.value}"`));
+
+        // 6. 代码块一键复制
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const text = btn.nextElementSibling?.textContent || '';
+                navigator.clipboard?.writeText(text).catch(() => {});
+                btn.textContent = '已复制';
+                setTimeout(() => (btn.textContent = '复制'), 1200);
+            });
+        });
+
+        // 7. 右侧 TOC 滚动高亮 (IntersectionObserver)
+        const tocLinks = new Map();
+        document.querySelectorAll('.toc-link').forEach((a) => {
+            const id = a.getAttribute('href')?.slice(1);
+            if (id) tocLinks.set(id, a);
+        });
+        const io = new IntersectionObserver(
+            (entries) => {
+                for (const ent of entries) {
+                    if (ent.isIntersecting && tocLinks.has(ent.target.id)) {
+                        tocLinks.forEach((el) => el.classList.remove('active'));
+                        tocLinks.get(ent.target.id).classList.add('active');
+                    }
+                }
+            },
+            { rootMargin: '-15% 0px -70% 0px', threshold: 0 },
+        );
+        tocLinks.forEach((_el, id) => {
+            const target = document.getElementById(id);
+            if (target) io.observe(target);
+        });
+    </script>
+</body>
+</html>

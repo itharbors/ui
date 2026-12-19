@@ -1,37 +1,127 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
-    <title>My Website</title>
+    <title>UI Graph - Flow Chart</title>
     <style>
         html,
         body {
             height: 100%;
             margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+            background: #18181b;
+            color: #e4e4e7;
         }
 
         body {
             display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #1f1f23;
+            color: #e4e4e7;
+            align-items: center;
+            border-bottom: 1px solid #2e2e34;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #e4e4e7;
+            background: #2a2a30;
+            border: 1px solid #3f3f46;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar button:hover {
+            background: #36363e;
+            border-color: #52525b;
+            color: #ffffff;
+        }
+
+        .toolbar button.primary {
+            background: #1677ff;
+            border-color: #1677ff;
+            color: #ffffff;
+        }
+
+        .toolbar button.primary:hover {
+            background: #4096ff;
+            border-color: #4096ff;
+        }
+
+        .toolbar .hint {
+            margin-left: auto;
+            color: #a1a1aa;
+            font-size: 12px;
         }
 
         v-graph {
             flex: 1;
+            border: none;
+            border-radius: 0;
         }
     </style>
 </head>
 
 <body>
-    <v-graph type="flow-chart"></v-graph>
+    <div class="toolbar">
+        <button id="btn-fit" class="primary" type="button">自适应居中 (fitView)</button>
+        <button id="btn-ortho" type="button">切换正交折线 (orthogonal)</button>
+        <button id="btn-export" type="button">导出 JSON 快照</button>
+        <span class="hint">滚轮光标缩放 · 中/右键或 Space+左键平移 · 左键框选 · Delete 删除选中</span>
+    </div>
+    <v-graph type="flow-chart" auto-delete></v-graph>
 
     <script type="module">
         import './flow-chart.esm.js';
         import { data } from './flow-data.esm.js';
 
         const $graph = document.querySelector('v-graph');
-        for (let key in data) {
+        for (const key in data) {
             $graph.data.setProperty(key, data[key]);
         }
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                $graph.fitView(56);
+            });
+        });
+
+        $graph.addEventListener('node-connected', (e) => {
+            $graph.addLine(e.detail.line);
+        });
+
+        document.querySelector('#btn-fit').addEventListener('click', () => {
+            $graph.fitView(56);
+        });
+
+        let useOrtho = false;
+        document.querySelector('#btn-ortho').addEventListener('click', (e) => {
+            useOrtho = !useOrtho;
+            const snapshot = $graph.exportGraph();
+            for (const id of Object.keys(snapshot.lines)) {
+                snapshot.lines[id].type = useOrtho ? 'orthogonal' : 'curve';
+            }
+            $graph.importGraph(snapshot);
+            e.target.textContent = useOrtho ? '切换曲线 (curve)' : '切换正交折线 (orthogonal)';
+        });
+
+        document.querySelector('#btn-export').addEventListener('click', () => {
+            const snap = $graph.exportGraph();
+            console.log('[exportGraph]', snap);
+            alert(`已导出 ${Object.keys(snap.nodes).length} 个节点与 ${Object.keys(snap.lines).length} 条连线（详见控制台）`);
+        });
     </script>
 </body>
 

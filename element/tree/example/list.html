@@ -1,37 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
-    <title>UI Tree - List</title>
+    <title>UI Tree - 1,000,000 Virtual Rows</title>
     <link rel="stylesheet" type="text/css" href="/public/base.css">
     <link rel="stylesheet" type="text/css" href="/public/item.css">
     <style>
-        v-tree {
-            width: 400px;
-            height: 400px;
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            align-items: center;
+            flex-wrap: wrap;
         }
 
-        section[name="content"]>section {
-            display: flex;
+        .toolbar button,
+        .toolbar input {
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--ui-color-border, #d9d9d9);
+            background: var(--ui-color-surface, #ffffff);
+            color: var(--ui-color-text, #262626);
+            cursor: pointer;
+        }
+
+        .toolbar .stat {
+            font-size: 12px;
+            color: var(--ui-color-text-secondary, #8c8c8c);
+            margin-left: auto;
+        }
+
+        v-tree.console {
+            width: 100%;
+            max-width: 640px;
+            height: 480px;
         }
     </style>
 </head>
 
 <body>
     <section name="content">
-        <h1>100w 条数据展示</h1>
-        <section>
-            <v-tree class="console"></v-tree>
-        </section>
-
+        <h1>1,000,000 行虚拟滚动与高度归一化压测</h1>
+        <div class="toolbar">
+            <button id="jump-mid" type="button">跳转至第 500,000 行</button>
+            <button id="jump-end" type="button">跳转至第 999,999 行</button>
+            <button id="toggle-theme" type="button">切换暗色主题</button>
+            <span id="perf-stat" class="stat">正在构建 100 万条节点...</span>
+        </div>
+        <v-tree class="console"></v-tree>
     </section>
 
     <script type="module">
         import './ui-tree.esm.js';
         import { initConsoleElement } from './list.esm.js';
+
         const $console = document.querySelector('v-tree.console');
+        const t0 = performance.now();
         initConsoleElement($console);
+        const elapsed = Math.round(performance.now() - t0);
+        document.querySelector('#perf-stat').textContent = `1,000,000 节点扁平化耗时 ${elapsed} ms · 实际 DOM 池仅渲染 ~24 行`;
+
+        document.querySelector('#jump-mid').addEventListener('click', () => {
+            $console.scrollToItem('500000');
+            $console.setSelectedIds(['500000']);
+        });
+        document.querySelector('#jump-end').addEventListener('click', () => {
+            $console.scrollToItem('999999');
+            $console.setSelectedIds(['999999']);
+        });
+        let dark = false;
+        document.querySelector('#toggle-theme').addEventListener('click', (e) => {
+            dark = !dark;
+            document.documentElement.setAttribute('data-ui-theme', dark ? 'dark' : 'light');
+            e.target.textContent = dark ? '切换亮色主题' : '切换暗色主题';
+        });
     </script>
 </body>
 

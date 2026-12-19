@@ -1,37 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
-    <title>My Website</title>
+    <title>UI Graph - UML Class Diagram</title>
     <style>
         html,
         body {
             height: 100%;
             margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+            background: #18181b;
+            color: #e4e4e7;
         }
 
         body {
             display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #1f1f23;
+            color: #e4e4e7;
+            align-items: center;
+            border-bottom: 1px solid #2e2e34;
+            font-size: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar button {
+            padding: 5px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #1677ff;
+            background: #1677ff;
+            color: #ffffff;
+            border: 1px solid #1677ff;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar button:hover {
+            background: #4096ff;
+            border-color: #4096ff;
+        }
+
+        .toolbar .hint {
+            margin-left: auto;
+            color: #a1a1aa;
+            font-size: 12px;
         }
 
         v-graph {
             flex: 1;
+            border: none;
+            border-radius: 0;
         }
     </style>
 </head>
 
 <body>
-    <v-graph type="class-diagram"></v-graph>
+    <div class="toolbar">
+        <button id="btn-fit" type="button">自适应居中 (fitView)</button>
+        <span class="hint">右键点击类节点可弹出 UML 关系连线菜单 · 左键拖拽移动 · Delete 删除选中</span>
+    </div>
+    <v-graph type="class-diagram" auto-delete></v-graph>
 
     <script type="module">
         import './class-diagram.esm.js';
         import { data } from './class-data.esm.js';
 
         const $graph = document.querySelector('v-graph');
-        for (let key in data) {
+        for (const key in data) {
+            if (key === 'option') continue;
             $graph.data.setProperty(key, data[key]);
         }
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                $graph.fitView(48);
+            });
+        });
+
+        $graph.addEventListener('node-connected', (e) => {
+            $graph.addLine(e.detail.line);
+        });
+
+        document.querySelector('#btn-fit').addEventListener('click', () => {
+            $graph.fitView(48);
+        });
     </script>
 </body>
 

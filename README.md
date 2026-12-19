@@ -51,6 +51,15 @@ npm run server
 
 See [`element/graph/example/`](./element/graph/example) (`flow.html`, `class.html`, `custom.html`) and [`element/tree/example/`](./element/tree/example) for complete runnable demos.
 
+## Design Documentation (`docs/`)
+
+The [`docs/`](./docs/README.md) directory is the **Single Source of Truth (SSOT)** for architecture, component specifications, event protocols, and roadmap planning:
+
+- [Documentation Index & Governance](./docs/README.md)
+- [System Architecture & Engineering Conventions](./docs/architecture/overview.md)
+- Component Specs: [`ui-core`](./docs/components/core.md) · [`ui-tree`](./docs/components/tree.md) · [`ui-graph` Architecture](./docs/components/graph.md) · [`ui-graph` Data & Events](./docs/components/graph-events.md)
+- [Competitive Landscape & Evolution Roadmap](./docs/roadmap/evolution.md)
+
 ## Testing
 
 ```bash

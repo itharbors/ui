@@ -1,9 +1,11 @@
 {
   "name": "@itharbors/ui",
   "version": "0.1.0",
+  "private": true,
   "description": "Lightweight Web Components UI toolkit featuring a base custom-element core, tree view, and node graph canvas (<v-graph>).",
-  "main": "./dist/index.js",
-  "module": "./bundle/index.mjs",
+  "workspaces": [
+    "element/*"
+  ],
   "scripts": {
     "build": "node ./scripts/build.js",
     "server": "node ./scripts/server.js",
@@ -27,9 +29,6 @@
     "typescript"
   ],
   "author": "VisualSJ",
-  "publishConfig": {
-    "access": "public"
-  },
   "license": "MIT",
   "devDependencies": {
     "@swc/cli": "^0.1.57",
