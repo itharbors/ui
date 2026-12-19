@@ -1,17 +1,10 @@
 name: CI
 
 on:
-  push: {}
-  merge_group:
+  push:
+    branches: [main]
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - ready_for_review
-    paths:
-      - 'source/**.ts'
-      - 'source/scripts/*.js'
-      - '.github/workfows/ci.yaml'
+  merge_group:
 
 permissions:
   contents: read
@@ -20,13 +13,14 @@ jobs:
   check-tests:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18.x]
+        node-version: [22, 24]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
 
