@@ -34,6 +34,3 @@ coverage/
 .vscode/
 .idea/
 *.swp
-
-# 忽略自动生成的文档和注释
-docs/

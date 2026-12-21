@@ -51,6 +51,15 @@ npm run server
 
 完整可运行示例请参考 [`element/graph/example/`](./element/graph/example)（`flow.html`、`class.html`、`custom.html`）与 [`element/tree/example/`](./element/tree/example)。
 
+## 设计文档库（`docs/` 唯一设计源）
+
+仓库根目录下的 [`docs/`](./docs/README.md) 是本项目的**唯一架构与组件设计事实源（Single Source of Truth）**：
+
+- [设计文档库总索引与维护准则](./docs/README.md)
+- [系统总体架构与工程规范](./docs/architecture/overview.md)
+- 组件详细设计：[`ui-core` 底座](./docs/components/core.md) · [`ui-tree` 树形视图](./docs/components/tree.md) · [`ui-graph` 核心架构](./docs/components/graph.md) · [`ui-graph` 数据与事件协议](./docs/components/graph-events.md)
+- [竞品对标、技术债清单与演进路线图](./docs/roadmap/evolution.md)
+
 ## 运行测试
 
 ```bash

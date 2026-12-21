@@ -3,40 +3,40 @@
 export function initCustomElement($tree) {
     const treeList = [
         {
-            name: 'test-1',
+            name: 'EngineCore',
             fold: false,
             details: {},
             children: [
                 {
-                    name: 'test-1.1',
+                    name: 'RenderPipeline.ts',
                     fold: false,
                     details: {
-                        // 自定义附加数据
                         color: 'green',
+                        tag: 'Ready',
                     },
                     children: [],
                 },
                 {
-                    name: 'test-1.2',
+                    name: 'PhysicsWorld.ts',
                     fold: false,
                     details: {
-                        // 自定义附加数据
                         color: 'red',
+                        tag: 'Hotfix',
                     },
                 },
             ],
         },
         {
-            name: 'test-2',
+            name: 'EditorPlugins',
             fold: false,
             details: {},
             children: [
                 {
-                    name: 'test-2.1',
+                    name: 'ShaderGraphInspector.ts',
                     fold: false,
                     details: {
-                        // 自定义附加数据
                         color: 'blue',
+                        tag: 'Beta',
                     },
                 },
             ],
@@ -48,63 +48,83 @@ export function initCustomElement($tree) {
     $tree.registerStyle(/*css*/`
 v-tree-item {
     display: flex;
+    align-items: center;
+    padding: 0 10px;
 }
-v-tree-item[color=green] {
-    color: green;
+svg[ref=arrow] {
+    margin-right: 6px;
+    transition: transform 0.2s ease;
+    color: var(--ui-color-text-secondary, #8c8c8c);
 }
-v-tree-item[color=red] {
-    color: red;
-}
-v-tree-item[color=blue] {
-    color: blue;
-}
-svg[fold] {
+svg[ref=arrow][fold] {
     transform: rotate(-90deg);
+}
+svg[ref=arrow][hidden] {
+    visibility: hidden;
 }
 span[ref=tab] {
     display: inline-block;
-    padding-left: calc(var(--item-tab) * 24px);
+    padding-left: calc(var(--item-tab, 0) * 18px);
 }
 span[ref=name] {
     flex: 1;
 }
-span[ref=right] {
-    cursor: pointer;
+span[ref=right] .badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 500;
+    color: #fff;
+}
+v-tree-item[color=green] span[ref=right] .badge {
+    background: #00b578;
+}
+v-tree-item[color=red] span[ref=right] .badge {
+    background: #e34d59;
+}
+v-tree-item[color=blue] span[ref=right] .badge {
+    background: #1677ff;
 }
     `);
 
     $tree.registerUpdateItem(($item, data) => {
-        const $tab = $item.querySelector('[ref=tab]');
         const $name = $item.querySelector('[ref=name]');
         const $arrow = $item.querySelector('[ref=arrow]');
         const $right = $item.querySelector('[ref=right]');
 
-        // 名字
-        $name.innerHTML = data.name;
-        // 缩进
-        $item.setAttribute('style', `--item-tab: ${data.tab}`);
-        // 箭头
-        if (data.fold) {
-            $arrow.setAttribute('fold', '');
-        } else {
-            $arrow.removeAttribute('fold');
+        if ($name) {
+            $name.textContent = data.name;
         }
-        if (data.arrow) {
-            $arrow.removeAttribute('hidden');
-        } else {
-            $arrow.setAttribute('hidden', '');
+        $item.style.setProperty('--item-tab', String(data.tab));
+
+        if ($arrow) {
+            if (data.fold) {
+                $arrow.setAttribute('fold', '');
+            } else {
+                $arrow.removeAttribute('fold');
+            }
+            if (data.arrow) {
+                $arrow.removeAttribute('hidden');
+            } else {
+                $arrow.setAttribute('hidden', '');
+            }
         }
 
-        if (data.data.details.color) {
-            $right.innerHTML = `<span>${data.data.details.color}<span/>`;
-            const $span = $right.querySelector('span');
-            $span.addEventListener('click', () => {
-                alert(data.data.details.color);
-            });
-            $item.setAttribute('color', data.data.details.color);
-        } else {
-            $right.innerHTML = '';
-            $item.setAttribute('color', '');
+        const color = data.data?.details?.color;
+        const tag = data.data?.details?.tag || color;
+        if ($right) {
+            $right.textContent = '';
+            if (color) {
+                const badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.textContent = tag;
+                $right.appendChild(badge);
+                $item.setAttribute('color', color);
+            } else {
+                $item.removeAttribute('color');
+            }
         }
     });
 }

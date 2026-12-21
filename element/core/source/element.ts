@@ -1,229 +1,384 @@
 'use strict';
 
-/**
- * 框架基础元素
- * 其他元素都继承自这个元素，职责包含：
- *   1. 管理定义生命周期函数
- *   2. 数据管理（data、attribute）
- */
-export class BaseElement extends HTMLElement {
+import { ShadowCache, applyStyleLayers, updateStyleEntry } from './shadow-cache';
+import type { CachedShadowAsset, CustomStyleEntry } from './shadow-cache';
+
+const mountedByCtor = new WeakMap<Function, Set<BaseElement>>();
+
+export const SafeHTMLElement: typeof HTMLElement =
+    typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
+
+function cloneVal<V>(v: V): V {
+    if (!v || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map(cloneVal) as unknown as V;
+    if (v instanceof Map) return new Map(Array.from(v, ([k, x]) => [k, cloneVal(x)])) as unknown as V;
+    if (v instanceof Set) return new Set(Array.from(v, cloneVal)) as unknown as V;
+    if (v instanceof Date) return new Date(v.getTime()) as unknown as V;
+    if (v instanceof RegExp) return new RegExp(v.source, v.flags) as unknown as V;
+    const p = Object.getPrototypeOf(v);
+    if (p === Object.prototype || p === null) {
+        const o: Record<string, any> = p ? {} : Object.create(null);
+        for (const k of Object.keys(v)) o[k] = cloneVal((v as Record<string, any>)[k]);
+        return o as V;
+    }
+    return v;
+}
+
+function pushMap<F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F): void {
+    const l = m[k] || (m[k] = []);
+    l.push(fn);
+}
+
+function pullMap<F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F): void {
+    const l = m[k];
+    const i = l ? l.indexOf(fn) : -1;
+    if (i !== -1) l!.splice(i, 1);
+}
+
+function fireMap(
+    m: Record<PropertyKey, Array<(v: any, l: any) => void> | undefined>,
+    ctx: unknown,
+    k: PropertyKey,
+    v: unknown,
+    l: unknown,
+    fromIdx = 0,
+): void {
+    const list = m[k];
+    if (list) for (const fn of list.slice(fromIdx)) fn.call(ctx, v, l);
+}
+
+export class BaseElement extends SafeHTMLElement {
     protected DEBUG = true;
 
-    /**
-     * @description 监听 attribute 修改，需要继承的元素自己重写这个方法
-     */
     static get observedAttributes(): string[] {
         return [];
     }
 
-    /**
-     * 元素 shadowDOM 内的 HTML
-     */
     protected get HTMLTemplate(): string {
         return '';
-    };
+    }
 
-    /**
-     * 元素 shadowDOM 内的 STYLE
-     */
     protected get HTMLStyle(): string {
         return '';
-    };
+    }
 
-    /**
-     * 默认数据，这份数据需要完整的给出定义
-     * 会在 getProperty 的时候自动识别类型
-     */
-    get defaultData(): {
-        [key: string]: object | number | string | boolean | null;
-    } {
+    get defaultData(): Record<string, any> {
         return {};
     }
 
-    /**
-     * 在这个 UI 元素内查询一个内部元素
-     * @param selector 
-     * @returns 
-     */
+    protected createDefaultData(): this['defaultData'] {
+        return this.defaultData;
+    }
+
+    public data: DataManager<this>;
+    public shadowRoot!: ShadowRoot;
+
+    private _inited?: boolean;
+    private _initA?: Set<string> | null;
+    private _ac?: AbortController | null;
+    private _disp: Array<() => void> = [];
+    private _dirty: Set<PropertyKey> = new Set();
+    private _sched?: boolean;
+    private _pend?: boolean;
+    private _raf: number | null = null;
+    private _tok = 0;
+    private _asset?: CachedShadowAsset | null;
+    private _iStyle?: CustomStyleEntry | null;
+
+    constructor() {
+        super();
+        if (typeof this.attachShadow === 'function') this.attachShadow({ mode: 'open' });
+        this.data = new DataManager(this, this.createDefaultData());
+    }
+
+    protected get mountSignal(): AbortSignal {
+        if (!this._ac) {
+            const c = new AbortController();
+            c.abort();
+            return c.signal;
+        }
+        return this._ac.signal;
+    }
+
+    protected addDisposer(dispose: () => void): void {
+        if (typeof dispose === 'function') this._disp.push(dispose);
+    }
+
+    protected applyShadowContent(template: string, style: string, cacheKey?: string): void {
+        this._asset = ShadowCache.applyDynamic(
+            cacheKey,
+            this.shadowRoot,
+            template,
+            style,
+            this.constructor,
+            this._iStyle,
+        );
+    }
+
+    protected reflectState(attrName: string, active: boolean): void {
+        if (this.hasAttribute(attrName) === active) return;
+        if (typeof this.toggleAttribute === 'function') this.toggleAttribute(attrName, active);
+        else if (active) this.setAttribute(attrName, '');
+        else this.removeAttribute(attrName);
+    }
+
+    public registerStyle(cssText: string): void {
+        this._iStyle = updateStyleEntry(this._iStyle, cssText);
+        if (this._inited) this._syncS();
+    }
+
+    public static registerClassStyle(cssText: string): void {
+        ShadowCache.setClassStyle(this, cssText);
+        mountedByCtor.get(this)?.forEach((inst) => inst._syncS());
+    }
+
+    /** @internal */
+    public _syncS(): void {
+        if (this._asset) {
+            applyStyleLayers(
+                this.shadowRoot,
+                this._asset,
+                ShadowCache.getClassStyle(this.constructor),
+                this._iStyle,
+            );
+        }
+    }
+
     deepQuerySelector(selector: string) {
         return this.shadowRoot.querySelector(selector);
     }
 
-    /**
-     * 在这个 UI 元素内查询所有符合条件的内部元素
-     * @param selector 
-     * @returns 
-     */
     deepQueryInternalSelectorAll(selector: string) {
         return this.shadowRoot.querySelectorAll(selector);
     }
 
-    /**
-     * 获取一个存储的属性
-     * @param key 
-     * @returns 
-     */
     getProperty<K extends keyof this['defaultData']>(key: K): this['defaultData'][K] {
         return this.data.getProperty(key);
     }
 
-    /**
-     * 设置一个属性的值
-     * @param key 
-     * @param value 
-     * @returns 
-     */
-    setProperty<K extends keyof this['defaultData']>(key: K, value: this['defaultData'][K]) {
-        return this.data.setProperty(key, value);
+    setProperty<K extends keyof this['defaultData']>(key: K, value: this['defaultData'][K]): void {
+        this.data.setProperty(key, value);
     }
 
-    /**
-     * 触发一个自定义事件
-     * @param eventName 
-     * @param options 
-     */
-    dispatch<T>(eventName: string, options?: EventInit & { detail: T }) {
-        const targetOptions = {
-            bubbles: true,
-            cancelable: true,
+    public requestRender(): void {
+        if (!this._inited || !this.isConnected) {
+            this._pend = true;
+            return;
+        }
+        if (this._sched) return;
+        this._sched = true;
+        const tok = ++this._tok;
+        const fn = () => {
+            if (!this._sched || tok !== this._tok || !this.isConnected) return;
+            this._sched = false;
+            this._raf = null;
+            const changed = new Set(this._dirty) as ReadonlySet<keyof this['defaultData']>;
+            this._dirty.clear();
+            this.onRender(changed);
         };
-        if (options) {
-            Object.assign(targetOptions, options);
+        if (typeof requestAnimationFrame === 'function') this._raf = requestAnimationFrame(fn);
+        else queueMicrotask(fn);
+    }
+
+    /** @internal */
+    public _markD(key: PropertyKey): void {
+        this._dirty.add(key);
+        this.requestRender();
+    }
+
+    dispatch<T = any>(eventName: string, options?: CustomEventInit<T>): boolean {
+        return this.dispatchEvent(
+            new CustomEvent<T>(eventName, { bubbles: true, cancelable: true, ...options }),
+        );
+    }
+
+    protected onInit(): void {}
+    protected onMounted(_signal: AbortSignal): void {}
+    protected onRender(_changedProps: ReadonlySet<keyof this['defaultData']>): void {}
+    protected onRemoved(): void {}
+
+    attributeChangedCallback(key: string, legacy: string | null, value: string | null): void {
+        if (legacy === value) return;
+        this._initA?.add(key);
+        this.data.emitAttribute(key, value ?? '', legacy ?? '');
+    }
+
+    connectedCallback(): void {
+        this._ac = new AbortController();
+        let set = mountedByCtor.get(this.constructor);
+        if (!set) mountedByCtor.set(this.constructor, (set = new Set()));
+        set.add(this);
+
+        if (!this._inited) {
+            this._asset = ShadowCache.applyStatic(
+                this.constructor,
+                this.shadowRoot,
+                this.HTMLTemplate,
+                this.HTMLStyle,
+                this._iStyle,
+            );
+            const preCounts: Record<string, number> = {};
+            const obs = (this.constructor as typeof BaseElement).observedAttributes || [];
+            for (const a of obs) preCounts[a] = this.data._amLen(a);
+
+            this._initA = new Set<string>();
+            this._inited = true;
+            try {
+                this.onInit();
+            } finally {
+                const emitted = this._initA;
+                this._initA = null;
+                for (const a of obs) {
+                    if (this.hasAttribute(a) && !emitted.has(a)) {
+                        this.data._emitFrom(a, this.getAttribute(a) ?? '', preCounts[a]);
+                    }
+                }
+            }
         }
-        const event = new CustomEvent<T>(eventName, targetOptions);
-        this.dispatchEvent(event);
-    }
 
-    protected initialize() {
-        this.shadowRoot.innerHTML = `<style>${this.HTMLStyle}</style>${this.HTMLTemplate}`;
-        // for (let key in this.listener.attrs) {
-        //     this.data.addAttributeListener(key, this.listener.attrs[key]);
-        // }
-        
-        this.onInit();
-        if (this.isConnected) {
-            this.onMounted();
+        this.onMounted(this.mountSignal);
+        if (this._dirty.size > 0 || this._pend) {
+            this._pend = false;
+            this.requestRender();
+        } else {
+            this._syncS();
         }
     }
 
-    protected onInit() {};
-    protected onMounted() {};
-    protected onRemoved() {};
+    disconnectedCallback(): void {
+        mountedByCtor.get(this.constructor)?.delete(this);
+        if (this._raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._raf);
+        this._raf = null;
+        this._sched = false;
+        this._tok++;
+        this._ac?.abort();
+        this._ac = null;
 
-    public data = new DataManager(this, this.defaultData);
-
-    public shadowRoot!: ShadowRoot;
-
-    constructor() {
-        super();
-        this.attachShadow({ mode: 'open' });
-        this.initialize();
-    }
-
-    attributeChangedCallback(key: string, legacy: string, value: string) {
-        this.data.emitAttribute(key, value, legacy);
-    }
-
-    connectedCallback() {
-        this.onMounted();
-    }
-
-    disconnectedCallback() {
+        if (this._disp.length > 0) {
+            const list = this._disp.splice(0, this._disp.length);
+            for (let i = list.length - 1; i >= 0; i--) list[i]();
+        }
         this.onRemoved();
     }
 }
 
-class DataManager<T extends BaseElement> {
-    private root: BaseElement;
-
+export class DataManager<T extends BaseElement = BaseElement> {
+    private root: T;
     public stash: T['defaultData'];
+    private _pm: Record<PropertyKey, Array<(this: T, v: any, l: any) => void> | undefined> = {};
+    private _am: Record<string, Array<(this: T, v: string, l: string) => void> | undefined> = {};
 
     constructor(root: T, data: T['defaultData']) {
         this.root = root;
-        const stash: Partial<T['defaultData']> = {};
-
-        for (let key in data) {
-            stash[key] = JSON.parse(JSON.stringify(data[key]));
-        }
-        this.stash = stash as T['defaultData'];
+        this.stash = cloneVal(data);
     }
 
-    private propertyEventMap: Partial<Record<keyof T['defaultData'], ((value: any, legacy: any) => void)[]>> = {};
-    touchProperty<K extends keyof T['defaultData']>(key: K) {
-        const legacy = this.getProperty(key);
-        this.emitProperty(key, legacy, legacy);
+    private _isObs(key: string): boolean {
+        const obs = (this.root.constructor as typeof BaseElement | undefined)?.observedAttributes;
+        return Array.isArray(obs) && obs.includes(key);
     }
+
+    touchProperty<K extends keyof T['defaultData']>(key: K): void {
+        const cur = this.stash[key];
+        this.emitProperty(key, cur, cur);
+        this.root._markD(key);
+    }
+
     getProperty<K extends keyof T['defaultData']>(key: K): T['defaultData'][K] {
         return this.stash[key];
     }
-    setProperty<K extends keyof T['defaultData']>(key: K, value: T['defaultData'][K]) {
+
+    setProperty<K extends keyof T['defaultData']>(key: K, value: T['defaultData'][K]): void {
         const legacy = this.stash[key];
-        if (this.stash[key] === value) {
-            return;
-        }
+        if (Object.is(legacy, value)) return;
         this.stash[key] = value;
         this.emitProperty(key, value, legacy);
-    }
-    addPropertyListener<K extends keyof T['defaultData']>(key: K, handle: (value: T['defaultData'][K], legacy: T['defaultData'][K]) => void) {
-        const list = this.propertyEventMap[key] = this.propertyEventMap[key] || [];
-        list.push(handle);
-    }
-    removePropertyListener<K extends keyof T['defaultData']>(key: K, handle: (value: T['defaultData'][K], legacy: T['defaultData'][K]) => void) {
-        const list = this.propertyEventMap[key];
-        if (!list) {
-            return;
-        }
-        const index = list.indexOf(handle);
-        if (index !== -1) {
-            list.splice(index, 1);
-        }
-    }
-    emitProperty<K extends keyof T['defaultData']>(key: K, value: T['defaultData'][K], legacy: T['defaultData'][K]) {
-        const list = this.propertyEventMap[key];
-        if (!list) {
-            return;
-        }
-        list.forEach((func) => {
-            func.call(this.root, value, legacy);
-        });
+        this.root._markD(key);
     }
 
-    private attributeEventMap: { [key: string]: ((value: any, legacy: any) => void)[]} = {};
-    touchAttribute(key: string) {
-        const legacy = this.getAttribute(key);
-        this.emitAttribute(key, legacy, legacy);
+    addPropertyListener<K extends keyof T['defaultData']>(
+        key: K,
+        handle: (this: T, value: T['defaultData'][K], legacy: T['defaultData'][K]) => void,
+    ): void {
+        pushMap(this._pm, key, handle);
     }
-    getAttribute(key: string) {
+
+    removePropertyListener<K extends keyof T['defaultData']>(
+        key: K,
+        handle: (this: T, value: T['defaultData'][K], legacy: T['defaultData'][K]) => void,
+    ): void {
+        pullMap(this._pm, key, handle);
+    }
+
+    emitProperty<K extends keyof T['defaultData']>(
+        key: K,
+        value: T['defaultData'][K],
+        legacy: T['defaultData'][K],
+    ): void {
+        fireMap(this._pm, this.root, key, value, legacy);
+    }
+
+    touchAttribute(key: string): void {
+        const cur = this.getAttribute(key);
+        this.emitAttribute(key, cur, cur);
+    }
+
+    getAttribute(key: string): string {
         return this.root.getAttribute(key) || '';
     }
-    setAttribute(key: string, value: string) {
-        const legacy = this.getAttribute(key);
-        this.root.setAttribute(key, value);
-        this.emitAttribute(key, value, legacy);
-    }
-    addAttributeListener(key: string, handle: (value: string, legacy: string) => void) {
-        const list = this.attributeEventMap[key] = this.attributeEventMap[key] || [];
-        list.push(handle);
-    }
-    removeAttributeListener(key: string, handle: (value: any, legacy: any) => void) {
-        const list = this.attributeEventMap[key];
-        if (!list) {
+
+    private _mutAttr(key: string, nextVal: string, legacy: string, fn: () => void): void {
+        if (!this._isObs(key)) {
+            fn();
+            this.emitAttribute(key, nextVal, legacy);
             return;
         }
-        const index = list.indexOf(handle);
-        if (index !== -1) {
-            list.splice(index, 1);
+        let fired = false;
+        const prev = this.emitAttribute;
+        this.emitAttribute = ((k: string, v: string, l: string) => {
+            if (k === key) fired = true;
+            prev.call(this, k, v, l);
+        }) as typeof this.emitAttribute;
+        try {
+            fn();
+        } finally {
+            this.emitAttribute = prev;
         }
-    }
-    emitAttribute(key: string, value: string, legacy: string) {
-        const list = this.attributeEventMap[key];
-        if (!list) {
-            return;
-        }
-        list.forEach((func) => {
-            func.call(this.root, value, legacy);
-        });
+        if (!fired) this.emitAttribute(key, nextVal, legacy);
     }
 
-    // setSchema(schema: any) {}
+    setAttribute(key: string, value: string): void {
+        const next = String(value);
+        const cur = this.root.getAttribute(key);
+        if (cur === next) return;
+        this._mutAttr(key, next, cur ?? '', () => this.root.setAttribute(key, next));
+    }
+
+    removeAttribute(key: string): void {
+        if (!this.root.hasAttribute(key)) return;
+        const legacy = this.root.getAttribute(key) ?? '';
+        this._mutAttr(key, '', legacy, () => this.root.removeAttribute(key));
+    }
+
+    addAttributeListener(key: string, handle: (this: T, value: string, legacy: string) => void): void {
+        pushMap(this._am, key, handle);
+    }
+
+    removeAttributeListener(key: string, handle: (this: T, value: any, legacy: any) => void): void {
+        pullMap(this._am, key, handle);
+    }
+
+    emitAttribute(key: string, value: string, legacy: string): void {
+        fireMap(this._am, this.root, key, value, legacy);
+    }
+
+    /** @internal */
+    public _amLen(key: string): number {
+        return this._am[key]?.length || 0;
+    }
+
+    /** @internal */
+    public _emitFrom(key: string, val: string, idx: number): void {
+        fireMap(this._am, this.root, key, val, '', idx);
+    }
 }

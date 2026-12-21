@@ -1,47 +1,48 @@
 'use strict';
 
-const { readdirSync } = require('fs');
+const { existsSync, readdirSync } = require('fs');
 const { join } = require('path');
 const { spawn } = require('child_process');
 
-const spawnNPMAsync = function(cwd, ...cmd) {
+const spawnAsync = function(bin, cwd, ...cmd) {
     return new Promise((resolve) => {
-        const child = spawn('npm', [...cmd], {
+        const child = spawn(bin, [...cmd], {
             stdio: [0, 1, 2],
-            cwd: cwd,
+            cwd,
         });
         child.on('exit', (code) => {
-            resolve(code);
-        });
-    });
-};
-
-const spawnNPXAsync = function(cwd, ...cmd) {
-    return new Promise((resolve) => {
-        const child = spawn('npx', [...cmd], {
-            stdio: [0, 1, 2],
-            cwd: cwd,
-        });
-        child.on('exit', (code) => {
-            resolve(code);
+            resolve(code ?? 1);
         });
     });
 };
 
 const exec = async function() {
-    const elementDir = join(__dirname, '../element');
-    const names = readdirSync(elementDir);
+    const rootDir = join(__dirname, '..');
+    const elementDir = join(rootDir, 'element');
 
-    for (let name of names) {
-        const dir = join(elementDir, name);
-        console.log(dir);
-        const installCode = await spawnNPMAsync(dir, 'install');
-        const mochaCode = await spawnNPXAsync(dir, 'mocha');
-        if (installCode !== 0 || mochaCode !== 0) {
-            process.exit(-1);
+    if (!existsSync(join(rootDir, 'node_modules'))) {
+        const installCode = await spawnAsync('npm', rootDir, 'install');
+        if (installCode !== 0) {
+            process.exit(installCode);
         }
     }
 
+    const names = readdirSync(elementDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && existsSync(join(elementDir, d.name, 'package.json')))
+        .map((d) => d.name)
+        .sort((a, b) => (a === 'core' ? -1 : b === 'core' ? 1 : a.localeCompare(b)));
+
+    for (const name of names) {
+        const dir = join(elementDir, name);
+        console.log(`[test] Running mocha in element/${name}`);
+        const mochaCode = await spawnAsync('npx', dir, 'mocha');
+        if (mochaCode !== 0) {
+            process.exit(mochaCode);
+        }
+    }
 };
 
-exec();
+exec().catch((err) => {
+    console.error(err);
+    process.exit(1);
+});

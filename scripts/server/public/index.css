@@ -1,13 +1,303 @@
-section {
-    width: 960px;
-    margin: auto;
+:root,
+:root[data-shell-theme="dark"] {
+    --shell-bg: #121215;
+    --shell-sidebar-bg: #18181c;
+    --shell-header-bg: #18181c;
+    --shell-border: #2a2a32;
+    --shell-text: #f4f4f5;
+    --shell-text-muted: #9ca3af;
+    --shell-text-subtle: #6b7280;
+    --shell-item-hover: #23232a;
+    --shell-item-active-bg: rgba(22, 119, 255, 0.16);
+    --shell-item-active-text: #69b1ff;
+    --shell-btn-bg: #23232a;
+    --shell-btn-border: #363640;
+    --shell-btn-hover: #2e2e38;
+    --shell-tag-bg: #222228;
 }
-a {
-    color: #ccc;
+
+:root[data-shell-theme="light"] {
+    --shell-bg: #f3f4f6;
+    --shell-sidebar-bg: #ffffff;
+    --shell-header-bg: #ffffff;
+    --shell-border: #e5e7eb;
+    --shell-text: #111827;
+    --shell-text-muted: #4b5563;
+    --shell-text-subtle: #6b7280;
+    --shell-item-hover: #f3f4f6;
+    --shell-item-active-bg: #eff6ff;
+    --shell-item-active-text: #1677ff;
+    --shell-btn-bg: #f9fafb;
+    --shell-btn-border: #d1d5db;
+    --shell-btn-hover: #f3f4f6;
+    --shell-tag-bg: #f3f4f6;
 }
-h2 {
+
+.shell {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--shell-bg);
+    color: var(--shell-text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar {
+    width: 276px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--shell-sidebar-bg);
+    border-right: 1px solid var(--shell-border);
+    user-select: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px 16px;
+    border-bottom: 1px solid var(--shell-border);
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1677ff 0%, #13c2c2 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(22, 119, 255, 0.3);
+    flex-shrink: 0;
+}
+
+.brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.brand-text h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--shell-text);
+    letter-spacing: -0.2px;
+}
+
+.version-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(22, 119, 255, 0.16);
+    color: #4096ff;
+}
+
+.brand-text p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: var(--shell-text-muted);
+}
+
+.nav-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 10px;
+}
+
+.nav-group {
+    margin-bottom: 18px;
+}
+
+.nav-group-title {
+    padding: 4px 10px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: var(--shell-text-subtle);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
     margin-bottom: 4px;
+    border-radius: 8px;
+    color: var(--shell-text);
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
 }
-main > div {
-    margin-left: 20px;
+
+.nav-item:hover {
+    background: var(--shell-item-hover);
+}
+
+.nav-item.active {
+    background: var(--shell-item-active-bg);
+    border-color: rgba(22, 119, 255, 0.3);
+}
+
+.nav-item-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nav-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-item.active .nav-item-title {
+    color: var(--shell-item-active-text);
+}
+
+.nav-item-en {
+    font-size: 10px;
+    color: var(--shell-text-subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-item-desc {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--shell-text-muted);
+}
+
+.sidebar-footer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--shell-border);
+}
+
+.tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tech-tags span {
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--shell-tag-bg);
+    color: var(--shell-text-muted);
+    border: 1px solid var(--shell-border);
+}
+
+.workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.stage-header {
+    height: 50px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 18px;
+    background: var(--shell-header-bg);
+    border-bottom: 1px solid var(--shell-border);
+}
+
+.stage-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.pkg-badge {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(22, 119, 255, 0.14);
+    color: #4096ff;
+    flex-shrink: 0;
+}
+
+.stage-meta h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--shell-text);
+    white-space: nowrap;
+}
+
+.divider {
+    color: var(--shell-text-subtle);
+}
+
+.stage-desc {
+    font-size: 12px;
+    color: var(--shell-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.stage-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--shell-text);
+    background: var(--shell-btn-bg);
+    border: 1px solid var(--shell-btn-border);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+}
+
+.action-btn:hover {
+    background: var(--shell-btn-hover);
+    border-color: #4096ff;
+}
+
+.preview-stage {
+    flex: 1;
+    min-height: 0;
+    background: var(--shell-bg);
+}
+
+#preview-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
 }

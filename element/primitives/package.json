@@ -1,0 +1,90 @@
+{
+  "name": "@itharbors/ui-primitives",
+  "version": "0.1.0",
+  "description": "Zero-dependency, wireframe-first Web Components UI primitives (<v-text>, <v-panel>, <v-divider>, <v-button>, <v-input>, <v-number>, <v-checkbox>, <v-switch>, <v-popup>, <v-select>).",
+  "main": "./dist/index.js",
+  "module": "./bundle/ui-primitives.esm.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "bundle"
+  ],
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/*/index.js",
+    "./bundle/*.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./bundle/ui-primitives.esm.js",
+      "default": "./dist/index.js"
+    },
+    "./pure": {
+      "types": "./dist/pure.d.ts",
+      "default": "./dist/pure.js"
+    },
+    "./text": {
+      "types": "./dist/text/index.d.ts",
+      "import": "./bundle/text.esm.js",
+      "default": "./dist/text/index.js"
+    },
+    "./panel": {
+      "types": "./dist/panel/index.d.ts",
+      "import": "./bundle/panel.esm.js",
+      "default": "./dist/panel/index.js"
+    },
+    "./divider": {
+      "types": "./dist/divider/index.d.ts",
+      "import": "./bundle/divider.esm.js",
+      "default": "./dist/divider/index.js"
+    },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "import": "./bundle/button.esm.js",
+      "default": "./dist/button/index.js"
+    },
+    "./input": {
+      "types": "./dist/input/index.d.ts",
+      "import": "./bundle/input.esm.js",
+      "default": "./dist/input/index.js"
+    },
+    "./number": {
+      "types": "./dist/number/index.d.ts",
+      "import": "./bundle/number.esm.js",
+      "default": "./dist/number/index.js"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox/index.d.ts",
+      "import": "./bundle/checkbox.esm.js",
+      "default": "./dist/checkbox/index.js"
+    },
+    "./switch": {
+      "types": "./dist/switch/index.d.ts",
+      "import": "./bundle/switch.esm.js",
+      "default": "./dist/switch/index.js"
+    },
+    "./popup": {
+      "types": "./dist/popup/index.d.ts",
+      "import": "./bundle/popup.esm.js",
+      "default": "./dist/popup/index.js"
+    },
+    "./select": {
+      "types": "./dist/select/index.d.ts",
+      "import": "./bundle/select.esm.js",
+      "default": "./dist/select/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "node ./scripts/dev",
+    "build": "node ./scripts/build"
+  },
+  "author": "VisualSJ",
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@itharbors/ui-core": "^1.1.0"
+  }
+}

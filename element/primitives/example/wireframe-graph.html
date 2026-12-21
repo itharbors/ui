@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-ui-theme="dark" data-skin="wireframe">
+<head>
+    <meta charset="UTF-8">
+    <title>通用节点骨架 (node / text) 与原语属性检查器联动</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+            background: var(--ui-color-bg, #18181b);
+            color: var(--ui-color-text, #e4e4e7);
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--ui-color-border);
+            background: var(--ui-color-surface);
+            flex-wrap: wrap;
+        }
+        .topbar-left, .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .workspace {
+            flex: 1;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 1fr 260px;
+        }
+        v-graph {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 0;
+        }
+        [data-ui-theme="dark"] v-graph {
+            --ui-graph-bg: #141418;
+            --ui-graph-grid: rgba(255, 255, 255, 0.06);
+        }
+        .inspector {
+            border-left: 1px solid var(--ui-color-border);
+            background: var(--ui-color-surface);
+            padding: 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* 上层外部皮肤注入：同时作用于 Primitives 检查器与 Graph 内置骨架节点 */
+        html[data-skin="cyber"] {
+            --ui-color-primary: #00e5a3;
+            --ui-radius: 0px;
+        }
+        html[data-skin="cyber"] v-button::part(base),
+        html[data-skin="cyber"] v-input::part(base),
+        html[data-skin="cyber"] v-number::part(base),
+        html[data-skin="cyber"] v-select::part(trigger) {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        html[data-skin="saas"] {
+            --ui-color-primary: #6366f1;
+            --ui-radius: 10px;
+        }
+        html[data-skin="saas"] v-button::part(base) {
+            border-radius: 999px;
+        }
+        html[data-skin="saas"] v-button[color="primary"][variant="solid"]::part(base) {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <v-button id="btn-add-node" color="primary" variant="solid"><span slot="prefix">＋</span>新建通用 Node 节点</v-button>
+            <v-button id="btn-add-text"><span slot="prefix">T</span>新建通用 Text 批注</v-button>
+            <v-button id="btn-fit">自适应居中 (fitView)</v-button>
+        </div>
+        <div class="topbar-right">
+            <v-text type="secondary" size="sm">联动换肤:</v-text>
+            <v-select id="sel-skin" value="wireframe" style="width: 195px;">
+                <option value="wireframe">Wireframe 极简线框</option>
+                <option value="saas">SaaS Rounded 圆角皮肤</option>
+                <option value="cyber">Cyber Terminal 终端皮肤</option>
+            </v-select>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- 零自定义节点注册！直接使用 @itharbors/ui-graph 开箱内置的 node 与 text 骨架节点 -->
+        <v-graph auto-delete></v-graph>
+
+        <aside class="inspector">
+            <v-panel bordered title="节点属性检查器 (Primitives Inspector)" padding="md">
+                <div class="field" style="margin-bottom: 10px;">
+                    <v-text type="secondary" size="sm">当前选中节点 ID</v-text>
+                    <v-text id="lbl-id" code>n-transform</v-text>
+                </div>
+                <div class="field" style="margin-bottom: 10px;">
+                    <v-text type="secondary" size="sm">标题 / 批注文本 (Title / Text)</v-text>
+                    <v-input id="inp-title" clearable placeholder="输入节点标题..."></v-input>
+                </div>
+                <div class="field" style="margin-bottom: 10px;">
+                    <v-text type="secondary" size="sm">主体描述 (Body Content)</v-text>
+                    <v-input id="inp-content" clearable placeholder="输入节点内容..."></v-input>
+                </div>
+                <v-divider dashed>画布坐标微调 (Scrub Drag)</v-divider>
+                <div class="field" style="margin-bottom: 10px;">
+                    <v-number id="num-x" step="5" scrub>
+                        <span slot="prefix">X</span>
+                        <span slot="suffix">px</span>
+                    </v-number>
+                </div>
+                <div class="field">
+                    <v-number id="num-y" step="5" scrub>
+                        <span slot="prefix">Y</span>
+                        <span slot="suffix">px</span>
+                    </v-number>
+                </div>
+            </v-panel>
+
+            <v-panel bordered title="内置骨架节点说明" padding="sm">
+                <v-text type="secondary" size="sm">
+                    画布无需调用 <v-text code>registerNode</v-text> 即可直接使用全局内置的
+                    <v-text code>type: "node"</v-text>（支持动态 title / content / inputs / outputs 端口）与
+                    <v-text code>type: "text"</v-text>（无边框画布批注），自动消费同一套 <v-text code>--ui-*</v-text> 语义令牌。
+                </v-text>
+            </v-panel>
+        </aside>
+    </div>
+
+    <script type="module">
+        import '../primitives/ui-primitives.esm.js';
+        import '../graph/ui-graph.esm.js';
+
+        const $graph = document.querySelector('v-graph');
+        const $lblId = document.querySelector('#lbl-id');
+        const $inpTitle = document.querySelector('#inp-title');
+        const $inpContent = document.querySelector('#inp-content');
+        const $numX = document.querySelector('#num-x');
+        const $numY = document.querySelector('#num-y');
+
+        const initialGraph = {
+            version: 1,
+            scale: 1,
+            option: {
+                snapToGrid: true,
+                snapSize: 10,
+            },
+            nodes: {
+                't-banner': {
+                    type: 'text',
+                    position: { x: 30, y: 20 },
+                    details: { text: '✦ 内置通用 Node 线框卡 + Text 批注节点（零自定义节点注册）' },
+                },
+                'n-source': {
+                    type: 'node',
+                    position: { x: 30, y: 72 },
+                    details: {
+                        title: 'Input Schema',
+                        content: '上游 JSON 数据流',
+                        inputs: [],
+                        outputs: [
+                            { name: 'payload', label: 'payload' },
+                            { name: 'meta', label: 'meta' },
+                        ],
+                    },
+                },
+                'n-transform': {
+                    type: 'node',
+                    position: { x: 220, y: 68 },
+                    details: {
+                        title: 'Skeleton Mapper',
+                        content: '映射无皮肤骨架树',
+                        inputs: [{ name: 'payload', label: 'payload' }],
+                        outputs: [{ name: 'vnode', label: 'vnode' }],
+                    },
+                },
+                'n-sink': {
+                    type: 'node',
+                    position: { x: 410, y: 76 },
+                    details: {
+                        title: 'Skin Renderer',
+                        content: '应用 ::part() 皮肤',
+                        inputs: [
+                            { name: 'vnode', label: 'vnode' },
+                            { name: 'meta', label: 'meta' },
+                        ],
+                        outputs: [],
+                    },
+                },
+            },
+            lines: {
+                'l-1': {
+                    type: 'orthogonal',
+                    details: {},
+                    input: { node: 'n-source', param: 'payload' },
+                    output: { node: 'n-transform', param: 'payload' },
+                },
+                'l-2': {
+                    type: 'orthogonal',
+                    details: {},
+                    input: { node: 'n-transform', param: 'vnode' },
+                    output: { node: 'n-sink', param: 'vnode' },
+                },
+                'l-3': {
+                    type: 'curve',
+                    details: {},
+                    input: { node: 'n-source', param: 'meta' },
+                    output: { node: 'n-sink', param: 'meta' },
+                },
+            },
+        };
+
+        $graph.importGraph(initialGraph);
+        let activeId = 'n-transform';
+
+        function syncInspector(id) {
+            const node = $graph.getNode(id);
+            if (!node) return;
+            activeId = id;
+            $lblId.textContent = `${id} (${node.type || 'node'})`;
+            $inpTitle.value = node.type === 'text' ? (node.details?.text || '') : (node.details?.title || '');
+            $inpContent.value = node.details?.content || '';
+            $inpContent.toggleAttribute('disabled', node.type === 'text');
+            $numX.value = Math.round(node.position?.x || 0);
+            $numY.value = Math.round(node.position?.y || 0);
+        }
+
+        function patchActiveNode(mutator) {
+            const snap = $graph.exportGraph();
+            const node = snap.nodes[activeId];
+            if (!node) return;
+            node.details = node.details || {};
+            node.position = node.position || { x: 0, y: 0 };
+            mutator(node);
+            $graph.importGraph(snap);
+        }
+
+        syncInspector(activeId);
+        requestAnimationFrame(() => requestAnimationFrame(() => $graph.fitView(28)));
+
+        $graph.addEventListener('node-selected', (e) => {
+            const first = e.detail?.selectList?.[0];
+            if (first?.id) syncInspector(first.id);
+        });
+        $graph.addEventListener('node-position-changed', (e) => {
+            const hit = e.detail?.moveList?.find((m) => m.id === activeId);
+            if (hit) syncInspector(activeId);
+        });
+        $graph.addEventListener('node-connected', (e) => {
+            $graph.addLine(e.detail.line);
+        });
+
+        $inpTitle.addEventListener('input', (e) => {
+            patchActiveNode((node) => {
+                if (node.type === 'text') node.details.text = e.detail.value;
+                else node.details.title = e.detail.value;
+            });
+        });
+        $inpContent.addEventListener('input', (e) => {
+            patchActiveNode((node) => {
+                if (node.type !== 'text') node.details.content = e.detail.value;
+            });
+        });
+        $numX.addEventListener('input', (e) => {
+            if (e.detail.value !== null) patchActiveNode((node) => { node.position.x = e.detail.value; });
+        });
+        $numY.addEventListener('input', (e) => {
+            if (e.detail.value !== null) patchActiveNode((node) => { node.position.y = e.detail.value; });
+        });
+
+        let seq = 1;
+        document.querySelector('#btn-add-node').addEventListener('click', () => {
+            const id = `n-custom-${seq++}`;
+            $graph.addNode(
+                {
+                    type: 'node',
+                    position: { x: 180 + seq * 30, y: 240 + (seq % 3) * 25 },
+                    details: {
+                        title: `Generic Node #${seq - 1}`,
+                        content: '内置通用骨架节点',
+                        inputs: [{ name: 'in', label: 'in' }],
+                        outputs: [{ name: 'out', label: 'out' }],
+                    },
+                },
+                id,
+            );
+            syncInspector(id);
+        });
+
+        document.querySelector('#btn-add-text').addEventListener('click', () => {
+            const id = `t-note-${seq++}`;
+            $graph.addNode(
+                {
+                    type: 'text',
+                    position: { x: 140 + seq * 24, y: 270 },
+                    details: { text: `📝 画布批注 #${seq - 1}（可在右侧直接编辑文本）` },
+                },
+                id,
+            );
+            syncInspector(id);
+        });
+
+        document.querySelector('#btn-fit').addEventListener('click', () => $graph.fitView(28));
+        document.querySelector('#sel-skin').addEventListener('change', (e) => {
+            document.documentElement.setAttribute('data-skin', e.detail.value || 'wireframe');
+        });
+    </script>
+</body>
+</html>

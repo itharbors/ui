@@ -1,8 +1,21 @@
 {
   "name": "@itharbors/ui-graph",
-  "version": "0.3.2",
-  "description": "",
-  "main": "dist/index.js",
+  "version": "0.4.0",
+  "description": "Hybrid Canvas/SVG/Shadow-DOM node graph canvas (<v-graph>) for @itharbors/ui.",
+  "main": "./dist/index.js",
+  "module": "./bundle/ui-graph.esm.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "bundle"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./bundle/ui-graph.esm.js",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "dev": "node ./scripts/dev",
     "build": "node ./scripts/build"
@@ -11,8 +24,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
-    "@itharbors/ui-core": "^1.0.2"
+    "@itharbors/ui-core": "^1.1.0"
   }
 }
