@@ -1168,4 +1168,70 @@ describe('@itharbors/ui-core 底座单元测试', () => {
             assert.strictEqual(el.shadowRoot.querySelectorAll('style').length, 2);
         });
     });
+
+    describe('7. 原生 ESM 入口 (import("@itharbors/ui-core")) 导出完整性与子类属性无碰撞保证', () => {
+        let restoreGlobals;
+
+        afterEach(() => {
+            clearCoreRequireCache();
+            if (restoreGlobals) {
+                restoreGlobals();
+                restoreGlobals = null;
+            }
+        });
+
+        it('支持原生 ESM 导入且完整导出全部公开 API，继承 BaseElement 自定义短字段或 _ 前缀字段无碰撞', async () => {
+            const env = createMockDOMEnvironment({ supportCSSStyleSheet: true, supportAdoptedStyleSheets: true });
+            restoreGlobals = installGlobals(env);
+
+            const cjsCore = require(CORE_DIST_INDEX);
+            const esmCore = await import('@itharbors/ui-core');
+
+            const expectedKeys = Object.keys(cjsCore)
+                .filter((k) => k !== '__esModule')
+                .sort();
+            assert.deepStrictEqual(Object.keys(esmCore).sort(), expectedKeys);
+
+            for (const key of expectedKeys) {
+                assert.strictEqual(typeof esmCore[key], typeof cjsCore[key], `ESM 导出项 ${key} 类型应与 CJS 一致`);
+            }
+
+            // 验证移除 mangleProps 并改用词法私有槽后，下游子类定义任意单字母或 _ 前缀属性不会污染 BaseElement 内部状态
+            let renderedCount = 0;
+            class SubWidget extends esmCore.BaseElement {
+                constructor() {
+                    super();
+                    this.a = 'user-a';
+                    this.o = 'user-o';
+                    this._inited = 'user-inited';
+                    this._dirty = 'user-dirty';
+                }
+                get defaultData() {
+                    return { count: 0 };
+                }
+                get HTMLTemplate() {
+                    return '<span part="base">ok</span>';
+                }
+                get HTMLStyle() {
+                    return ':host { display: inline-block; }';
+                }
+                onRender() {
+                    renderedCount += 1;
+                }
+            }
+
+            esmCore.registerElement('esm-sub-widget', SubWidget);
+            const inst = document.createElement('v-esm-sub-widget');
+            document.body.appendChild(inst);
+
+            assert.strictEqual(inst.a, 'user-a');
+            assert.strictEqual(inst.o, 'user-o');
+            assert.strictEqual(inst._inited, 'user-inited');
+            assert.strictEqual(inst._dirty, 'user-dirty');
+
+            inst.setProperty('count', 1);
+            env.flushRAF();
+            assert.strictEqual(renderedCount, 1);
+        });
+    });
 });

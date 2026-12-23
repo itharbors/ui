@@ -485,17 +485,107 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         restore();
     });
 
-    it('1. ./pure 纯类入口顶层零副作用（导入时不触发任何 customElements.define）', () => {
-        const pure = require('../dist/pure.js');
-        assert.strictEqual(env.getDefineCount(), 0, 'pure 入口不得在模块加载期注册任何自定义元素');
-        assert.strictEqual(typeof pure.ButtonElement, 'function');
-        assert.strictEqual(typeof pure.SelectElement, 'function');
-        assert.strictEqual(typeof pure.computePopupPosition, 'function');
-        assert.strictEqual(typeof pure.normalizeNumericValue, 'function');
+    it('1. ./pure 纯类入口（CJS 与原生 ESM）顶层零副作用、导出完整且支持按需 Tree-shaking', async () => {
+        const EXPECTED_EXPORTS = [
+            'ButtonElement',
+            'CheckboxElement',
+            'DividerElement',
+            'InputElement',
+            'NumberElement',
+            'PanelElement',
+            'PopupElement',
+            'SelectElement',
+            'SwitchElement',
+            'TextElement',
+            'computePopupPosition',
+            'defineButton',
+            'defineCheckbox',
+            'defineDivider',
+            'defineInput',
+            'defineNumber',
+            'definePanel',
+            'definePopup',
+            'defineSelect',
+            'defineSwitch',
+            'defineText',
+            'normalizeNumericValue',
+        ];
 
-        pure.defineButton();
+        // 1) CJS 入口校验
+        const cjsPure = require('@itharbors/ui-primitives/pure');
+        assert.strictEqual(env.getDefineCount(), 0, 'CJS pure 入口不得在模块加载期注册任何自定义元素');
+        const cjsKeys = Object.keys(cjsPure)
+            .filter((k) => k !== '__esModule')
+            .sort();
+        assert.deepStrictEqual(cjsKeys, EXPECTED_EXPORTS);
+
+        // 2) 原生 ESM 产物入口校验（通过包名子路径与 bundle/pure.esm.js 双重验证）
+        const esmPkgPure = await import('@itharbors/ui-primitives/pure');
+        const { pathToFileURL } = require('url');
+        const pureEsmUrl = pathToFileURL(path.resolve(__dirname, '../bundle/pure.esm.js')).href;
+        const esmDirectPure = await import(`${pureEsmUrl}?t=${Date.now()}`);
+
+        assert.strictEqual(env.getDefineCount(), 0, 'ESM pure 入口不得在模块加载期注册任何自定义元素');
+        assert.deepStrictEqual(Object.keys(esmPkgPure).sort(), EXPECTED_EXPORTS);
+        assert.deepStrictEqual(Object.keys(esmDirectPure).sort(), EXPECTED_EXPORTS);
+
+        for (const key of EXPECTED_EXPORTS) {
+            assert.strictEqual(typeof esmPkgPure[key], 'function', `ESM 导出项 ${key} 应为函数或类构造器`);
+        }
+
+        // 手动按需调用 defineButton 后才执行幂等注册
+        esmPkgPure.defineButton();
         assert.strictEqual(env.getDefineCount(), 1);
-        assert.strictEqual(customElements.get('v-button'), pure.ButtonElement);
+        assert.strictEqual(customElements.get('v-button'), esmPkgPure.ButtonElement);
+
+        // 3) 校验跨包 ESM 单例一致性：@itharbors/ui-primitives/pure 与 @itharbors/ui-core 必须共享唯一 BaseElement 与 ShadowCache
+        const coreEsm = await import('@itharbors/ui-core');
+        assert.strictEqual(
+            esmPkgPure.ButtonElement.prototype instanceof coreEsm.BaseElement,
+            true,
+            'ESM 下 ButtonElement 必须继承自 @itharbors/ui-core 的同一 BaseElement 单例',
+        );
+
+        const customCss = '[part="base"] { border-radius: 999px; }';
+        coreEsm.ShadowCache.setClassStyle(esmPkgPure.ButtonElement, customCss);
+        try {
+            const cachedEntry = coreEsm.ShadowCache.getClassStyle(esmPkgPure.ButtonElement);
+            assert.ok(cachedEntry, 'coreEsm.ShadowCache 应命中 ButtonElement 类样式条目');
+
+            const $btn = document.createElement('v-button');
+            document.body.appendChild($btn);
+            assert.strictEqual(
+                $btn.shadowRoot.adoptedStyleSheets.some((sheet) => sheet.cssText.includes('999px')),
+                true,
+                '通过 @itharbors/ui-core ShadowCache.setClassStyle 设置的类级样式必须跨包作用于 pure ButtonElement 实例',
+            );
+        } finally {
+            esmPkgPure.ButtonElement.registerClassStyle('');
+        }
+
+        // 4) 验证下游打包器基于 exports["./pure"].import + sideEffects 可物理摇树剔除未引用组件且仅保留单份 ui-core
+        const esbuild = require('esbuild');
+        const treeShaken = await esbuild.build({
+            stdin: {
+                contents:
+                    "import { BaseElement } from '@itharbors/ui-core'; import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure'; defineButton(); export { BaseElement, ButtonElement };",
+                resolveDir: path.resolve(__dirname, '..'),
+                loader: 'js',
+            },
+            bundle: true,
+            minify: true,
+            format: 'esm',
+            target: 'es2022',
+            write: false,
+        });
+        const outputText = treeShaken.outputFiles[0].text;
+        assert.strictEqual(outputText.includes('showPopover'), false, '仅导入 Button 时不应打入 Popup 组件代码');
+        assert.strictEqual(outputText.includes('aria-haspopup'), false, '仅导入 Button 时不应打入 Select 组件代码');
+        assert.strictEqual(
+            outputText.split('data-itharbors-ui-theme').length - 1,
+            1,
+            '同时导入 @itharbors/ui-core 与 @itharbors/ui-primitives/pure 时下游产物仅能包含唯一一份 ui-core',
+        );
     });
 
     it('2. <v-text>、<v-panel> 与 <v-divider> 排版及结构原语契约', () => {

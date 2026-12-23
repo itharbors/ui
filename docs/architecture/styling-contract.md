@@ -83,32 +83,40 @@ v-button[active]::part(base) {
      "sideEffects": [
        "./dist/index.js",
        "./dist/*/index.js",
-       "./bundle/*.js"
+       "./bundle/ui-primitives.esm.js",
+       "./bundle/text.esm.js",
+       "./bundle/button.esm.js"
      ],
      "exports": {
        ".": {
          "types": "./dist/index.d.ts",
-         "import": "./dist/index.js"
+         "import": "./bundle/ui-primitives.esm.js",
+         "require": "./dist/index.js",
+         "default": "./dist/index.js"
        },
        "./pure": {
          "types": "./dist/pure.d.ts",
-         "import": "./dist/pure.js"
+         "import": "./bundle/pure.esm.js",
+         "require": "./dist/pure.js",
+         "default": "./dist/pure.js"
        },
        "./text": {
          "types": "./dist/text/index.d.ts",
-         "import": "./dist/text/index.js"
+         "import": "./bundle/text.esm.js",
+         "default": "./dist/text/index.js"
        },
        "./button": {
          "types": "./dist/button/index.d.ts",
-         "import": "./dist/button/index.js"
+         "import": "./bundle/button.esm.js",
+         "default": "./dist/button/index.js"
        }
      }
    }
    ```
    - **按需自动注册**：`import '@itharbors/ui-primitives/button'` —— 仅加载并注册 `<v-button>`。
    - **纯类无副作用导入（供打包器 100% Tree-shake 或二次继承换肤）**：
-     每个组件目录拆分为 `element.ts`（纯类定义 + `defineXxx()` 函数，**顶层零 `customElements.define` 副作用**）与 `index.ts`（调用 `defineXxx()` 并导出类）。从 `@itharbors/ui-primitives/pure` 导入任意组件类时，未被引用的类会被 esbuild / Rollup / Vite 100% 摇树剔除。
-   - **浏览器原生按组件 ESM 分包**：`element/primitives/scripts/build.js` 同时输出按组件拆分的 `bundle/button.esm.js`、`bundle/input.esm.js` 等单组件 bundle 以及全量 `bundle/ui-primitives.esm.js`。
+     每个组件目录拆分为 `element.ts`（纯类定义 + `defineXxx()` 函数，**顶层零 `customElements.define` 副作用**）与 `index.ts`（调用 `defineXxx()` 并导出类）。`./pure` 同时提供模块化原生 ESM 输出（`./bundle/pure.esm.js` -> `./bundle/pure/<component>.esm.js`，对 `@itharbors/ui-core` 保持 external 以在 ESM 与打包器下共享唯一的 `BaseElement` / `ShadowCache` 单例，且未被列入 `sideEffects`）与 CJS 输出（`./dist/pure.js`），从 `@itharbors/ui-primitives/pure` 导入任意组件类时，未被引用的组件会被 esbuild / Rollup / Vite / Webpack 100% 物理级摇树剔除。
+   - **浏览器原生按组件 ESM 分包**：`element/primitives/scripts/build.js` 同时输出按组件拆分的 `bundle/button.esm.js`、`bundle/input.esm.js` 等单组件 bundle、模块化纯类 `bundle/pure.esm.js` 以及全量 `bundle/ui-primitives.esm.js`。
 
 ### 2.2 共享代码下沉与零第三方依赖红线
 - **禁止引入外部运行时库**：例如浮层定位（`<v-popup>`）不引入 `@floating-ui/dom`（避免额外增加十余 KB），统一自研紧凑型视口翻转与偏移算法。
@@ -118,10 +126,13 @@ v-button[active]::part(base) {
 
 | 模块 / 组件类型 | 体积上限预算（Min + Gzip） | 说明 |
 | :--- | :--- | :--- |
-| `@itharbors/ui-core`（底座整体） | **<= 3.5 KB** | 所有组件共享一次的基础开销 |
-| 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射 |
-| 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义 |
-| 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法 |
-| `@itharbors/ui-primitives`（Batch 1 全量 9 个组件合计） | **<= 10 KB**（不含 `core`） | 即使全量引入也保持超轻量级别 |
+| `@itharbors/ui-core`（底座整体） | **<= 3.5 KB** | 所有组件共享一次的基础开销（实测 `3.50 KB`） |
+| 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射（其中 `text <= 0.6 KB`） |
+| 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义（其中 `checkbox <= 1.2 KB`、`switch <= 1.0 KB`） |
+| 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法（其中 `number <= 2.0 KB`、`popup <= 2.0 KB`） |
+| `@itharbors/ui-primitives`（Batch 1 全量 10 个组件合计） | **<= 10.0 KB**（不含 `core`） | 即使全量引入也保持超轻量级别（实测 `8.46 KB`；含 `core` 独立包 `11.30 KB`） |
+| `@itharbors/ui-tree`（十万级虚拟滚动树引擎） | **<= 7.0 KB**（不含 `core`） | 含扁平化缓存、百万像素高度归一化、四向键盘漫游、过滤与受控拖拽（实测 `6.06 KB`；含 `core` 独立包 `8.93 KB`） |
+| `@itharbors/ui-graph`（三层混合节点图核心引擎） | **<= 16.5 KB**（不含 `core`） | 含 Canvas 网格、SVG 正交/曲线/直线连线、几何缓存、邻接边增量更新与 JSON 序列化（实测 `15.24 KB`；含 `core` 独立包 `18.07 KB`） |
+| `@itharbors/ui-graph` 内置领域主题包（`flow-chart` / `class-diagram`） | **<= 17.5 KB / <= 18.0 KB**（不含 `core`） | 核心引擎 + 流程图预设（实测 `15.67 KB`）/ UML 类图预设（实测 `16.42 KB`） |
 
-> 构建脚本（`scripts/build.js` 或子包 `build.js`）应在打包 `bundle/*.esm.js` 后打印各产物原始字节数与 Gzip 字节数，作为日常体积监控基线。
+> 所有子包构建脚本（`element/*/scripts/build.js`）在打包 `bundle/*.esm.js` 时统一执行内联 HTML/CSS/SVG 模板压缩与 esbuild 代码压缩，打印各产物 Minified 体积、Gzip 体积（`own` 与 `standalone(+core)`）并强制执行预算红线门禁校验（超限即非零退出阻断 CI）。

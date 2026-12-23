@@ -3,6 +3,8 @@
 import { ShadowCache, applyStyleLayers, updateStyleEntry } from './shadow-cache';
 import type { CachedShadowAsset, CustomStyleEntry } from './shadow-cache';
 
+type ListenerList<F = (v: any, l: any) => void> = Record<PropertyKey, F[] | undefined>;
+
 const mountedByCtor = new WeakMap<Function, Set<BaseElement>>();
 
 export const SafeHTMLElement: typeof HTMLElement =
@@ -13,7 +15,7 @@ function cloneVal<V>(v: V): V {
     if (Array.isArray(v)) return v.map(cloneVal) as unknown as V;
     if (v instanceof Map) return new Map(Array.from(v, ([k, x]) => [k, cloneVal(x)])) as unknown as V;
     if (v instanceof Set) return new Set(Array.from(v, cloneVal)) as unknown as V;
-    if (v instanceof Date) return new Date(v.getTime()) as unknown as V;
+    if (v instanceof Date) return new Date(+v) as unknown as V;
     if (v instanceof RegExp) return new RegExp(v.source, v.flags) as unknown as V;
     const p = Object.getPrototypeOf(v);
     if (p === Object.prototype || p === null) {
@@ -24,28 +26,19 @@ function cloneVal<V>(v: V): V {
     return v;
 }
 
-function pushMap<F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F): void {
-    const l = m[k] || (m[k] = []);
-    l.push(fn);
-}
+const pushMap = <F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F) =>
+    (m[k] || (m[k] = [])).push(fn);
 
-function pullMap<F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F): void {
+const pullMap = <F>(m: Record<PropertyKey, F[] | undefined>, k: PropertyKey, fn: F) => {
     const l = m[k];
     const i = l ? l.indexOf(fn) : -1;
-    if (i !== -1) l!.splice(i, 1);
-}
+    if (i > -1) l!.splice(i, 1);
+};
 
-function fireMap(
-    m: Record<PropertyKey, Array<(v: any, l: any) => void> | undefined>,
-    ctx: unknown,
-    k: PropertyKey,
-    v: unknown,
-    l: unknown,
-    fromIdx = 0,
-): void {
+const fireMap = (m: ListenerList, ctx: unknown, k: PropertyKey, v: unknown, l: unknown, from = 0) => {
     const list = m[k];
-    if (list) for (const fn of list.slice(fromIdx)) fn.call(ctx, v, l);
-}
+    if (list) for (const fn of list.slice(from)) fn.call(ctx, v, l);
+};
 
 export class BaseElement extends SafeHTMLElement {
     protected DEBUG = true;
@@ -73,73 +66,76 @@ export class BaseElement extends SafeHTMLElement {
     public data: DataManager<this>;
     public shadowRoot!: ShadowRoot;
 
-    private _inited?: boolean;
-    private _initA?: Set<string> | null;
-    private _ac?: AbortController | null;
-    private _disp: Array<() => void> = [];
-    private _dirty: Set<PropertyKey> = new Set();
-    private _sched?: boolean;
-    private _pend?: boolean;
-    private _raf: number | null = null;
-    private _tok = 0;
-    private _asset?: CachedShadowAsset | null;
-    private _iStyle?: CustomStyleEntry | null;
+    #inited?: boolean;
+    #initA?: Set<string> | null;
+    #ac?: AbortController | null;
+    #disp: Array<() => void> = [];
+    #dirty: Set<PropertyKey> = new Set();
+    #sched?: boolean;
+    #pend?: boolean;
+    #raf?: number | null;
+    #tok = 0;
+    #asset?: CachedShadowAsset | null;
+    #iStyle?: CustomStyleEntry | null;
+    #am: ListenerList = {};
 
     constructor() {
         super();
-        if (typeof this.attachShadow === 'function') this.attachShadow({ mode: 'open' });
-        this.data = new DataManager(this, this.createDefaultData());
+        this.attachShadow?.({ mode: 'open' });
+        this.data = new DataManager(
+            this,
+            this.createDefaultData(),
+            (key) => {
+                this.#dirty.add(key);
+                this.requestRender();
+            },
+            this.#am,
+        );
     }
 
     protected get mountSignal(): AbortSignal {
-        if (!this._ac) {
-            const c = new AbortController();
-            c.abort();
-            return c.signal;
-        }
-        return this._ac.signal;
+        let c = this.#ac;
+        return (c || ((c = new AbortController()), c.abort(), c)).signal;
     }
 
     protected addDisposer(dispose: () => void): void {
-        if (typeof dispose === 'function') this._disp.push(dispose);
+        if (typeof dispose === 'function') this.#disp.push(dispose);
     }
 
     protected applyShadowContent(template: string, style: string, cacheKey?: string): void {
-        this._asset = ShadowCache.applyDynamic(
+        this.#asset = ShadowCache.applyDynamic(
             cacheKey,
             this.shadowRoot,
             template,
             style,
             this.constructor,
-            this._iStyle,
+            this.#iStyle,
         );
     }
 
     protected reflectState(attrName: string, active: boolean): void {
         if (this.hasAttribute(attrName) === active) return;
-        if (typeof this.toggleAttribute === 'function') this.toggleAttribute(attrName, active);
-        else if (active) this.setAttribute(attrName, '');
-        else this.removeAttribute(attrName);
+        if (this.toggleAttribute) this.toggleAttribute(attrName, active);
+        else active ? this.setAttribute(attrName, '') : this.removeAttribute(attrName);
     }
 
     public registerStyle(cssText: string): void {
-        this._iStyle = updateStyleEntry(this._iStyle, cssText);
-        if (this._inited) this._syncS();
+        this.#iStyle = updateStyleEntry(this.#iStyle, cssText);
+        if (this.#inited) this.#syncS();
     }
 
     public static registerClassStyle(cssText: string): void {
         ShadowCache.setClassStyle(this, cssText);
-        mountedByCtor.get(this)?.forEach((inst) => inst._syncS());
+        mountedByCtor.get(this)?.forEach((inst) => inst.#syncS());
     }
 
-    /** @internal */
-    public _syncS(): void {
-        if (this._asset) {
+    #syncS(): void {
+        if (this.#asset) {
             applyStyleLayers(
                 this.shadowRoot,
-                this._asset,
+                this.#asset,
                 ShadowCache.getClassStyle(this.constructor),
-                this._iStyle,
+                this.#iStyle,
             );
         }
     }
@@ -161,29 +157,23 @@ export class BaseElement extends SafeHTMLElement {
     }
 
     public requestRender(): void {
-        if (!this._inited || !this.isConnected) {
-            this._pend = true;
+        if (!this.#inited || !this.isConnected) {
+            this.#pend = true;
             return;
         }
-        if (this._sched) return;
-        this._sched = true;
-        const tok = ++this._tok;
+        if (this.#sched) return;
+        this.#sched = true;
+        const tok = ++this.#tok;
         const fn = () => {
-            if (!this._sched || tok !== this._tok || !this.isConnected) return;
-            this._sched = false;
-            this._raf = null;
-            const changed = new Set(this._dirty) as ReadonlySet<keyof this['defaultData']>;
-            this._dirty.clear();
+            if (!this.#sched || tok !== this.#tok || !this.isConnected) return;
+            this.#sched = false;
+            this.#raf = null;
+            const changed = new Set(this.#dirty) as ReadonlySet<keyof this['defaultData']>;
+            this.#dirty.clear();
             this.onRender(changed);
         };
-        if (typeof requestAnimationFrame === 'function') this._raf = requestAnimationFrame(fn);
+        if (typeof requestAnimationFrame === 'function') this.#raf = requestAnimationFrame(fn);
         else queueMicrotask(fn);
-    }
-
-    /** @internal */
-    public _markD(key: PropertyKey): void {
-        this._dirty.add(key);
-        this.requestRender();
     }
 
     dispatch<T = any>(eventName: string, options?: CustomEventInit<T>): boolean {
@@ -199,89 +189,108 @@ export class BaseElement extends SafeHTMLElement {
 
     attributeChangedCallback(key: string, legacy: string | null, value: string | null): void {
         if (legacy === value) return;
-        this._initA?.add(key);
+        this.#initA?.add(key);
         this.data.emitAttribute(key, value ?? '', legacy ?? '');
     }
 
     connectedCallback(): void {
-        this._ac = new AbortController();
+        this.#ac = new AbortController();
         let set = mountedByCtor.get(this.constructor);
         if (!set) mountedByCtor.set(this.constructor, (set = new Set()));
         set.add(this);
 
-        if (!this._inited) {
-            this._asset = ShadowCache.applyStatic(
+        if (!this.#inited) {
+            this.#asset = ShadowCache.applyStatic(
                 this.constructor,
                 this.shadowRoot,
                 this.HTMLTemplate,
                 this.HTMLStyle,
-                this._iStyle,
+                this.#iStyle,
             );
-            const preCounts: Record<string, number> = {};
+            const am = this.#am;
             const obs = (this.constructor as typeof BaseElement).observedAttributes || [];
-            for (const a of obs) preCounts[a] = this.data._amLen(a);
-
-            this._initA = new Set<string>();
-            this._inited = true;
+            const pre = obs.map((a) => am[a]?.length || 0);
+            const emitted = (this.#initA = new Set<string>());
+            this.#inited = true;
             try {
                 this.onInit();
             } finally {
-                const emitted = this._initA;
-                this._initA = null;
-                for (const a of obs) {
+                this.#initA = null;
+                obs.forEach((a, idx) => {
                     if (this.hasAttribute(a) && !emitted.has(a)) {
-                        this.data._emitFrom(a, this.getAttribute(a) ?? '', preCounts[a]);
+                        fireMap(am, this, a, this.getAttribute(a) ?? '', '', pre[idx]);
                     }
-                }
+                });
             }
         }
 
         this.onMounted(this.mountSignal);
-        if (this._dirty.size > 0 || this._pend) {
-            this._pend = false;
+        if (this.#dirty.size > 0 || this.#pend) {
+            this.#pend = false;
             this.requestRender();
         } else {
-            this._syncS();
+            this.#syncS();
         }
     }
 
     disconnectedCallback(): void {
         mountedByCtor.get(this.constructor)?.delete(this);
-        if (this._raf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this._raf);
-        this._raf = null;
-        this._sched = false;
-        this._tok++;
-        this._ac?.abort();
-        this._ac = null;
+        if (this.#raf != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(this.#raf);
+        this.#raf = null;
+        this.#sched = false;
+        this.#tok++;
+        this.#ac?.abort();
+        this.#ac = null;
 
-        if (this._disp.length > 0) {
-            const list = this._disp.splice(0, this._disp.length);
-            for (let i = list.length - 1; i >= 0; i--) list[i]();
+        if (this.#disp.length) {
+            for (const fn of this.#disp.splice(0).reverse()) fn();
         }
         this.onRemoved();
     }
 }
 
 export class DataManager<T extends BaseElement = BaseElement> {
-    private root: T;
+    #root: T;
     public stash: T['defaultData'];
-    private _pm: Record<PropertyKey, Array<(this: T, v: any, l: any) => void> | undefined> = {};
-    private _am: Record<string, Array<(this: T, v: string, l: string) => void> | undefined> = {};
+    #pm: ListenerList = {};
+    #am: ListenerList;
+    #mark?: (k: PropertyKey) => void;
 
-    constructor(root: T, data: T['defaultData']) {
-        this.root = root;
+    constructor(
+        root: T,
+        data: T['defaultData'],
+        mark?: (k: PropertyKey) => void,
+        am: ListenerList = {},
+    ) {
+        this.#root = root;
         this.stash = cloneVal(data);
+        this.#mark = mark;
+        this.#am = am;
     }
 
-    private _isObs(key: string): boolean {
-        const obs = (this.root.constructor as typeof BaseElement | undefined)?.observedAttributes;
-        return Array.isArray(obs) && obs.includes(key);
+    #mutAttr(key: string, nextVal: string, legacy: string, fn: () => void): void {
+        const obs = (this.#root.constructor as typeof BaseElement | undefined)?.observedAttributes;
+        const isObs = Array.isArray(obs) && obs.includes(key);
+        let needEmit = true;
+        const prev = this.emitAttribute;
+        if (isObs) {
+            this.emitAttribute = ((k: string, v: string, l: string) => {
+                if (k === key) needEmit = false;
+                prev.call(this, k, v, l);
+            }) as typeof this.emitAttribute;
+        }
+        try {
+            fn();
+        } finally {
+            this.emitAttribute = prev;
+        }
+        if (needEmit) this.emitAttribute(key, nextVal, legacy);
     }
 
     touchProperty<K extends keyof T['defaultData']>(key: K): void {
         const cur = this.stash[key];
         this.emitProperty(key, cur, cur);
-        this.root._markD(key);
+        this.#mark?.(key);
     }
 
     getProperty<K extends keyof T['defaultData']>(key: K): T['defaultData'][K] {
@@ -293,21 +302,21 @@ export class DataManager<T extends BaseElement = BaseElement> {
         if (Object.is(legacy, value)) return;
         this.stash[key] = value;
         this.emitProperty(key, value, legacy);
-        this.root._markD(key);
+        this.#mark?.(key);
     }
 
     addPropertyListener<K extends keyof T['defaultData']>(
         key: K,
         handle: (this: T, value: T['defaultData'][K], legacy: T['defaultData'][K]) => void,
     ): void {
-        pushMap(this._pm, key, handle);
+        pushMap(this.#pm, key, handle);
     }
 
     removePropertyListener<K extends keyof T['defaultData']>(
         key: K,
         handle: (this: T, value: T['defaultData'][K], legacy: T['defaultData'][K]) => void,
     ): void {
-        pullMap(this._pm, key, handle);
+        pullMap(this.#pm, key, handle);
     }
 
     emitProperty<K extends keyof T['defaultData']>(
@@ -315,7 +324,7 @@ export class DataManager<T extends BaseElement = BaseElement> {
         value: T['defaultData'][K],
         legacy: T['defaultData'][K],
     ): void {
-        fireMap(this._pm, this.root, key, value, legacy);
+        fireMap(this.#pm, this.#root, key, value, legacy);
     }
 
     touchAttribute(key: string): void {
@@ -324,61 +333,30 @@ export class DataManager<T extends BaseElement = BaseElement> {
     }
 
     getAttribute(key: string): string {
-        return this.root.getAttribute(key) || '';
-    }
-
-    private _mutAttr(key: string, nextVal: string, legacy: string, fn: () => void): void {
-        if (!this._isObs(key)) {
-            fn();
-            this.emitAttribute(key, nextVal, legacy);
-            return;
-        }
-        let fired = false;
-        const prev = this.emitAttribute;
-        this.emitAttribute = ((k: string, v: string, l: string) => {
-            if (k === key) fired = true;
-            prev.call(this, k, v, l);
-        }) as typeof this.emitAttribute;
-        try {
-            fn();
-        } finally {
-            this.emitAttribute = prev;
-        }
-        if (!fired) this.emitAttribute(key, nextVal, legacy);
+        return this.#root.getAttribute(key) || '';
     }
 
     setAttribute(key: string, value: string): void {
         const next = String(value);
-        const cur = this.root.getAttribute(key);
-        if (cur === next) return;
-        this._mutAttr(key, next, cur ?? '', () => this.root.setAttribute(key, next));
+        const cur = this.#root.getAttribute(key);
+        if (cur !== next) this.#mutAttr(key, next, cur ?? '', () => this.#root.setAttribute(key, next));
     }
 
     removeAttribute(key: string): void {
-        if (!this.root.hasAttribute(key)) return;
-        const legacy = this.root.getAttribute(key) ?? '';
-        this._mutAttr(key, '', legacy, () => this.root.removeAttribute(key));
+        if (this.#root.hasAttribute(key)) {
+            this.#mutAttr(key, '', this.#root.getAttribute(key) ?? '', () => this.#root.removeAttribute(key));
+        }
     }
 
     addAttributeListener(key: string, handle: (this: T, value: string, legacy: string) => void): void {
-        pushMap(this._am, key, handle);
+        pushMap(this.#am, key, handle);
     }
 
     removeAttributeListener(key: string, handle: (this: T, value: any, legacy: any) => void): void {
-        pullMap(this._am, key, handle);
+        pullMap(this.#am, key, handle);
     }
 
     emitAttribute(key: string, value: string, legacy: string): void {
-        fireMap(this._am, this.root, key, value, legacy);
-    }
-
-    /** @internal */
-    public _amLen(key: string): number {
-        return this._am[key]?.length || 0;
-    }
-
-    /** @internal */
-    public _emitFrom(key: string, val: string, idx: number): void {
-        fireMap(this._am, this.root, key, val, '', idx);
+        fireMap(this.#am, this.#root, key, value, legacy);
     }
 }

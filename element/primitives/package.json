@@ -12,16 +12,29 @@
   "sideEffects": [
     "./dist/index.js",
     "./dist/*/index.js",
-    "./bundle/*.js"
+    "./bundle/ui-primitives.esm.js",
+    "./bundle/text.esm.js",
+    "./bundle/panel.esm.js",
+    "./bundle/divider.esm.js",
+    "./bundle/button.esm.js",
+    "./bundle/input.esm.js",
+    "./bundle/number.esm.js",
+    "./bundle/checkbox.esm.js",
+    "./bundle/switch.esm.js",
+    "./bundle/popup.esm.js",
+    "./bundle/select.esm.js"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./bundle/ui-primitives.esm.js",
+      "require": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./pure": {
       "types": "./dist/pure.d.ts",
+      "import": "./bundle/pure.esm.js",
+      "require": "./dist/pure.js",
       "default": "./dist/pure.js"
     },
     "./text": {

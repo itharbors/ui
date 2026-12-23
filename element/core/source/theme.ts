@@ -70,12 +70,11 @@ export const THEME_CSS = /*css*/`
 }
 `;
 
+const resolveDoc = (d?: Document) => d ?? (typeof document < 'u' ? document : undefined);
+
 export function ensureThemeInjected(targetDoc?: Document): void {
-    const doc = targetDoc ?? (typeof document !== 'undefined' ? document : undefined);
-    if (!doc?.head) return;
-    if (typeof doc.head.querySelector === 'function' && doc.head.querySelector(`style[${THEME_STYLE_ATTR}]`)) {
-        return;
-    }
+    const doc = resolveDoc(targetDoc);
+    if (!doc?.head || doc.head.querySelector?.(`style[${THEME_STYLE_ATTR}]`)) return;
     const $style = doc.createElement('style');
     $style.setAttribute(THEME_STYLE_ATTR, '');
     $style.textContent = THEME_CSS;
@@ -83,7 +82,7 @@ export function ensureThemeInjected(targetDoc?: Document): void {
 }
 
 export function setTheme(mode: ThemeMode, targetDoc?: Document): void {
-    const doc = targetDoc ?? (typeof document !== 'undefined' ? document : undefined);
+    const doc = resolveDoc(targetDoc);
     if (!doc?.documentElement) return;
     ensureThemeInjected(doc);
     doc.documentElement.setAttribute('data-ui-theme', mode);

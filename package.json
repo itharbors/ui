@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "build": "node ./scripts/build.js",
+    "start": "node ./scripts/server.js",
     "server": "node ./scripts/server.js",
     "test": "node ./scripts/test.js",
     "ci": "npm install && npm run build && npm run test"

@@ -3,13 +3,18 @@
   "version": "1.1.0",
   "description": "Zero-dependency Web Components micro-kernel base element, dual-channel reactive DataManager, and SSR-safe theme tokens.",
   "main": "./dist/index.js",
+  "module": "./bundle/ui-core.esm.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "bundle"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "import": "./bundle/ui-core.esm.js",
+      "require": "./dist/index.js",
       "default": "./dist/index.js"
     }
   },

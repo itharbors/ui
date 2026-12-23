@@ -3,67 +3,154 @@
 [![CI Status](https://github.com/itharbors/ui/actions/workflows/ci.yaml/badge.svg)](https://github.com/itharbors/ui/actions/workflows/ci.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
+![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md)
 
-基于原生 Web Components 与 TypeScript 编写的框架无关轻量 UI 组件库，包含自定义元素底座、树形视图以及可扩展的节点图编辑器画布（`<v-graph>`）。
+**零第三方运行时依赖、框架无关、Skeleton-first（极简线框基态）的原生 Web Components（`<v-*>`）通用 UI 框架与重交互引擎（`<v-tree>`、`<v-graph>`）。**
 
-> **当前状态**：实验性源码仓库（暂未发布至 npm 官方源）。可通过克隆源码在本地一键编译并启动交互预览服务。
+> **核心设计哲学 —— “给 UI 的框，把视觉样式权交给上层”**：组件专注于内聚最难复用的底层能力——语义化 DOM 解剖结构、键盘与焦点状态机、WAI-ARIA 无障碍语义、Top Layer 视口避障浮层定位、十万级节点虚拟化滚动以及三层混合渲染节点图画布；默认仅附带零侵入的极简线框基态，上层业务可通过 CSS 变量、`::part()`、`<slot>` 或 `registerStyle()` 自由定制任意视觉语言。
 
-## 组件目录（`element/`）
+---
 
-| 子模块 | 组件 / 职责 | 核心能力 |
-| :--- | :--- | :--- |
-| [`element/core`](./element/core) | 基础自定义元素底座 | Shadow DOM 封装、主题样式注入与通用生命周期约定 |
-| [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` | 支持折叠层级树、平铺列表与自定义节点模板（[示例](./element/tree/example)） |
-| [`element/graph`](./element/graph) | `<v-graph>` | 支持画布平移/缩放、自定义节点内容、多方向输入/输出端口与连线，内置流程图与类图主题（[示例](./element/graph/example)） |
+## Workspace 子包矩阵（`element/*`）
 
-## 快速体验与本地构建
+| npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
+| :--- | :--- | :--- | :--- | :--- |
+| `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 明暗主题令牌 | `3.50 KB` | `<= 3.50 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径与 `./pure` 导出 | `8.46 KB`（`11.30 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
+| `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
 
-```bash
-# 1. 克隆仓库
-git clone https://github.com/itharbors/ui.git
-cd ui
+---
 
-# 2. 安装依赖并构建各组件的 ESM 产物
-npm install
-npm run build
+## `@itharbors/ui-primitives`（Batch 1 —— 10 个通用原子组件）
 
-# 3. 启动本地网页服务预览交互 Demo
-npm run server
+| 子路径 | 标签名 | 所属分类 | 焦点模型 | 净 Gzip | 核心封装能力 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `./text` | `<v-text>` | 排版与展示 | `Non-Focusable` | `0.60 KB` | 语义色阶映射、字号/字重梯度、内联等宽 `code`、单行省略 `truncate` |
+| `./panel` | `<v-panel>` | 布局与容器 | `Non-Focusable` | `0.78 KB` | `header / body / footer` 三段式容器框，空插槽自动隐藏，支持 `padding="none"` 纯弹性盒 |
+| `./divider` | `<v-divider>` | 布局与容器 | `Non-Focusable` | `0.69 KB` | 水平/垂直分割线（`role="separator"`）、`dashed` 虚线及居中嵌字标签 |
+| `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.43 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
+| `./input` | `<v-input>` | 表单录入 4A | `Delegated-Focus` | `1.46 KB` | 受控/非受控值同步、`prefix`/`suffix` 插槽、一键清空 `clearable` 与焦点/校验状态反射 |
+| `./number` | `<v-number>` | 表单录入 4A | `Delegated-Focus` | `2.00 KB` | 浮点精度安全 `min/max/step/precision`、键盘/按钮步进及 `prefix` 横向拖拽微调（`scrub`） |
+| `./checkbox` | `<v-checkbox>` | 表单选择 4B | `Host-Focusable` | `1.10 KB` | 勾选与半选（`indeterminate`）三态切换、`Space` 键响应及 `aria-checked="mixed"` 同步 |
+| `./switch` | `<v-switch>` | 表单选择 4B | `Host-Focusable` | `0.99 KB` | 轨道/滑块二元开关（`role="switch"`），支持 `Space` 与 `Enter` 切换 |
+| `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.77 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
+| `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable` | `2.50 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
+
+### 三种按需导入方式
+
+```ts
+// 1. 单组件子路径按需自动注册（生产环境首选，物理隔离未引用组件）
+import '@itharbors/ui-primitives/button';
+import '@itharbors/ui-primitives/select';
+
+// 2. 纯类零副作用导入（原生 ESM 与 CJS 均 100% Tree-shakeable，适用于二次继承扩展或受控延迟注册）
+import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure';
+defineButton();
+
+// 3. 全量便捷入口（一次性幂等注册全部 10 个原语，适用于快速原型或工作台）
+import '@itharbors/ui-primitives';
 ```
 
-## 示例：使用 `<v-graph>` 渲染流程图画布
+---
+
+## 四层开放样式定制契约
+
+严禁尝试用外部后代选择器硬穿透 Shadow DOM。全系组件提供由轻到重的四层标准换肤通道（详见 [`docs/architecture/styling-contract.md`](./docs/architecture/styling-contract.md)）：
+
+1. **Layer 1 — `--ui-*` CSS 设计令牌**：在全局或局部容器覆盖 `--ui-color-*`、`--ui-radius`、`--ui-font-size`、`--ui-line-height` 等变量，通过 `@itharbors/ui-core` 的 `setTheme('light' | 'dark')` 一键切换明暗双主题。
+2. **Layer 2 — 标准 `::part()`、`exportparts` 与宿主状态属性反射**：直接针对公开部件（`base`、`input`、`trigger`、`control`、`track`、`thumb`、`popup`、`option`、`header`、`body`、`footer`）配合宿主反射布尔状态属性（`[focused]`、`[active]`、`[disabled]`、`[readonly]`、`[checked]`、`[indeterminate]`、`[open]`、`[invalid]`、`[loading]`、`[filled]`/`[empty]`）定制任意皮肤：
+   ```css
+   v-button::part(base) {
+     border-radius: 999px;
+     font-weight: 600;
+   }
+   v-input[focused]::part(base),
+   v-select[open]::part(trigger) {
+     border-color: #6366f1;
+     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+   }
+   ```
+3. **Layer 3 — 命名 `<slot>` 投射与声明式模板定制**：向 `prefix`/`suffix`/`header`/`footer` 插槽投射业务节点（保留外部 CSS 作用域），或使用 `<v-tree-item>` 声明式行模板（配合 `registerUpdateItem`）及 `<v-graph>` 的 `registerNode` / `registerLine`。
+4. **Layer 4 — Constructable Stylesheet 注入逃生舱**：调用 `$el.registerStyle(cssText)`（单实例级）或 `ElementClass.registerClassStyle(cssText)`（组件类级）向 Shadow DOM 合并 `CSSStyleSheet`。
+
+---
+
+## 快速体验：本地构建、文档与交互预览站
+
+```bash
+# 1. 克隆仓库并安装工作区依赖
+git clone https://github.com/itharbors/ui.git
+cd ui
+npm install
+
+# 2. 按拓扑序构建全仓子包（含内联模板压缩、esbuild 压缩与 Gzip 体积红线校验）
+npm run build
+
+# 3. 启动本地设计系统文档与交互预览工作台（默认 http://localhost:4000）
+npm start
+# （等价命令：`npm run server`；无头/不自动打开浏览器：`NO_OPEN=1 PORT=4000 node ./scripts/server.js`）
+```
+
+本地预览服务（`scripts/server.js`）包含：
+- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：支持全局 `Light / Dark` 明暗切换与 `Wireframe / Modern / Cyber` 三套纯外部 CSS 皮肤实时对比、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
+- **独立示例页直连路由**：`/primitives/gallery.html`、`/primitives/wireframe-graph.html`、`/tree/tree.html`、`/tree/custom.html`、`/graph/flow.html`、`/graph/class.html`、`/graph/custom.html`。
+
+### 最小示例：使用 `<v-graph>` 渲染通用骨架节点与正交连线
 
 ```html
-<v-graph type="flow-chart" style="width: 100%; height: 480px;"></v-graph>
+<v-graph auto-delete style="width: 100%; height: 420px;"></v-graph>
 
 <script type="module">
-  import './flow-chart.esm.js';
+  import '/graph/ui-graph.esm.js';
 
   const graph = document.querySelector('v-graph');
-  graph.data.setProperty('nodes', [
-    { id: 'start', x: 80, y: 120, title: '输入节点' },
-    { id: 'end', x: 340, y: 120, title: '输出节点' },
-  ]);
+  const src = graph.addNode({
+    type: 'node',
+    position: { x: -160, y: 0 },
+    details: { title: '输入源', outputs: [{ name: 'out', label: 'stream' }] },
+  });
+  const sink = graph.addNode({
+    type: 'node',
+    position: { x: 140, y: 0 },
+    details: { title: '转换节点', inputs: [{ name: 'in', label: 'stream' }] },
+  });
+
+  graph.addLine({
+    type: 'orthogonal',
+    details: {},
+    input: { node: src, param: 'out' },
+    output: { node: sink, param: 'in' },
+  });
+
+  graph.addEventListener('node-connected', (e) => graph.addLine(e.detail.line));
 </script>
 ```
 
-完整可运行示例请参考 [`element/graph/example/`](./element/graph/example)（`flow.html`、`class.html`、`custom.html`）与 [`element/tree/example/`](./element/tree/example)。
+---
 
-## 设计文档库（`docs/` 唯一设计源）
+## 设计文档库（`docs/` 唯一事实源）与 AI 护栏
 
-仓库根目录下的 [`docs/`](./docs/README.md) 是本项目的**唯一架构与组件设计事实源（Single Source of Truth）**：
+[`docs/`](./docs/README.md) 目录是本仓库**唯一的架构与组件设计事实源（Single Source of Truth）**：
 
-- [设计文档库总索引与维护准则](./docs/README.md)
-- [系统总体架构与工程规范](./docs/architecture/overview.md)
-- 组件详细设计：[`ui-core` 底座](./docs/components/core.md) · [`ui-tree` 树形视图](./docs/components/tree.md) · [`ui-graph` 核心架构](./docs/components/graph.md) · [`ui-graph` 数据与事件协议](./docs/components/graph-events.md)
-- [竞品对标、技术债清单与演进路线图](./docs/roadmap/evolution.md)
+- **AI 与研发护栏速查**：[`AGENTS.md`](./AGENTS.md)
+- **设计文档库总索引与维护准则**：[`docs/README.md`](./docs/README.md)
+- **总体架构与工程规范**：
+  - [系统总体架构与工程规范](./docs/architecture/overview.md)
+  - [节点分类、元素分类与交互行为矩阵](./docs/architecture/taxonomy.md)
+  - [四层开放样式定制契约与包体控制规范](./docs/architecture/styling-contract.md)
+  - [本地预览与文档测试站设计规范](./docs/architecture/preview-site.md)
+- **组件详细设计规范**：
+  [`@itharbors/ui-core` 底座](./docs/components/core.md) · [`@itharbors/ui-primitives` 通用原语](./docs/components/primitives.md) · [`@itharbors/ui-tree` 树形视图](./docs/components/tree.md) · [`@itharbors/ui-graph` 核心架构](./docs/components/graph.md) · [`@itharbors/ui-graph` 数据与事件协议](./docs/components/graph-events.md)
+- **演进规划**：[竞品对标、技术债清单与演进路线图](./docs/roadmap/evolution.md)
 
-## 运行测试
+## 测试与 CI 验证
 
 ```bash
-npm test
+npm test      # 自动发现并执行 element/*/test/**/*.spec.js 全部 Mocha 单测
+npm run ci    # 完整依赖安装 + 拓扑构建（含 Gzip 体积门禁） + 全量单元测试
 ```
 
 ## 开源协议
