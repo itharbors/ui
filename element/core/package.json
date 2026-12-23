@@ -16,7 +16,8 @@
       "import": "./bundle/ui-core.esm.js",
       "require": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./theme.css": "./bundle/theme.css"
   },
   "scripts": {
     "dev": "node ./scripts/dev",

@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md) · [AI 契约速查 (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json)
 
 **零第三方运行时依赖、框架无关、Skeleton-first（极简线框基态）的原生 Web Components（`<v-*>`）通用 UI 框架与重交互引擎（`<v-tree>`、`<v-graph>`）。**
 
@@ -17,8 +17,9 @@
 
 | npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
 | :--- | :--- | :--- | :--- | :--- |
-| `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 明暗主题令牌 | `3.50 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径与 `./pure` 导出 | `8.46 KB`（`11.30 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 及防 SSR FOUC 静态 `./theme.css`（`0.43 KB`，`@layer ui-base`） | `3.49 KB` | `<= 3.50 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.46 KB`（`11.30 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
 
@@ -76,6 +77,19 @@ import '@itharbors/ui-primitives';
 3. **Layer 3 — 命名 `<slot>` 投射与声明式模板定制**：向 `prefix`/`suffix`/`header`/`footer` 插槽投射业务节点（保留外部 CSS 作用域），或使用 `<v-tree-item>` 声明式行模板（配合 `registerUpdateItem`）及 `<v-graph>` 的 `registerNode` / `registerLine`。
 4. **Layer 4 — Constructable Stylesheet 注入逃生舱**：调用 `$el.registerStyle(cssText)`（单实例级）或 `ElementClass.registerClassStyle(cssText)`（组件类级）向 Shadow DOM 合并 `CSSStyleSheet`。
 
+### 官方可插拔纯 CSS 主题包（`@itharbors/ui-themes`）与防 SSR FOUC 静态令牌
+
+```ts
+// 用法 ①：单主题零属性直引即默认生效（天然适配 Light/Dark，配合 theme.css 零首屏闪烁）
+import '@itharbors/ui-core/theme.css';   // 可选：SSR / 静态页 <head> 预载基础令牌
+import '@itharbors/ui-themes/ide.css';   // 高密度 Web IDE / Inspector 编辑器皮肤（或 modern.css / cyber.css）
+
+// 用法 ②：聚合引入 skins.css 并通过 data-ui-skin="wireframe|modern|cyber|ide" 同页动态切换
+import '@itharbors/ui-themes/skins.css';
+import { setSkin } from '@itharbors/ui-themes';
+setSkin('ide');
+```
+
 ---
 
 ## 快速体验：本地构建、文档与交互预览站
@@ -95,7 +109,8 @@ npm start
 ```
 
 本地预览服务（`scripts/server.js`）包含：
-- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：支持全局 `Light / Dark` 明暗切换与 `Wireframe / Modern / Cyber` 三套纯外部 CSS 皮肤实时对比、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
+- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：由构建期生成的 CEM（`custom-elements.json`）同源驱动，支持全局 `Light / Dark` 明暗切换与 `@itharbors/ui-themes` 四套皮肤（`Wireframe / Modern / Cyber / IDE`）实时对比、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
+- **机器可读契约路由**：`/llms.txt`、`/custom-elements.json`、`/primitives/custom-elements.json`、`/tree/custom-elements.json`、`/graph/custom-elements.json`。
 - **独立示例页直连路由**：`/primitives/gallery.html`、`/primitives/wireframe-graph.html`、`/tree/tree.html`、`/tree/custom.html`、`/graph/flow.html`、`/graph/class.html`、`/graph/custom.html`。
 
 ### 最小示例：使用 `<v-graph>` 渲染通用骨架节点与正交连线
@@ -149,8 +164,9 @@ npm start
 ## 测试与 CI 验证
 
 ```bash
-npm test      # 自动发现并执行 element/*/test/**/*.spec.js 全部 Mocha 单测
-npm run ci    # 完整依赖安装 + 拓扑构建（含 Gzip 体积门禁） + 全量单元测试
+npm test             # 自动发现并执行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测与契约校验
+npm run test:browser # 启动本地服务并在真实无头 Chromium 中运行四层样式计算值、键盘无障碍 (a11y) 与重引擎 E2E 门禁
+npm run ci           # 完整依赖安装 + 拓扑构建（含 CEM 生成与 Gzip 体积门禁） + 全量单测 + 真机浏览器测试
 ```
 
 ## 开源协议

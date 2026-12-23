@@ -8,6 +8,7 @@ import {
 } from '/graph/ui-graph.esm.js';
 import { data as flowSampleData } from '/graph/flow-data.esm.js';
 import { data as classSampleData } from '/graph/class-data.esm.js';
+import { ELEMENTS } from './registry.js';
 
 let presetsRegistered = false;
 
@@ -525,13 +526,7 @@ const API_TABS = {
         ["('*', 'unknown')", 'Fallback', '—', 'Diagnostic', 'Safe fallback for unregistered node.type'],
         ['<v-graph-node-param>', 'Element', 'name, direction, type, role', 'Anchor', 'Connection port handle inside node Shadow DOM'],
     ],
-    events: [
-        ['node-added / node-removed', 'CustomEvent', '{ id, node }', '—', 'Node lifecycle notifications'],
-        ['node-position-changed', 'CustomEvent', '{ moveList }', '—', 'Emitted on node drag pointerup'],
-        ['node-connected', 'CustomEvent', '{ line }', '—', 'Dual-mode Drag/Click-to-Connect completion'],
-        ['selection-changed', 'CustomEvent', '{ nodes, lines }', '—', 'Unified selection summary on <v-graph> host'],
-        ['delete-requested', 'Cancelable', '{ nodes, lines }', '—', 'Delete/Backspace intent (auto-delete when attr set)'],
-    ],
+    events: ELEMENTS.graph.events,
 };
 
 export function renderGraphStudio(container, { openJsonModal }) {
@@ -555,9 +550,9 @@ export function renderGraphStudio(container, { openJsonModal }) {
                 <span class="tag-chip">&lt;v-graph&gt;</span>
             </div>
             <div class="meta-badges">
-                <span class="badge badge-focus-roving">Composite-Roving-Focus</span>
-                <span class="badge">Engine</span>
-                <span class="badge badge-mono">@itharbors/ui-graph</span>
+                <span class="badge badge-focus-roving">${ELEMENTS.graph.focusModel}</span>
+                <span class="badge">${ELEMENTS.graph.category}</span>
+                <span class="badge badge-mono">${ELEMENTS.graph.gzip}</span>
             </div>
         </div>
     </div>

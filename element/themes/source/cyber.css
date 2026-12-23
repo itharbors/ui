@@ -1,0 +1,121 @@
+@layer ui-base, ui-themes;
+
+@layer ui-themes.cyber {
+    /* Layer 1: Design Tokens (Light & Dark Terminal Matrix) */
+    [data-ui-skin="cyber"],
+    [data-ui-skin="cyber"] [data-ui-theme="light"] {
+        --ui-theme-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+        --ui-color-bg: #eef3f0;
+        --ui-color-surface: #f9fbfa;
+        --ui-color-surface-hover: #e1ece6;
+        --ui-color-surface-selected: #ccf2e3;
+        --ui-color-grid: #cedcd5;
+        --ui-color-text: #091a14;
+        --ui-color-text-secondary: #4a635a;
+        --ui-color-border: #8fa89d;
+        --ui-color-primary: #00a870;
+        --ui-color-success: #00a870;
+        --ui-color-warn: #d97706;
+        --ui-color-danger: #e11d48;
+        --ui-color-primary-line: #00a870;
+        --ui-color-success-line: #00a870;
+        --ui-color-warn-line: #d97706;
+        --ui-color-danger-line: #e11d48;
+        --ui-size-line: 24;
+        --ui-line-height: 24px;
+        --ui-size-font: 12;
+        --ui-font-size: 12px;
+        --ui-size-radius: 0;
+        --ui-radius: 0px;
+        --ui-anim-duration: 0.08s;
+    }
+
+    [data-ui-theme="dark"][data-ui-skin="cyber"],
+    [data-ui-theme="dark"] [data-ui-skin="cyber"],
+    [data-ui-skin="cyber"] [data-ui-theme="dark"] {
+        --ui-color-bg: #080c10;
+        --ui-color-surface: #0e151c;
+        --ui-color-surface-hover: #16222d;
+        --ui-color-surface-selected: #083326;
+        --ui-color-grid: #172430;
+        --ui-color-text: #d6f5ea;
+        --ui-color-text-secondary: #6c8c80;
+        --ui-color-border: #233849;
+        --ui-color-primary: #00e599;
+        --ui-color-success: #00e599;
+        --ui-color-warn: #f59e0b;
+        --ui-color-danger: #ff3b5c;
+        --ui-color-primary-line: #00e599;
+        --ui-color-success-line: #00e599;
+        --ui-color-warn-line: #f59e0b;
+        --ui-color-danger-line: #ff3b5c;
+    }
+
+    /* Layer 2: Crisp Zero-Radius Monospace Geometry */
+    [data-ui-skin="cyber"] v-text::part(base),
+    [data-ui-skin="cyber"] v-panel::part(base),
+    [data-ui-skin="cyber"] v-divider::part(label),
+    [data-ui-skin="cyber"] v-button::part(base),
+    [data-ui-skin="cyber"] v-input::part(base),
+    [data-ui-skin="cyber"] v-input::part(input),
+    [data-ui-skin="cyber"] v-number::part(base),
+    [data-ui-skin="cyber"] v-number::part(input),
+    [data-ui-skin="cyber"] v-checkbox::part(base),
+    [data-ui-skin="cyber"] v-switch::part(base),
+    [data-ui-skin="cyber"] v-select::part(trigger),
+    [data-ui-skin="cyber"] v-select::part(listbox),
+    [data-ui-skin="cyber"] v-tree,
+    [data-ui-skin="cyber"] v-graph {
+        font-family: var(--ui-theme-mono);
+        border-radius: 0;
+    }
+
+    [data-ui-skin="cyber"] v-text[code]::part(base) {
+        border-radius: 0;
+        border-style: dashed;
+    }
+
+    [data-ui-skin="cyber"] v-panel::part(header) {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 11px;
+    }
+
+    [data-ui-skin="cyber"] v-button::part(base) {
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+    [data-ui-skin="cyber"] v-button[color="primary"][variant="solid"]::part(base) {
+        color: #042217;
+        font-weight: 700;
+    }
+    [data-ui-skin="cyber"] v-button[active]::part(base) {
+        transform: translate(1px, 1px);
+    }
+    [data-ui-skin="cyber"] v-button[focused]::part(base),
+    [data-ui-skin="cyber"] v-input[focused]::part(base),
+    [data-ui-skin="cyber"] v-number[focused]::part(base),
+    [data-ui-skin="cyber"] v-number[scrubbing]::part(base),
+    [data-ui-skin="cyber"] v-select[focused]::part(trigger),
+    [data-ui-skin="cyber"] v-select[open]::part(trigger) {
+        outline: none;
+        border-color: var(--ui-color-primary);
+        box-shadow: 2px 2px 0 0 var(--ui-color-primary);
+    }
+
+    [data-ui-skin="cyber"] v-checkbox::part(control),
+    [data-ui-skin="cyber"] v-switch::part(track),
+    [data-ui-skin="cyber"] v-switch::part(thumb),
+    [data-ui-skin="cyber"] v-popup::part(popup),
+    [data-ui-skin="cyber"] v-select::part(popup),
+    [data-ui-skin="cyber"] v-select::part(option) {
+        border-radius: 0;
+    }
+
+    [data-ui-skin="cyber"] v-tree:focus-visible,
+    [data-ui-skin="cyber"] v-graph:focus-visible {
+        outline: 1px solid var(--ui-color-primary);
+        outline-offset: -1px;
+    }
+}

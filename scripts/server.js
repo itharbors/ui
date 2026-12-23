@@ -12,14 +12,34 @@ const HTMLPath = path.join(__dirname, './server/index.html');
 
 app.use('/public', express.static(path.join(__dirname, './server/public')));
 
-// Mount element example & bundle directories so direct links & ES module imports keep working
+// Mount element example, bundle & CEM files so direct links & ES module imports keep working
 const elementDir = path.join(ROOT, 'element');
 for (const name of fs.readdirSync(elementDir)) {
-    const example = path.join(elementDir, name, 'example');
-    const bundle = path.join(elementDir, name, 'bundle');
+    const pkgDir = path.join(elementDir, name);
+    if (!fs.statSync(pkgDir).isDirectory()) continue;
+    const example = path.join(pkgDir, 'example');
+    const bundle = path.join(pkgDir, 'bundle');
+    const cemPath = path.join(pkgDir, 'custom-elements.json');
     if (fs.existsSync(example)) app.use(`/${name}`, express.static(example));
     if (fs.existsSync(bundle)) app.use(`/${name}`, express.static(bundle));
+    if (fs.existsSync(cemPath)) {
+        app.get(`/${name}/custom-elements.json`, (_req, res) => {
+            res.type('application/json; charset=utf-8').sendFile(cemPath);
+        });
+    }
 }
+
+app.get('/favicon.ico', (_req, res) => {
+    res.status(204).end();
+});
+
+app.get('/llms.txt', (_req, res) => {
+    res.type('text/plain; charset=utf-8').sendFile(path.join(ROOT, 'llms.txt'));
+});
+
+app.get('/custom-elements.json', (_req, res) => {
+    res.type('application/json; charset=utf-8').sendFile(path.join(ROOT, 'custom-elements.json'));
+});
 
 app.get('/', (_req, res) => {
     res.sendFile(HTMLPath);

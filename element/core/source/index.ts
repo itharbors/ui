@@ -18,7 +18,7 @@ export type { ThemeMode };
 export class CustomElementOption {
     template = '';
     style = '';
-    static attrListenList: string[];
+    static attrListenList: string[] = [];
     attrs: { [key: string]: (this: BaseElement, value: string, legacy: string) => void } = {};
     data: { [key: string]: string | number | boolean | object } = {};
     methods: { [key: string]: (...args: any[]) => void } = {};
@@ -27,20 +27,18 @@ export class CustomElementOption {
         this.element = elem;
     }
 }
-CustomElementOption.attrListenList = [];
 
 export function registerElement(name: string, ElementClass: CustomElementConstructor): void {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (typeof window > 'u' || typeof document > 'u') return;
     ensureThemeInjected(document);
     const ce = window.customElements;
     if (!ce) return;
 
     const tag = `v-${name}`;
     const cur = ce.get(tag);
-    if (!cur) {
-        ce.define(tag, ElementClass);
-    } else if (cur !== ElementClass && (ElementClass as any).DEBUG !== false) {
-        console.warn(`[@itharbors/ui-core] "${tag}" already registered.`);
+    if (!cur) ce.define(tag, ElementClass);
+    else if (cur !== ElementClass && (ElementClass as any).DEBUG !== false) {
+        console.warn(`${tag} already registered`);
     }
 }
 
@@ -49,7 +47,7 @@ const mkPreset = (bg: string, fill: boolean) =>
     `:host{--background-color:${bg};--font-color:var(--ui-color-default-contrast);--border-color:var(--ui-color-default-line)}` +
     COLORS.map(
         (c) =>
-            `:host([color="${c}"]){${
+            `:host([color=${c}]){${
                 fill ? `--background-color:var(--ui-color-${c});--font-color:var(--ui-color-${c}-contrast);` : `--font-color:var(--ui-color-${c});`
             }--border-color:var(--ui-color-${c}-line)}`,
     ).join('') +

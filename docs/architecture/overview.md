@@ -11,33 +11,39 @@
 
 ---
 
-## 2. 仓库分层与分包拓扑（方案 A：分层组包 + 按需子路径）
+## 2. 仓库分层与分包拓扑（方案 A：分层组包 + 按需子路径 + 可插拔纯 CSS 主题包）
 
-为平衡 20+ 通用组件的工程维护成本与业务侧极致包体积诉求，仓库采用四层子包拓扑：
+为平衡 20+ 通用组件的工程维护成本、视觉皮肤解耦与业务侧极致包体积诉求，仓库采用五子包拓扑：
 
 ```mermaid
 flowchart TD
-    Root["@itharbors/ui (根工作区编排)"]
-    Core["@itharbors/ui-core (element/core: 微内核底座 <= 3.5KB gzip)"]
-    Primitives["@itharbors/ui-primitives (element/primitives: 通用 UI 骨架集，支持子路径按需直引)"]
+    Root["@itharbors/ui (根工作区编排 + CEM/llms.txt/JSX 生成器)"]
+    Core["@itharbors/ui-core (element/core: 微内核底座 <= 3.5KB gzip + theme.css)"]
+    Primitives["@itharbors/ui-primitives (element/primitives: 通用 UI 骨架集，支持子路径与 ./pure)"]
+    Themes["@itharbors/ui-themes (element/themes: 零依赖纯 CSS @layer 主题包 modern/cyber/ide)"]
     Tree["@itharbors/ui-tree (element/tree: 虚拟滚动树独立重组件)"]
     Graph["@itharbors/ui-graph (element/graph: 三层混合节点画布独立重组件)"]
 
     Root --> Core
     Root --> Primitives
+    Root --> Themes
     Root --> Tree
     Root --> Graph
     Primitives -->|"共享底座 / 零冗余按需打包"| Core
     Tree --> Core
     Graph --> Core
+    Themes -.->|"纯外部 --ui-* + ::part() 无侵入换肤"| Primitives
+    Themes -.->|"纯外部 --ui-* + ::part() 无侵入换肤"| Tree
+    Themes -.->|"纯外部 --ui-* + ::part() 无侵入换肤"| Graph
 ```
 
 | 子包目录 | npm 包名 | 包组织与按需加载策略 | 核心覆盖范围 |
 | :--- | :--- | :--- | :--- |
-| `element/core` | `@itharbors/ui-core` | 微内核单入口 | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、状态反射、全局主题令牌 |
-| `element/primitives` | `@itharbors/ui-primitives` | **合包管理 + 子路径独立导出**（如 `@itharbors/ui-primitives/button`）+ 独立 ESM 小 bundle | 排版/容器（`text`, `panel`, `divider`）、表单原子（`button`, `input`, `number`, `checkbox`, `switch`, `select` 等）、浮层定位（`popup`, `dialog`, `menu`, `tabs` 等） |
-| `element/tree` | `@itharbors/ui-tree` | 独立重型组件包 | `<v-tree>` / `<v-tree-item>` 十万级虚拟滚动树与大纲视图 |
-| `element/graph` | `@itharbors/ui-graph` | 独立重型组件包 | `<v-graph>` 节点图/流程图画布引擎 |
+| `element/core` | `@itharbors/ui-core` | 微内核单入口 + `./theme.css` 静态令牌 | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、状态反射、全局主题令牌与防 SSR FOUC 静态 CSS |
+| `element/primitives` | `@itharbors/ui-primitives` | **合包管理 + 子路径独立导出**（如 `@itharbors/ui-primitives/button`）+ `./pure` 纯类 + `./jsx` 类型 | 排版/容器（`text`, `panel`, `divider`）、表单原子（`button`, `input`, `number`, `checkbox`, `switch`, `select`）、浮层定位（`popup`） |
+| `element/themes` | `@itharbors/ui-themes` | **纯 CSS `@layer` 独立导出**（`./ide.css`、`./modern.css`、`./cyber.css`、`./skins.css`）+ 轻量 `setSkin` ESM 辅助 | 零运行时依赖、零 Shadow DOM hack 的可插拔皮肤包，支持单主题直引即生效或 `data-ui-skin` 动态切换 |
+| `element/tree` | `@itharbors/ui-tree` | 独立重型组件包 + `./jsx` 类型 | `<v-tree>` / `<v-tree-item>` 十万级虚拟滚动树与大纲视图 |
+| `element/graph` | `@itharbors/ui-graph` | 独立重型组件包 + `./jsx` 类型 | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` 节点图/流程图画布引擎 |
 
 > - 关于节点分类、元素 6 大分类、焦点/键盘行为矩阵及官方展示站规范，请参见 **[节点分类、元素分类与交互行为规范](./taxonomy.md)**。
 > - 关于样式定制通道与包体积红线预算的详细约束，请参见 **[开放样式定制契约与包体控制规范](./styling-contract.md)**。
@@ -65,12 +71,17 @@ element/<pkg>/
 
 ---
 
-## 4. 构建、预览与测试管线
+## 4. 构建、契约生成、预览与多层测试管线
 
-1. **Workspace 拓扑构建（`npm run build` -> `scripts/build.js`）**
-   - 基于根仓库 `npm workspaces` 本地链接各子包依赖（`element/*`），按依赖拓扑顺序（先 `core`，后 `primitives`、`tree`、`graph`）执行构建并严格校验退出码。
-   - 构建结束时输出或校验各 `bundle/*.esm.js` 产物体积，防止引入意外体积膨胀。
+1. **Workspace 拓扑构建与 AST 契约同源生成（`npm run build` -> `scripts/build.js` + `scripts/cem.js`）**
+   - 基于根仓库 `npm workspaces` 本地链接各子包依赖（`element/*`），按依赖拓扑顺序（先 `core`，后 `graph`、`primitives`、`themes`、`tree`）执行编译、内联模板压缩与 Gzip 预算门禁校验。
+   - 拓扑构建末尾自动调用 `scripts/cem.js`（直接复用根 `typescript` Compiler API，零第三方 AST 分析包），从全仓源码与实测构建产物同源生成：
+     - **Custom Elements Manifest v2.1.0**：`element/{primitives,tree,graph}/custom-elements.json` 及根聚合 `custom-elements.json`（覆盖全部 15 个 `<v-*>` 自定义元素与 30 个 `--ui-*` 令牌）；
+     - **AI 契约速查 `llms.txt`**：置于仓库根目录，供 AI Coding Agents 单次读取完整契约；
+     - **TypeScript & React 19 JSX 类型声明**：`element/{primitives,tree,graph}/custom-elements-jsx.d.ts` 及根 `custom-elements-jsx.d.ts`（扩展 `HTMLElementTagNameMap`、`JSX.IntrinsicElements` 与 `React.JSX.IntrinsicElements`）；
+     - **预览站同源数据模块**：`scripts/server/public/cem-data.js`，驱动 `registry.js` 消除手写元数据与体积漂移。
 2. **交互预览工作台（`npm run server` -> `scripts/server.js`）**
-   - 启动本地 Express 静态服务（默认端口 `4000`），自动扫描 `element/*/example/*.html` 生成组件总览与演示导航。
-3. **单元测试管线（`npm test` -> `scripts/test.js`）**
-   - 自动发现并运行 `element/*/test/**/*.spec.js` 中的全部 Mocha 测试套件。
+   - 启动本地 Express 静态服务（默认端口 `4000`），挂载设计系统工作台（`/`）、机器可读契约端点（`/llms.txt`、`/custom-elements.json`、`/<pkg>/custom-elements.json`）及各子包 bundle/example 路由。
+3. **双层自动化测试与 CI 门禁（`npm test` + `npm run test:browser` -> `npm run ci`）**
+   - **Mocha 单元与契约同步测试（`npm test` -> `scripts/test.js`）**：运行 `element/*/test/**/*.spec.js` 与 `test/cem.spec.js`，校验组件逻辑、SSR 导入安全、CEM 与源码 15 个元素 100% 同步及严格 TSX 类型编译。
+   - **真实浏览器渲染与无障碍门禁（`npm run test:browser` -> `scripts/test-browser.js` + `test/browser.e2e.js`）**：基于 `playwright-core` 驱动无头 Chromium，实测 Shadow DOM 四层样式与 `@itharbors/ui-themes` `getComputedStyle`、硬件 `Tab` 单次焦点停靠、Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池与 `<v-graph>` 三层渲染及 `bubbles: false` 隔离。

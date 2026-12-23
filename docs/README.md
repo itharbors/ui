@@ -10,11 +10,11 @@
 
 ### 1. 总体架构与工程规范 (`architecture/`)
 - **[系统总体架构与工程规范](./architecture/overview.md)**  
-  “给 UI 的框”通用骨架型 UI 框架定位、四层分包拓扑（`core` / `primitives` / `tree` / `graph`）、自定义元素命名约定、构建与预览管线。
+  “给 UI 的框”通用骨架型 UI 框架定位、五子包拓扑（`core` / `primitives` / `themes` / `tree` / `graph`）、TypeScript AST 机器可读契约（CEM v2.1.0 & `llms.txt` & JSX 类型）、构建与真机 E2E 测试管线。
 - **[节点分类、元素分类与交互行为规范](./architecture/taxonomy.md)**  
   DOM 渲染节点与画布拓扑节点双维分类、6 大元素正交分类、4 种标准焦点策略与各分类交互/键盘/ARIA 表现矩阵、以及官方 UI 框架展示页规范。
 - **[开放样式定制契约与包体控制规范](./architecture/styling-contract.md)**  
-  极简线框基态、标准 `::part()` 解剖与宿主状态属性反射、`registerStyle()` 注入机制，以及子路径按需加载、`sideEffects` 摇树与 Gzip 体积红线预算。
+  极简线框基态、标准 `::part()` 解剖与宿主状态属性反射、`@itharbors/ui-core/theme.css` 静态零 FOUC 令牌、`@itharbors/ui-themes` 可插拔纯 CSS `@layer` 主题包、`registerStyle()` 注入机制，以及子路径按需加载、`sideEffects` 摇树与 Gzip 体积红线预算。
 - **[本地预览与文档测试站设计规范](./architecture/preview-site.md)**  
   “瑞士极简建筑蓝图”整体视觉风格、左侧全元素独立路由列表、简单元素 Playground 专页与复杂引擎（Graph/Tree）多场景工作台专页规范及视觉参考设计图。
 

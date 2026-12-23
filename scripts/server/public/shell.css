@@ -29,17 +29,6 @@
     --doc-code-bg: #fafafa;
     --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-    /* Swiss Blueprint neutral wireframe overrides for primitives baseline */
-    --ui-color-bg: #fafafa;
-    --ui-color-surface: #ffffff;
-    --ui-color-surface-hover: #f4f4f5;
-    --ui-color-surface-selected: #f4f4f5;
-    --ui-color-border: #d4d4d8;
-    --ui-color-text: #09090b;
-    --ui-color-text-secondary: #71717a;
-    --ui-color-grid: #e4e4e7;
-    --ui-radius: 6px;
 }
 
 [data-ui-theme="dark"] {
@@ -65,16 +54,6 @@
     --doc-amber-soft: rgba(245, 158, 11, 0.14);
     --doc-danger: #f87171;
     --doc-code-bg: #0f0f12;
-
-    --ui-color-bg: #09090b;
-    --ui-color-surface: #121215;
-    --ui-color-surface-hover: #1e1e24;
-    --ui-color-surface-selected: #172554;
-    --ui-color-border: #32323a;
-    --ui-color-text: #fafafa;
-    --ui-color-text-secondary: #a1a1aa;
-    --ui-color-grid: #27272a;
-    --ui-radius: 6px;
 }
 
 * {
@@ -1529,63 +1508,7 @@ table.bp-table code {
     gap: 8px;
 }
 
-/* ============================================================================
- * Global Upper-Layer Skin Verifier Presets (100% external ::part + CSS vars)
- * ============================================================================ */
-
-html[data-skin="modern"] {
-    --ui-color-primary: #6366f1;
-    --ui-radius: 10px;
-}
-html[data-skin="modern"] v-button::part(base) {
-    border-radius: 999px;
-    font-weight: 600;
-}
-html[data-skin="modern"] v-button[color="primary"][variant="solid"]::part(base) {
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    border-color: transparent;
-}
-html[data-skin="modern"] v-input::part(base),
-html[data-skin="modern"] v-number::part(base),
-html[data-skin="modern"] v-select::part(trigger),
-html[data-skin="modern"] v-select::part(listbox) {
-    border-radius: 10px;
-}
-html[data-skin="modern"] v-input[focused]::part(base),
-html[data-skin="modern"] v-number[focused]::part(base),
-html[data-skin="modern"] v-select[open]::part(trigger) {
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
-}
-html[data-skin="modern"] v-checkbox::part(control) {
-    border-radius: 5px;
-}
-html[data-skin="modern"] v-switch[checked]::part(track) {
-    background: linear-gradient(90deg, #6366f1, #ec4899);
-    border-color: transparent;
-}
-
-html[data-skin="cyber"] {
-    --ui-color-primary: #00c98d;
-    --ui-radius: 0px;
-}
-html[data-skin="cyber"] v-button::part(base),
-html[data-skin="cyber"] v-input::part(base),
-html[data-skin="cyber"] v-number::part(base),
-html[data-skin="cyber"] v-select::part(trigger),
-html[data-skin="cyber"] v-select::part(listbox),
-html[data-skin="cyber"] v-panel::part(base) {
-    border-radius: 0;
-    font-family: var(--font-mono);
-}
-html[data-skin="cyber"] v-switch::part(track),
-html[data-skin="cyber"] v-switch::part(thumb),
-html[data-skin="cyber"] v-checkbox::part(control) {
-    border-radius: 0;
-}
-html[data-skin="cyber"] v-button[color="primary"][variant="solid"]::part(base) {
-    color: #052e22;
-    font-weight: 700;
-}
+/* Upper-layer skin presets are now loaded directly from @itharbors/ui-themes (/themes/skins.css) */
 
 /* Keep Dogfooded Popup Demo Card Crisp */
 .popup-demo-box {

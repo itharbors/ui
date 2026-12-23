@@ -2,6 +2,7 @@
 
 import '/tree/ui-tree.esm.js';
 import { initCustomElement } from '/tree/custom.esm.js';
+import { ELEMENTS } from './registry.js';
 
 function ts() {
     return new Date().toTimeString().slice(0, 8);
@@ -89,20 +90,12 @@ const TREE_API_TABS = {
     methods: [
         ['setTreeData(list)', 'void', 'TreeItem[]', '—', 'Flattens nested tree into O(1) cacheList + idMap'],
         ['setFilter(query)', 'void', 'string | fn | null', 'null', 'Filters nodes while preserving ancestor chains'],
-        ['scrollToItem(id)', 'void', 'string', '—', 'Scrolls virtual viewport directly to node ID'],
+        ['scrollToItem(id)', 'boolean', 'string', '—', 'Expands ancestors and scrolls virtual viewport to node ID'],
         ['registerUpdateItem(fn)', 'void', '($item, data) => void', '—', 'Customizes pooled <v-tree-item> DOM slice'],
         ['registerStyle(css)', 'void', 'string', '—', 'Injects Constructable Stylesheet into Shadow DOM'],
     ],
-    attrs: [
-        ['selection-mode', 'string', 'single | multiple | none', "'single'", 'Controls click/Ctrl/Shift selection behavior'],
-        ['draggable-items', 'boolean', 'true | false', 'false', 'Enables controlled drag-and-drop intents'],
-        ['line-height', 'number', 'px', '24', 'Row height used for virtual scroll math'],
-    ],
-    events: [
-        ['selection-changed', 'CustomEvent', '{ selectedIds, items }', '—', 'Fired whenever selection changes'],
-        ['fold-changed', 'CustomEvent', '{ id, fold }', '—', 'Fired on expand/collapse arrow or ←/→'],
-        ['item-drop', 'Cancelable', '{ dragIds, targetId, position }', '—', 'Controlled DnD drop intent (before/inside/after)'],
-    ],
+    attrs: ELEMENTS.tree.attrs,
+    events: ELEMENTS.tree.events,
 };
 
 export function renderTreeStudio(container) {
@@ -119,9 +112,9 @@ export function renderTreeStudio(container) {
                 <span class="tag-chip">&lt;v-tree&gt;</span>
             </div>
             <div class="meta-badges">
-                <span class="badge badge-focus-roving">Composite-Roving-Focus</span>
-                <span class="badge">Engine</span>
-                <span class="badge badge-mono">@itharbors/ui-tree</span>
+                <span class="badge badge-focus-roving">${ELEMENTS.tree.focusModel}</span>
+                <span class="badge">${ELEMENTS.tree.category}</span>
+                <span class="badge badge-mono">${ELEMENTS.tree.gzip}</span>
             </div>
         </div>
     </div>

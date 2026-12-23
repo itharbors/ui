@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md) · [LLM Reference (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json)
 
 **Zero-dependency, framework-agnostic, Skeleton-first (Wireframe Baseline) native Web Components (`<v-*>`) UI framework & heavy interactive engines (`<v-tree>`, `<v-graph>`).**
 
@@ -17,8 +17,9 @@
 
 | Package | Directory | Elements / Scope | Net Gzip (`own` / `+core`) | Budget Gate |
 | :--- | :--- | :--- | :--- | :--- |
-| `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`, `ShadowCache`, `DataManager`, `registerStyle`, `setTheme` | `3.50 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 atomic wireframe UI primitives (`<v-text>` .. `<v-select>`), subpath & `./pure` exports | `8.46 KB` (`11.30 KB`) | `<= 10.00 KB` |
+| `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`, `ShadowCache`, `DataManager`, `registerStyle`, `setTheme`, static `./theme.css` (`0.43 KB`, `@layer ui-base`) | `3.49 KB` | `<= 3.50 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 atomic wireframe UI primitives (`<v-text>` .. `<v-select>`), subpath, `./pure` & `./jsx` exports | `8.46 KB` (`11.30 KB`) | `<= 10.00 KB` |
+| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.06 KB` (`8.93 KB`) | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.24 KB` (`18.07 KB`) | `<= 16.50 KB` |
 
@@ -76,6 +77,19 @@ Never attempt to pierce Shadow DOM with external descendant selectors. Customize
 3. **Layer 3 — Named `<slot>` Projection & Declarative Templates**: Project custom icons, prefix/suffix badges, panel headers, `<v-tree-item>` custom row templates (`registerUpdateItem`), or `<v-graph>` custom node/line renderers (`registerNode` / `registerLine`) while keeping slotted nodes in your own CSS scope.
 4. **Layer 4 — Constructable Stylesheet Escape Hatch**: Inject `CSSStyleSheet` rules into Shadow DOM via `$el.registerStyle(cssText)` (per-instance) or `ElementClass.registerClassStyle(cssText)` (class-wide).
 
+### Pluggable Pure-CSS Skins (`@itharbors/ui-themes`) & SSR Zero-FOUC Tokens
+
+```ts
+// Option A: Single-skin zero-attribute import (applies immediately + supports Light/Dark)
+import '@itharbors/ui-core/theme.css';   // Optional SSR / static <head> zero-FOUC tokens
+import '@itharbors/ui-themes/ide.css';   // High-density Web IDE / Inspector skin (or modern.css / cyber.css)
+
+// Option B: Multi-skin dynamic runtime switching via data-ui-skin="wireframe|modern|cyber|ide"
+import '@itharbors/ui-themes/skins.css';
+import { setSkin } from '@itharbors/ui-themes';
+setSkin('ide');
+```
+
 ---
 
 ## Quick Start: Build, Local Documentation & Preview Workbench
@@ -95,7 +109,8 @@ npm start
 ```
 
 The local preview site (`scripts/server.js`) serves:
-- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Global Light/Dark & external skin switcher (`Wireframe` / `Modern` / `Cyber`), live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
+- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
+- **Machine-Readable Contract Endpoints**: `/llms.txt`, `/custom-elements.json`, `/primitives/custom-elements.json`, `/tree/custom-elements.json`, `/graph/custom-elements.json`.
 - **Standalone Example Pages**: `/primitives/gallery.html`, `/primitives/wireframe-graph.html`, `/tree/tree.html`, `/tree/custom.html`, `/graph/flow.html`, `/graph/class.html`, `/graph/custom.html`.
 
 ### Minimal `<v-graph>` Usage Example
@@ -149,8 +164,9 @@ The [`docs/`](./docs/README.md) directory is the **Single Source of Truth (SSOT)
 ## Testing & CI
 
 ```bash
-npm test      # Run all Mocha unit test suites across element/*
-npm run ci    # Full install + topology build (with Gzip budget gates) + unit tests
+npm test             # Run all Mocha unit & CEM/JSX contract test suites across element/* & test/
+npm run test:browser # Run real headless Chromium E2E, 4-layer computed style & keyboard a11y suite
+npm run ci           # Full install + topology build (with CEM & Gzip budget gates) + unit + browser E2E tests
 ```
 
 ## License

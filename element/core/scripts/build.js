@@ -18,12 +18,17 @@ const inlineTemplateMinifyPlugin = {
     setup(build) {
         build.onLoad({ filter: /\.ts$/ }, (args) => {
             let src = readFileSync(args.path, 'utf8');
-            src = src.replace(/`(\s*(?::root|:host|\[data-ui-theme)[\s\S]*?)`/g, (_m, css) => {
+            src = src.replace(/`(\s*(?:@layer|:root|:host|\[data-ui-theme)[\s\S]*?)`/g, (_m, css) => {
+                if (!css.includes('${')) {
+                    const min = esbuild.transformSync(css, { loader: 'css', minify: true }).code.trim();
+                    return '`' + min + '`';
+                }
                 const minCss = css
                     .replace(/\/\*[\s\S]*?\*\//g, '')
                     .replace(/\s+/g, ' ')
                     .replace(/\s*([{}:;,>])\s*/g, '$1')
                     .replace(/;}/g, '}')
+                    .replace(/="([a-zA-Z_-][a-zA-Z0-9_-]*)"/g, '=$1')
                     .trim();
                 return '`' + minCss + '`';
             });
@@ -70,6 +75,17 @@ const exec = async function () {
 
     mkdirSync(BUNDLE_DIR, { recursive: true });
     writeFileSync(join(BUNDLE_DIR, 'ui-core.esm.js'), minBuf);
+
+    // 从单源 THEME_CSS 生成压缩静态 theme.css（供 SSR / 静态页面 <head> 直引防 FOUC，零运行时 JS 体积增量）
+    const { THEME_CSS } = require(join(PKG_ROOT, 'dist/theme.js'));
+    const themeCssRes = await esbuild.transform(THEME_CSS, {
+        loader: 'css',
+        minify: true,
+    });
+    const themeCssBuf = Buffer.from(themeCssRes.code, 'utf8');
+    const themeCssGz = gzipSync(themeCssBuf, { level: 9 });
+    writeFileSync(join(BUNDLE_DIR, 'theme.css'), themeCssBuf);
+
     writeFileSync(
         join(BUNDLE_DIR, 'package.json'),
         JSON.stringify({ type: 'module', sideEffects: false }, null, 2) + '\n',
@@ -77,6 +93,9 @@ const exec = async function () {
 
     console.log(
         `  [size] @itharbors/ui-core (ui-core.esm.js): ${minKB} KB min | ${gzKB} KB gzip (budget <= 3.50 KB)`,
+    );
+    console.log(
+        `  [size] @itharbors/ui-core (theme.css):      ${(themeCssBuf.length / 1024).toFixed(2)} KB min | ${(themeCssGz.length / 1024).toFixed(2)} KB gzip (static SSR zero-FOUC tokens)`,
     );
 
     if (gzBuf.length > CORE_GZIP_BUDGET_BYTES) {

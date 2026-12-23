@@ -77,7 +77,11 @@
   - `<v-toast>`（全局轻提示队列）、`<v-progress>` / `<v-spinner>`
   - `@itharbors/ui-table`（独立重组件包：高性能虚拟滚动表格 `<v-table>`）
 
-### Phase 2（P2）：重组件高阶能力与自动化生态保障
-- [ ] **`<v-graph>` 高阶大规模与编辑辅助能力**：视口外裁剪（Viewport Culling）、拖拽智能对齐参考线（Alignment Guides）、可插拔 Undo/Redo 历史栈、子图分组嵌套与 `<v-graph-minimap>` 小地图。
-- [ ] **自动布局与框架类型生态**：提供 `elkjs` / `dagre` 自动布局集成范例；通过 `@custom-elements-manifest/analyzer` 生成组件清单及 React / Vue 强类型声明包装。
-- [ ] **真实浏览器组件测试**：在 Mocha 单测基础上引入 Playwright / `@web/test-runner` 覆盖真实 DOM 交互与体积预算 CI 门禁。
+### Phase 2（P2）：机器可读生态契约、可插拔主题体系、真机浏览器门禁与高阶画布能力
+- [x] **基于 TypeScript AST 的标准 CEM（v2.1.0）、`llms.txt` 与 JSX 类型生态**（**已落地实施**）：
+  - 构建期内置零第三方 AST 依赖的 `scripts/cem.js`，自动提取全仓 15 个 `<v-*>` 元素与 30 个 `--ui-*` 令牌，同源输出 `custom-elements.json`（根与各子包）、`llms.txt`、`HTMLElementTagNameMap` + React 19 / JSX `IntrinsicElements` 类型声明（`custom-elements-jsx.d.ts`）及预览站 `cem-data.js`，根除手写文档漂移。
+- [x] **防 SSR FOUC 静态令牌与 `@itharbors/ui-themes` 纯 CSS 主题包**（**已落地实施**）：
+  - `@itharbors/ui-core` 将 `THEME_CSS` 纳入 `@layer ui-base` 并新增静态导出 `./theme.css`（`0.43 KB gzip`，`ui-core.esm.js` `3.49 KB <= 3.50 KB gzip`）；新建零依赖 `@itharbors/ui-themes`（`ui-themes.esm.js` `0.59 KB gzip <= 1.50 KB`），建立 `ui-base < ui-themes < 业务无层 CSS` 三级级联契约，提供 `modern.css`、`cyber.css`、`ide.css`（高密度 Web IDE / Inspector 旗舰皮肤）及 `skins.css` 实时换肤包，并在预览站完成 `Wireframe | Modern | Cyber | IDE` Dogfooding。
+- [x] **真实无头浏览器 E2E 与无障碍（a11y）自动化门禁**（**已落地实施**）：
+  - 引入 `playwright-core` 复用本机/CI Chromium（`npm run test:browser` 并串联进 `npm run ci`），在真实 Blink 渲染引擎下自动化验证 Shadow DOM 四层样式与 4 套主题 `getComputedStyle`、`Delegated-Focus` 硬件 `Tab` 单次停靠、`Host-Focusable` 键盘激活、`<v-popup>` Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池与 `<v-graph>` 三层挂载及 `bubbles: false` 隔离。
+- [ ] **`<v-graph>` 高阶大规模与编辑辅助能力**：视口外裁剪（Viewport Culling）、拖拽智能对齐参考线（Alignment Guides）、可插拔 Undo/Redo 历史栈、子图分组嵌套、`<v-graph-minimap>` 小地图及 `elkjs` / `dagre` 自动布局集成范例。

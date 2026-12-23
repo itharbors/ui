@@ -30,14 +30,20 @@
 
 ---
 
-## 3. Workspace 子包拓扑（`workspaces: ["element/*"]`）
+## 3. Workspace 子包拓扑（`workspaces: ["element/*"]`）与机器可读契约
+
+- **机器可读契约（`npm run build` 自动同源生成，严禁手改漂移）**：
+  - [`custom-elements.json`](./custom-elements.json) & `element/{primitives,tree,graph}/custom-elements.json`：标准 **Custom Elements Manifest v2.1.0**（15 个 `<v-*>` 元素完整属性/方法/部件/插槽/反射状态/事件与 30 个 `--ui-*` 令牌）。
+  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（预览站同步暴露 `/llms.txt` 与 `/custom-elements.json`）。
+  - [`custom-elements-jsx.d.ts`](./custom-elements-jsx.d.ts) & `element/{primitives,tree,graph}/custom-elements-jsx.d.ts`（子路径 `./jsx`）：`HTMLElementTagNameMap` 与 TypeScript / React 19 `JSX.IntrinsicElements` 强类型声明。
 
 | 子包路径 | npm 包名 | 注册自定义元素 | 产物形态 | 核心职责 |
 | :--- | :--- | :--- | :--- | :--- |
-| `element/core` | `@itharbors/ui-core` | —（提供 `registerElement`） | `dist/` (CJS + `.d.ts`) + `bundle/ui-core.esm.js` | `BaseElement` 生命周期、`ShadowCache`、`DataManager` 双通道与 `onRender` 帧合并、`registerStyle`、`reflectState`、`setTheme` 明暗令牌 |
-| `element/primitives` | `@itharbors/ui-primitives` | `<v-text>` `<v-panel>` `<v-divider>` `<v-button>` `<v-input>` `<v-number>` `<v-checkbox>` `<v-switch>` `<v-popup>` `<v-select>` | `dist/` + `bundle/*.esm.js` + `bundle/pure.esm.js` | 通用线框 UI 骨架原语集，支持 `./<name>` 子路径按需注册与 `./pure` 零副作用纯类 Tree-shaking |
-| `element/tree` | `@itharbors/ui-tree` | `<v-tree>` `<v-tree-item>` | `dist/` + `bundle/ui-tree.esm.js` | 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、单选/多选、四向键盘漫游、过滤与受控拖拽重排 |
-| `element/graph` | `@itharbors/ui-graph` | `<v-graph>` `<v-graph-node>` `<v-graph-node-param>` | `dist/` + `bundle/{ui-graph,flow-chart,class-diagram}.esm.js` | 三层混合渲染（HiDPI Canvas + SVG + Shadow DOM）节点画布、二级通配符注册表、几何缓存、邻接边增量更新与 JSON 导入导出 |
+| `element/core` | `@itharbors/ui-core` | —（提供 `registerElement`） | `dist/` (CJS + `.d.ts`) + `bundle/{ui-core.esm.js,theme.css}` | `BaseElement` 生命周期、`ShadowCache`、`DataManager` 双通道与 `onRender` 帧合并、`registerStyle`、`reflectState`、`setTheme` 及防 SSR FOUC 静态 `./theme.css` |
+| `element/primitives` | `@itharbors/ui-primitives` | `<v-text>` `<v-panel>` `<v-divider>` `<v-button>` `<v-input>` `<v-number>` `<v-checkbox>` `<v-switch>` `<v-popup>` `<v-select>` | `dist/` + `bundle/*.esm.js` + `bundle/pure.esm.js` + `custom-elements.json` | 通用线框 UI 骨架原语集，支持 `./<name>` 子路径按需注册、`./pure` 零副作用纯类 Tree-shaking 与 `./jsx` 类型 |
+| `element/themes` | `@itharbors/ui-themes` | —（纯 CSS `@layer` 皮肤 + `setSkin`） | `dist/` + `bundle/{ui-themes.esm.js,modern.css,cyber.css,ide.css,skins.css}` | 零依赖可插拔纯 CSS 主题包（`modern`、`cyber`、编辑器高密度 `ide` 及多皮肤切换 `skins.css`），支持单引默认生效或 `data-ui-skin` 动态切换 |
+| `element/tree` | `@itharbors/ui-tree` | `<v-tree>` `<v-tree-item>` | `dist/` + `bundle/ui-tree.esm.js` + `custom-elements.json` | 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、单选/多选、四向键盘漫游、过滤与受控拖拽重排 |
+| `element/graph` | `@itharbors/ui-graph` | `<v-graph>` `<v-graph-node>` `<v-graph-node-param>` | `dist/` + `bundle/{ui-graph,flow-chart,class-diagram}.esm.js` + `custom-elements.json` | 三层混合渲染（HiDPI Canvas + SVG + Shadow DOM）节点画布、二级通配符注册表、几何缓存、邻接边增量更新与 JSON 导入导出 |
 
 ---
 
@@ -50,7 +56,7 @@
   - 通过外部 JS 强行篡改组件 `shadowRoot.innerHTML` 或依赖未文档化的内部私有 DOM 节点类名。
   - 在维护本仓组件时，于 `HTMLStyle` 中硬编码业务色值或弥散大阴影（`box-shadow: 0 8px 24px ...`）；组件默认样式仅提供盒模型布局、对齐、光标与焦点环底线。
 - **标准四层定制通道（由轻到重按需选用）**：
-  1. **Layer 1 — `--ui-*` CSS 设计令牌**：在 `:root`、`[data-ui-theme="dark"]` 或特定宿主选择器上覆盖 `--ui-color-bg`、`--ui-color-surface`、`--ui-color-surface-hover`、`--ui-color-surface-selected`、`--ui-color-border`、`--ui-color-grid`、`--ui-color-text`、`--ui-color-text-secondary`、`--ui-color-{primary|success|warn|danger}`、`--ui-radius`、`--ui-font-size`、`--ui-line-height`、`--ui-anim-duration`；通过 `@itharbors/ui-core` 的 `setTheme('light' | 'dark')` 切换全局明暗模式。
+  1. **Layer 1 — `--ui-*` CSS 设计令牌（三级 `@layer` 级联：`ui-base < ui-themes < 业务无层 CSS`）**：`@itharbors/ui-core` 默认令牌位于 `@layer ui-base`，`@itharbors/ui-themes` 位于 `@layer ui-themes.*`；业务在 `:root`、`[data-ui-theme="dark"]` 或局部容器上编写常规未分层 CSS 覆盖 `--ui-color-bg`、`--ui-color-surface`、`--ui-color-surface-hover`、`--ui-color-surface-selected`、`--ui-color-border`、`--ui-color-grid`、`--ui-color-text`、`--ui-color-text-secondary`、`--ui-color-{primary|success|warn|danger}`、`--ui-radius`、`--ui-font-size`、`--ui-line-height`、`--ui-anim-duration` 即可自然优先生效；通过 `@itharbors/ui-core` 的 `setTheme('light' | 'dark')` 切换全局明暗模式。
   2. **Layer 2 — 标准 `::part()` + `exportparts` + 宿主状态属性反射**：
      - 使用统一解剖部件名（`base`、`control`、`input`、`trigger`、`label`、`prefix`、`suffix`、`clear`、`arrow`、`spinner`、`stepper`、`track`、`thumb`、`popup`、`listbox`、`option`、`header`、`body`、`footer`、`ports`）编写标准外部 CSS。
      - 嵌套子自定义元素的复合组件必须通过 `exportparts` 向上透传关键子部件（如 `<v-select>` 透传 `<v-popup>` 的 `popup`）。
@@ -116,22 +122,25 @@
 
 ```bash
 npm install                  # 安装根工作区并链接 element/* 本地子包
-npm run build                # 按依赖拓扑序构建全部子包（tsc + 模板压缩 + esbuild 压缩 + Gzip 红线校验）
-npm test                     # 运行 element/*/test/**/*.spec.js 全部 Mocha 单元测试套件
-npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test）
+npm run build                # 按拓扑序构建全部子包 + Gzip 红线门禁 + 生成 CEM / llms.txt / JSX .d.ts / cem-data.js
+npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、llms.txt 与 JSX 类型生成器
+npm test                     # 运行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测及契约同步校验
+npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值与键盘无障碍 (a11y) 门禁
+npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:browser）
 npm start                    # 启动本地设计系统与交互预览站（同 npm run server，默认 http://localhost:4000）
-NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（不自动弹出浏览器窗口）
+NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/themes/* 等）
 ```
 
-> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`）以及各子包静态产物与独立示例路由（`/primitives/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*.esm.js` 的输出文件名。
+> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`）、机器可读契约（`/llms.txt`、`/custom-elements.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
 
 ### 5.2 Gzip 体积预算红线（SSOT: `docs/architecture/styling-contract.md`）
 
-所有子包构建脚本在 `npm run build` 阶段自动测量 **不含 `@itharbors/ui-core` 的净体积（`own`，Minified + Gzip level 9）** 并执行门禁拦截（`@itharbors/ui-core` 自身单独考核）：
+所有子包构建脚本在 `npm run build` 阶段自动测量 **不含 `@itharbors/ui-core` 的净体积（`own`，Minified + Gzip level 9）** 并执行门禁拦截（`@itharbors/ui-core` 与 `@itharbors/ui-themes` 自身单独考核）：
 
 | 模块 / 构建产物 | Gzip 预算红线（`own`） | 当前实测 Gzip（`own` / `standalone+core`） |
 | :--- | :--- | :--- |
-| `@itharbors/ui-core` | **<= 3.50 KB** | `3.50 KB` |
+| `@itharbors/ui-core`（`ui-core.esm.js` / 静态 `theme.css`） | **<= 3.50 KB** | `3.49 KB`（静态 `theme.css`: `0.43 KB`） |
+| `@itharbors/ui-themes`（`ui-themes.esm.js` / 纯 CSS 皮肤包） | **<= 1.50 KB** | `0.59 KB`（CSS: `modern` `1.06 KB` / `cyber` `0.93 KB` / `ide` `1.27 KB` / `skins` `2.32 KB`） |
 | `@itharbors/ui-primitives` 单组件（`text` / `panel` / `divider`） | **<= 0.60 / 0.80 / 0.80 KB** | `0.60 / 0.78 / 0.69 KB`（`+core`: `3.74 ~ 3.88 KB`） |
 | `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.43 / 1.46 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.50 KB`） |
 | `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.77 / 2.50 KB`（`+core`: `4.83 ~ 6.83 KB`） |

@@ -1,0 +1,36 @@
+{
+  "name": "@itharbors/ui-themes",
+  "version": "0.1.0",
+  "description": "Zero-dependency pluggable pure-CSS @layer skins (modern, cyber, ide, and dynamic skins switcher) for @itharbors/ui.",
+  "main": "./dist/index.js",
+  "module": "./bundle/ui-themes.esm.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "*.css",
+    "./bundle/*.css"
+  ],
+  "files": [
+    "dist",
+    "bundle"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./bundle/ui-themes.esm.js",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./skins.css": "./bundle/skins.css",
+    "./modern.css": "./bundle/modern.css",
+    "./cyber.css": "./bundle/cyber.css",
+    "./ide.css": "./bundle/ide.css"
+  },
+  "scripts": {
+    "build": "node ./scripts/build.js"
+  },
+  "author": "VisualSJ",
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

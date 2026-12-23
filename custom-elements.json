@@ -1,0 +1,4740 @@
+{
+  "schemaVersion": "2.1.0",
+  "readme": "README.md",
+  "packageSizes": {
+    "core": {
+      "package": "@itharbors/ui-core",
+      "ownGzipKB": "3.49",
+      "ownMinKB": "9.57",
+      "budgetGzipKB": "3.50",
+      "themeCssGzipKB": "0.43"
+    },
+    "primitives": {
+      "package": "@itharbors/ui-primitives",
+      "ownGzipKB": "8.46",
+      "ownMinKB": "33.36",
+      "standaloneGzipKB": "11.29",
+      "budgetGzipKB": "10.00"
+    },
+    "tree": {
+      "package": "@itharbors/ui-tree",
+      "ownGzipKB": "6.06",
+      "ownMinKB": "20.43",
+      "standaloneGzipKB": "8.94",
+      "budgetGzipKB": "7.00"
+    },
+    "graph": {
+      "package": "@itharbors/ui-graph",
+      "ownGzipKB": "15.24",
+      "ownMinKB": "54.55",
+      "standaloneGzipKB": "18.06",
+      "budgetGzipKB": "16.50",
+      "presets": {
+        "flow-chart": {
+          "ownGzipKB": "15.67",
+          "standaloneGzipKB": "18.49",
+          "budgetGzipKB": "17.50"
+        },
+        "class-diagram": {
+          "ownGzipKB": "16.42",
+          "standaloneGzipKB": "19.25",
+          "budgetGzipKB": "18.00"
+        }
+      }
+    },
+    "themes": {
+      "package": "@itharbors/ui-themes",
+      "ownGzipKB": "0.59",
+      "ownMinKB": "1.13",
+      "skinsCssGzipKB": "2.32",
+      "budgetGzipKB": "1.50"
+    }
+  },
+  "designTokens": [
+    {
+      "name": "--ui-color-bg",
+      "light": "#f5f5f5",
+      "dark": "#1f1f1f",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-surface",
+      "light": "#ffffff",
+      "dark": "#2b2b2b",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-surface-hover",
+      "light": "#f0f0f0",
+      "dark": "#383838",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-surface-selected",
+      "light": "#e6f4ff",
+      "dark": "#112a45",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-grid",
+      "light": "#e0e0e0",
+      "dark": "#3a3a3a",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-text",
+      "light": "#262626",
+      "dark": "#e5e5e5",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-text-secondary",
+      "light": "#8c8c8c",
+      "dark": "#a3a3a3",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-border",
+      "light": "#d9d9d9",
+      "dark": "#434343",
+      "category": "border"
+    },
+    {
+      "name": "--ui-color-default",
+      "light": "var(--ui-color-surface)",
+      "dark": "var(--ui-color-surface)",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-primary",
+      "light": "#1677ff",
+      "dark": "#1668dc",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-success",
+      "light": "#00b578",
+      "dark": "#00a870",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-danger",
+      "light": "#ff3141",
+      "dark": "#e34d59",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-warn",
+      "light": "#ff8f1f",
+      "dark": "#ed7b2f",
+      "category": "color"
+    },
+    {
+      "name": "--ui-color-default-contrast",
+      "light": "var(--ui-color-text)",
+      "dark": "var(--ui-color-text)",
+      "category": "contrast"
+    },
+    {
+      "name": "--ui-color-primary-contrast",
+      "light": "#fff",
+      "dark": "#fff",
+      "category": "contrast"
+    },
+    {
+      "name": "--ui-color-success-contrast",
+      "light": "#fff",
+      "dark": "#fff",
+      "category": "contrast"
+    },
+    {
+      "name": "--ui-color-danger-contrast",
+      "light": "#fff",
+      "dark": "#fff",
+      "category": "contrast"
+    },
+    {
+      "name": "--ui-color-warn-contrast",
+      "light": "#fff",
+      "dark": "#fff",
+      "category": "contrast"
+    },
+    {
+      "name": "--ui-color-default-line",
+      "light": "var(--ui-color-border)",
+      "dark": "var(--ui-color-border)",
+      "category": "border"
+    },
+    {
+      "name": "--ui-color-primary-line",
+      "light": "var(--ui-color-primary)",
+      "dark": "var(--ui-color-primary)",
+      "category": "border"
+    },
+    {
+      "name": "--ui-color-success-line",
+      "light": "var(--ui-color-success)",
+      "dark": "var(--ui-color-success)",
+      "category": "border"
+    },
+    {
+      "name": "--ui-color-danger-line",
+      "light": "var(--ui-color-danger)",
+      "dark": "var(--ui-color-danger)",
+      "category": "border"
+    },
+    {
+      "name": "--ui-color-warn-line",
+      "light": "var(--ui-color-warn)",
+      "dark": "var(--ui-color-warn)",
+      "category": "border"
+    },
+    {
+      "name": "--ui-size-line",
+      "light": "24",
+      "dark": "24",
+      "category": "border"
+    },
+    {
+      "name": "--ui-line-height",
+      "light": "24px",
+      "dark": "24px",
+      "category": "border"
+    },
+    {
+      "name": "--ui-size-font",
+      "light": "12",
+      "dark": "12",
+      "category": "metric"
+    },
+    {
+      "name": "--ui-font-size",
+      "light": "12px",
+      "dark": "12px",
+      "category": "metric"
+    },
+    {
+      "name": "--ui-size-radius",
+      "light": "4",
+      "dark": "4",
+      "category": "metric"
+    },
+    {
+      "name": "--ui-radius",
+      "light": "4px",
+      "dark": "4px",
+      "category": "metric"
+    },
+    {
+      "name": "--ui-anim-duration",
+      "light": ".2s",
+      "dark": ".2s",
+      "category": "metric"
+    }
+  ],
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "element/core/source/index.ts",
+      "summary": "Zero-dependency Web Components micro-kernel BaseElement, ShadowCache, DataManager, and SSR-safe THEME_CSS design tokens.",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "BaseElement",
+          "superclass": {
+            "name": "HTMLElement"
+          },
+          "description": "Micro-kernel base custom element with ShadowCache adoptedStyleSheets pooling, frame-batched onRender, registerStyle, and reflectState.",
+          "cssProperties": [
+            {
+              "name": "--ui-color-bg",
+              "default": "#f5f5f5",
+              "description": "Light: #f5f5f5 | Dark: #1f1f1f"
+            },
+            {
+              "name": "--ui-color-surface",
+              "default": "#ffffff",
+              "description": "Light: #ffffff | Dark: #2b2b2b"
+            },
+            {
+              "name": "--ui-color-surface-hover",
+              "default": "#f0f0f0",
+              "description": "Light: #f0f0f0 | Dark: #383838"
+            },
+            {
+              "name": "--ui-color-surface-selected",
+              "default": "#e6f4ff",
+              "description": "Light: #e6f4ff | Dark: #112a45"
+            },
+            {
+              "name": "--ui-color-grid",
+              "default": "#e0e0e0",
+              "description": "Light: #e0e0e0 | Dark: #3a3a3a"
+            },
+            {
+              "name": "--ui-color-text",
+              "default": "#262626",
+              "description": "Light: #262626 | Dark: #e5e5e5"
+            },
+            {
+              "name": "--ui-color-text-secondary",
+              "default": "#8c8c8c",
+              "description": "Light: #8c8c8c | Dark: #a3a3a3"
+            },
+            {
+              "name": "--ui-color-border",
+              "default": "#d9d9d9",
+              "description": "Light: #d9d9d9 | Dark: #434343"
+            },
+            {
+              "name": "--ui-color-default",
+              "default": "var(--ui-color-surface)",
+              "description": "Light: var(--ui-color-surface) | Dark: var(--ui-color-surface)"
+            },
+            {
+              "name": "--ui-color-primary",
+              "default": "#1677ff",
+              "description": "Light: #1677ff | Dark: #1668dc"
+            },
+            {
+              "name": "--ui-color-success",
+              "default": "#00b578",
+              "description": "Light: #00b578 | Dark: #00a870"
+            },
+            {
+              "name": "--ui-color-danger",
+              "default": "#ff3141",
+              "description": "Light: #ff3141 | Dark: #e34d59"
+            },
+            {
+              "name": "--ui-color-warn",
+              "default": "#ff8f1f",
+              "description": "Light: #ff8f1f | Dark: #ed7b2f"
+            },
+            {
+              "name": "--ui-color-default-contrast",
+              "default": "var(--ui-color-text)",
+              "description": "Light: var(--ui-color-text) | Dark: var(--ui-color-text)"
+            },
+            {
+              "name": "--ui-color-primary-contrast",
+              "default": "#fff",
+              "description": "Light: #fff | Dark: #fff"
+            },
+            {
+              "name": "--ui-color-success-contrast",
+              "default": "#fff",
+              "description": "Light: #fff | Dark: #fff"
+            },
+            {
+              "name": "--ui-color-danger-contrast",
+              "default": "#fff",
+              "description": "Light: #fff | Dark: #fff"
+            },
+            {
+              "name": "--ui-color-warn-contrast",
+              "default": "#fff",
+              "description": "Light: #fff | Dark: #fff"
+            },
+            {
+              "name": "--ui-color-default-line",
+              "default": "var(--ui-color-border)",
+              "description": "Light: var(--ui-color-border) | Dark: var(--ui-color-border)"
+            },
+            {
+              "name": "--ui-color-primary-line",
+              "default": "var(--ui-color-primary)",
+              "description": "Light: var(--ui-color-primary) | Dark: var(--ui-color-primary)"
+            },
+            {
+              "name": "--ui-color-success-line",
+              "default": "var(--ui-color-success)",
+              "description": "Light: var(--ui-color-success) | Dark: var(--ui-color-success)"
+            },
+            {
+              "name": "--ui-color-danger-line",
+              "default": "var(--ui-color-danger)",
+              "description": "Light: var(--ui-color-danger) | Dark: var(--ui-color-danger)"
+            },
+            {
+              "name": "--ui-color-warn-line",
+              "default": "var(--ui-color-warn)",
+              "description": "Light: var(--ui-color-warn) | Dark: var(--ui-color-warn)"
+            },
+            {
+              "name": "--ui-size-line",
+              "default": "24",
+              "description": "Light: 24 | Dark: 24"
+            },
+            {
+              "name": "--ui-line-height",
+              "default": "24px",
+              "description": "Light: 24px | Dark: 24px"
+            },
+            {
+              "name": "--ui-size-font",
+              "default": "12",
+              "description": "Light: 12 | Dark: 12"
+            },
+            {
+              "name": "--ui-font-size",
+              "default": "12px",
+              "description": "Light: 12px | Dark: 12px"
+            },
+            {
+              "name": "--ui-size-radius",
+              "default": "4",
+              "description": "Light: 4 | Dark: 4"
+            },
+            {
+              "name": "--ui-radius",
+              "default": "4px",
+              "description": "Light: 4px | Dark: 4px"
+            },
+            {
+              "name": "--ui-anim-duration",
+              "default": ".2s",
+              "description": "Light: .2s | Dark: .2s"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "BaseElement",
+          "declaration": {
+            "name": "BaseElement",
+            "module": "element/core/source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DataManager",
+          "declaration": {
+            "name": "DataManager",
+            "module": "element/core/source/element.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "registerElement",
+          "declaration": {
+            "name": "registerElement",
+            "module": "element/core/source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "setTheme",
+          "declaration": {
+            "name": "setTheme",
+            "module": "element/core/source/theme.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "THEME_CSS",
+          "declaration": {
+            "name": "THEME_CSS",
+            "module": "element/core/source/theme.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/text/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "TextElement",
+          "tagName": "v-text",
+          "customElement": true,
+          "summary": "Semantic typography skeleton mapping --ui-color-* palettes, scale sizes, font weights, monospace code framing, and single-line truncation.",
+          "description": "Semantic typography skeleton mapping --ui-color-* palettes, scale sizes, font weights, monospace code framing, and single-line truncation.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "'default' | 'secondary' | 'primary' | 'success' | 'warn' | 'danger'"
+              },
+              "default": "'default'",
+              "description": "Semantic text color token"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Font size step derived from --ui-font-size"
+            },
+            {
+              "name": "weight",
+              "type": {
+                "text": "'normal' | 'medium' | 'bold'"
+              },
+              "default": "'normal'",
+              "description": "Font weight mapping"
+            },
+            {
+              "name": "code",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Renders inline monospace code chip"
+            },
+            {
+              "name": "truncate",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Single-line ellipsis overflow guard"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Visual dim only (no interaction block)"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Rendered inline text or child nodes"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Inner text container <span> element"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Display",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/text",
+              "pure": "import { TextElement, defineText } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 1289,
+              "ownGzipBytes": 614,
+              "ownMinKB": "1.26",
+              "ownGzipKB": "0.60",
+              "standaloneGzipKB": "3.73",
+              "budgetGzipKB": "0.60"
+            },
+            "observedAttributes": [
+              "type",
+              "size",
+              "weight",
+              "code",
+              "truncate",
+              "disabled"
+            ],
+            "reflectedStates": [
+              "code",
+              "truncate",
+              "disabled"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TextElement",
+          "declaration": {
+            "name": "TextElement",
+            "module": "element/primitives/source/text/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-text",
+          "declaration": {
+            "name": "TextElement",
+            "module": "element/primitives/source/text/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineText",
+          "declaration": {
+            "name": "defineText",
+            "module": "element/primitives/source/text/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/panel/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PanelElement",
+          "tagName": "v-panel",
+          "customElement": true,
+          "summary": "Three-section header/body/footer container box with auto-collapsing optional slots and padding=\"none\" bare box mode.",
+          "description": "Three-section header/body/footer container box with auto-collapsing optional slots and padding=\"none\" bare box mode.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "title",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Quick header text (overridden by header slot)"
+            },
+            {
+              "name": "bordered",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Draws 1px solid var(--ui-color-border) frame"
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "'none' | 'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Controls body inner spacing"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "header",
+              "description": "Optional custom header slot"
+            },
+            {
+              "name": "",
+              "description": "Default body content slot"
+            },
+            {
+              "name": "footer",
+              "description": "Optional custom footer slot"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Outer flex column container <div>"
+            },
+            {
+              "name": "header",
+              "description": "Auto-hidden <header> when title and header slot are empty"
+            },
+            {
+              "name": "body",
+              "description": "Main content <section> area"
+            },
+            {
+              "name": "footer",
+              "description": "Auto-hidden <footer> when footer slot is empty"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Layout",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/panel",
+              "pure": "import { PanelElement, definePanel } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 1778,
+              "ownGzipBytes": 801,
+              "ownMinKB": "1.74",
+              "ownGzipKB": "0.78",
+              "standaloneGzipKB": "3.87",
+              "budgetGzipKB": "0.80"
+            },
+            "observedAttributes": [
+              "title",
+              "bordered",
+              "padding"
+            ],
+            "reflectedStates": [
+              "bordered"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PanelElement",
+          "declaration": {
+            "name": "PanelElement",
+            "module": "element/primitives/source/panel/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-panel",
+          "declaration": {
+            "name": "PanelElement",
+            "module": "element/primitives/source/panel/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "definePanel",
+          "declaration": {
+            "name": "definePanel",
+            "module": "element/primitives/source/panel/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/divider/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DividerElement",
+          "tagName": "v-divider",
+          "customElement": true,
+          "summary": "Accessible separator skeleton supporting horizontal or vertical orientation, dashed wireframe lines, and embedded labels.",
+          "description": "Accessible separator skeleton supporting horizontal or vertical orientation, dashed wireframe lines, and embedded labels.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "description": "Updates layout direction and aria-orientation"
+            },
+            {
+              "name": "dashed",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Switches border stroke style to dashed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional centered label text"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Flex separator root <div>"
+            },
+            {
+              "name": "line-start",
+              "description": "Leading separator line segment <i>"
+            },
+            {
+              "name": "label",
+              "description": "Embedded label <b> (hidden when default slot is empty)"
+            },
+            {
+              "name": "line-end",
+              "description": "Trailing separator line segment <i>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Layout",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/divider",
+              "pure": "import { DividerElement, defineDivider } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 1334,
+              "ownGzipBytes": 704,
+              "ownMinKB": "1.30",
+              "ownGzipKB": "0.69",
+              "standaloneGzipKB": "3.80",
+              "budgetGzipKB": "0.80"
+            },
+            "observedAttributes": [
+              "orientation",
+              "dashed"
+            ],
+            "reflectedStates": [
+              "empty",
+              "dashed"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DividerElement",
+          "declaration": {
+            "name": "DividerElement",
+            "module": "element/primitives/source/divider/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-divider",
+          "declaration": {
+            "name": "DividerElement",
+            "module": "element/primitives/source/divider/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineDivider",
+          "declaration": {
+            "name": "defineDivider",
+            "module": "element/primitives/source/divider/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/button/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ButtonElement",
+          "tagName": "v-button",
+          "customElement": true,
+          "summary": "Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.",
+          "description": "Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "color",
+              "type": {
+                "text": "'default' | 'primary' | 'success' | 'warn' | 'danger'"
+              },
+              "default": "'default'",
+              "description": "Semantic theme palette color"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "'hollow' | 'solid' | 'ghost'"
+              },
+              "default": "'hollow'",
+              "description": "Visual style variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "'sm' | 'md' | 'lg'"
+              },
+              "default": "'md'",
+              "description": "Height and padding scale"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Removes from Tab flow and blocks activation"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Shows spinner, sets aria-busy, blocks click"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "'button' | 'submit' | 'reset'"
+              },
+              "default": "'button'",
+              "description": "Drives ancestor <form> submit/reset"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "click",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The **`HTMLElement.click()`** method simulates a mouse click on an element.\n\n[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/click)"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "click",
+              "type": {
+                "text": "MouseEvent"
+              },
+              "description": "Dispatched \"click\" interaction event"
+            }
+          ],
+          "slots": [
+            {
+              "name": "prefix",
+              "description": "Leading icon or badge slot"
+            },
+            {
+              "name": "",
+              "description": "Primary button text or content"
+            },
+            {
+              "name": "suffix",
+              "description": "Trailing icon or shortcut badge slot"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Primary button surface <div> element for styling"
+            },
+            {
+              "name": "spinner",
+              "description": "Loading indicator ring <i>"
+            },
+            {
+              "name": "prefix",
+              "description": "Leading icon container <span>"
+            },
+            {
+              "name": "label",
+              "description": "Default slot label wrapper <span>"
+            },
+            {
+              "name": "suffix",
+              "description": "Trailing icon container <span>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Action",
+            "focusModel": "Host-Focusable",
+            "focusKey": "host",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/button",
+              "pure": "import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 3850,
+              "ownGzipBytes": 1460,
+              "ownMinKB": "3.76",
+              "ownGzipKB": "1.43",
+              "standaloneGzipKB": "4.49",
+              "budgetGzipKB": "1.50"
+            },
+            "observedAttributes": [
+              "color",
+              "variant",
+              "size",
+              "disabled",
+              "loading",
+              "type"
+            ],
+            "reflectedStates": [
+              "disabled",
+              "loading",
+              "active",
+              "focused"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "click",
+                "type": {
+                  "text": "MouseEvent"
+                },
+                "description": "Dispatched \"click\" interaction event",
+                "detailType": "MouseEvent",
+                "detailShape": "MouseEvent",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": true
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ButtonElement",
+          "declaration": {
+            "name": "ButtonElement",
+            "module": "element/primitives/source/button/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-button",
+          "declaration": {
+            "name": "ButtonElement",
+            "module": "element/primitives/source/button/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineButton",
+          "declaration": {
+            "name": "defineButton",
+            "module": "element/primitives/source/button/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/input/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "InputElement",
+          "tagName": "v-input",
+          "customElement": true,
+          "summary": "Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.",
+          "description": "Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Controlled or uncontrolled text value"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder text forwarded to inner input"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form field name forwarded to inner input"
+            },
+            {
+              "name": "maxlength",
+              "type": {
+                "text": "integer"
+              },
+              "description": "Maximum character length forwarded to inner input"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "'text' | 'password' | 'search' | 'url' | 'email'"
+              },
+              "default": "'text'",
+              "description": "Native input type"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Disables inner input and dims host"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Allows focus & copy while preventing edits"
+            },
+            {
+              "name": "clearable",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Shows clear button when filled and editable"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Applies danger border state"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/focus)"
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/blur)"
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "originalEvent",
+                  "type": {
+                    "text": "Event"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<InputValueDetail>"
+              },
+              "description": "Fires on blur/Enter commit when value changes"
+            },
+            {
+              "name": "input",
+              "type": {
+                "text": "CustomEvent<InputValueDetail>"
+              },
+              "description": "Fires on each keystroke or clear action"
+            },
+            {
+              "name": "clear",
+              "type": {
+                "text": "CustomEvent<{}>"
+              },
+              "description": "Fires when clear trigger or clear() is invoked"
+            }
+          ],
+          "slots": [
+            {
+              "name": "prefix",
+              "description": "Leading icon or adornment"
+            },
+            {
+              "name": "suffix",
+              "description": "Trailing icon, unit, or adornment"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Outer field border and focus container <div>"
+            },
+            {
+              "name": "prefix",
+              "description": "Leading slot wrapper <span>"
+            },
+            {
+              "name": "input",
+              "description": "Inner native <input> element"
+            },
+            {
+              "name": "clear",
+              "description": "Clear trigger button <b>"
+            },
+            {
+              "name": "suffix",
+              "description": "Trailing slot wrapper <span>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Form 4A",
+            "focusModel": "Delegated-Focus",
+            "focusKey": "proxy",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/input",
+              "pure": "import { InputElement, defineInput } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 4071,
+              "ownGzipBytes": 1494,
+              "ownMinKB": "3.98",
+              "ownGzipKB": "1.46",
+              "standaloneGzipKB": "4.50",
+              "budgetGzipKB": "1.50"
+            },
+            "observedAttributes": [
+              "value",
+              "placeholder",
+              "name",
+              "maxlength",
+              "type",
+              "disabled",
+              "readonly",
+              "clearable",
+              "invalid"
+            ],
+            "reflectedStates": [
+              "filled",
+              "empty",
+              "focused",
+              "disabled",
+              "readonly",
+              "clearable",
+              "invalid"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "change",
+                "type": {
+                  "text": "CustomEvent<InputValueDetail>"
+                },
+                "description": "Fires on blur/Enter commit when value changes",
+                "detailType": "InputValueDetail",
+                "detailShape": "{ value: string; originalEvent?: Event }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "input",
+                "type": {
+                  "text": "CustomEvent<InputValueDetail>"
+                },
+                "description": "Fires on each keystroke or clear action",
+                "detailType": "InputValueDetail",
+                "detailShape": "{ value: string; originalEvent?: Event }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "clear",
+                "type": {
+                  "text": "CustomEvent<{}>"
+                },
+                "description": "Fires when clear trigger or clear() is invoked",
+                "detailType": "{}",
+                "detailShape": "{}",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "InputElement",
+          "declaration": {
+            "name": "InputElement",
+            "module": "element/primitives/source/input/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-input",
+          "declaration": {
+            "name": "InputElement",
+            "module": "element/primitives/source/input/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineInput",
+          "declaration": {
+            "name": "defineInput",
+            "module": "element/primitives/source/input/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/number/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "NumberElement",
+          "tagName": "v-number",
+          "customElement": true,
+          "summary": "Numeric field with floating-point safe clamping, precision formatting, arrow stepping, and horizontal prefix scrub-dragging.",
+          "description": "Numeric field with floating-point safe clamping, precision formatting, arrow stepping, and horizontal prefix scrub-dragging.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number | null"
+              },
+              "default": "null",
+              "description": "Parsed numeric value (empty string -> null)"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "description": "Inclusive minimum clamp bound"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "Inclusive maximum clamp bound"
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "Increment delta for arrows, stepper, and scrub"
+            },
+            {
+              "name": "precision",
+              "type": {
+                "text": "integer"
+              },
+              "default": "auto",
+              "description": "Fixed decimal display digits"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Placeholder text forwarded to inner input"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Disables input, stepper, and scrub"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Allows focus & copy while blocking edits/stepping"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Applies danger validation border"
+            },
+            {
+              "name": "controls",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "true",
+              "description": "Shows or hides stepper up/down buttons"
+            },
+            {
+              "name": "scrub",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Enables horizontal drag scrubbing on prefix slot"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "number | null"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "stepUp",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stepDown",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/focus)"
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/blur)"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "input",
+              "type": {
+                "text": "CustomEvent<NumberValueDetail>"
+              },
+              "description": "Fires on text edit, step, or scrub pointermove"
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<NumberValueDetail>"
+              },
+              "description": "Fires on blur/Enter commit, step, or scrub pointerup"
+            }
+          ],
+          "slots": [
+            {
+              "name": "prefix",
+              "description": "Parameter label or scrub handle content (e.g. X, Y, W)"
+            },
+            {
+              "name": "suffix",
+              "description": "Unit label content (e.g. px, %, deg)"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Outer numeric field container <div>"
+            },
+            {
+              "name": "prefix",
+              "description": "Drag scrub handle & parameter label <i>"
+            },
+            {
+              "name": "input",
+              "description": "Inner decimal text <input>"
+            },
+            {
+              "name": "suffix",
+              "description": "Unit label container <b> (e.g. px, deg, %)"
+            },
+            {
+              "name": "stepper",
+              "description": "Right-hand vertical stepper button group <aside>"
+            },
+            {
+              "name": "step-up",
+              "description": "Non-tabbable (-1) increment <button>"
+            },
+            {
+              "name": "step-down",
+              "description": "Non-tabbable (-1) decrement <button>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Form 4A",
+            "focusModel": "Delegated-Focus",
+            "focusKey": "proxy",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/number",
+              "pure": "import { NumberElement, defineNumber } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 5506,
+              "ownGzipBytes": 2045,
+              "ownMinKB": "5.38",
+              "ownGzipKB": "2.00",
+              "standaloneGzipKB": "5.00",
+              "budgetGzipKB": "2.00"
+            },
+            "observedAttributes": [
+              "value",
+              "min",
+              "max",
+              "step",
+              "precision",
+              "placeholder",
+              "disabled",
+              "readonly",
+              "invalid",
+              "controls",
+              "scrub"
+            ],
+            "reflectedStates": [
+              "focused",
+              "scrubbing",
+              "disabled",
+              "readonly",
+              "invalid",
+              "scrub"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "input",
+                "type": {
+                  "text": "CustomEvent<NumberValueDetail>"
+                },
+                "description": "Fires on text edit, step, or scrub pointermove",
+                "detailType": "NumberValueDetail",
+                "detailShape": "{ value: number | null; originalEvent?: Event }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "change",
+                "type": {
+                  "text": "CustomEvent<NumberValueDetail>"
+                },
+                "description": "Fires on blur/Enter commit, step, or scrub pointerup",
+                "detailType": "NumberValueDetail",
+                "detailShape": "{ value: number | null; originalEvent?: Event }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NumberElement",
+          "declaration": {
+            "name": "NumberElement",
+            "module": "element/primitives/source/number/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-number",
+          "declaration": {
+            "name": "NumberElement",
+            "module": "element/primitives/source/number/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineNumber",
+          "declaration": {
+            "name": "defineNumber",
+            "module": "element/primitives/source/number/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/checkbox/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "CheckboxElement",
+          "tagName": "v-checkbox",
+          "customElement": true,
+          "summary": "Tri-state boolean control supporting checked, unchecked, and indeterminate states with Space activation and WAI-ARIA sync.",
+          "description": "Tri-state boolean control supporting checked, unchecked, and indeterminate states with Space activation and WAI-ARIA sync.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "checked",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Checked state reflected on host"
+            },
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Mixed state; auto-clears on user toggle"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Sets tabindex=\"-1\" and blocks toggling"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional form field identifier"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Form value descriptor"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "checked",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "checked",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "indeterminate",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<CheckboxChangeDetail>"
+              },
+              "description": "Fires on user click or Space key toggle"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Associated checkbox label content"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Row flex wrapper <div>"
+            },
+            {
+              "name": "control",
+              "description": "Square checkbox frame <span>"
+            },
+            {
+              "name": "indicator",
+              "description": "Checkmark or indeterminate dash <span>"
+            },
+            {
+              "name": "label",
+              "description": "Associated text label wrapper <span>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Form 4B",
+            "focusModel": "Host-Focusable",
+            "focusKey": "host",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/checkbox",
+              "pure": "import { CheckboxElement, defineCheckbox } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 3129,
+              "ownGzipBytes": 1128,
+              "ownMinKB": "3.06",
+              "ownGzipKB": "1.10",
+              "standaloneGzipKB": "4.18",
+              "budgetGzipKB": "1.20"
+            },
+            "observedAttributes": [
+              "checked",
+              "indeterminate",
+              "disabled",
+              "name",
+              "value"
+            ],
+            "reflectedStates": [
+              "checked",
+              "indeterminate",
+              "disabled",
+              "focused"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "change",
+                "type": {
+                  "text": "CustomEvent<CheckboxChangeDetail>"
+                },
+                "description": "Fires on user click or Space key toggle",
+                "detailType": "CheckboxChangeDetail",
+                "detailShape": "{ checked: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CheckboxElement",
+          "declaration": {
+            "name": "CheckboxElement",
+            "module": "element/primitives/source/checkbox/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-checkbox",
+          "declaration": {
+            "name": "CheckboxElement",
+            "module": "element/primitives/source/checkbox/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineCheckbox",
+          "declaration": {
+            "name": "defineCheckbox",
+            "module": "element/primitives/source/checkbox/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/switch/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SwitchElement",
+          "tagName": "v-switch",
+          "customElement": true,
+          "summary": "Immediate binary toggle switch exposing role=\"switch\", supporting Space and Enter activation, and reflecting [checked].",
+          "description": "Immediate binary toggle switch exposing role=\"switch\", supporting Space and Enter activation, and reflecting [checked].",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "checked",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "On/off toggle state reflected on host"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Sets tabindex=\"-1\" and blocks toggling"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional form field identifier"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "'on'",
+              "description": "Form value descriptor"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "checked",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "checked",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<SwitchChangeDetail>"
+              },
+              "description": "Fires on user click, Space, or Enter toggle"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Associated switch label content"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Row flex wrapper <div>"
+            },
+            {
+              "name": "track",
+              "description": "Pill track container <i>"
+            },
+            {
+              "name": "thumb",
+              "description": "Sliding circular knob <b>"
+            },
+            {
+              "name": "label",
+              "description": "Associated text label wrapper <span>"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Form 4B",
+            "focusModel": "Host-Focusable",
+            "focusKey": "host",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/switch",
+              "pure": "import { SwitchElement, defineSwitch } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 2549,
+              "ownGzipBytes": 1011,
+              "ownMinKB": "2.49",
+              "ownGzipKB": "0.99",
+              "standaloneGzipKB": "4.06",
+              "budgetGzipKB": "1.00"
+            },
+            "observedAttributes": [
+              "checked",
+              "disabled",
+              "name",
+              "value"
+            ],
+            "reflectedStates": [
+              "checked",
+              "disabled",
+              "focused"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "change",
+                "type": {
+                  "text": "CustomEvent<SwitchChangeDetail>"
+                },
+                "description": "Fires on user click, Space, or Enter toggle",
+                "detailType": "SwitchChangeDetail",
+                "detailShape": "{ checked: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SwitchElement",
+          "declaration": {
+            "name": "SwitchElement",
+            "module": "element/primitives/source/switch/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-switch",
+          "declaration": {
+            "name": "SwitchElement",
+            "module": "element/primitives/source/switch/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineSwitch",
+          "declaration": {
+            "name": "defineSwitch",
+            "module": "element/primitives/source/switch/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/popup/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PopupElement",
+          "tagName": "v-popup",
+          "customElement": true,
+          "summary": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
+          "description": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "open",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Shows/hides positioned floating layer"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end' | 'left' | 'right'"
+              },
+              "default": "'bottom-start'",
+              "description": "Preferred anchor side and alignment"
+            },
+            {
+              "name": "distance",
+              "type": {
+                "text": "px"
+              },
+              "default": "4",
+              "description": "Main-axis gap between anchor and popup"
+            },
+            {
+              "name": "skidding",
+              "type": {
+                "text": "px"
+              },
+              "default": "0",
+              "description": "Cross-axis offset adjustment"
+            },
+            {
+              "name": "flip",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "true",
+              "description": "Auto-flips side when viewport space runs out"
+            },
+            {
+              "name": "shift",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "true",
+              "description": "Clamps cross-axis inside viewport padding"
+            },
+            {
+              "name": "sync-width",
+              "type": {
+                "text": "'none' | 'min' | 'exact'"
+              },
+              "default": "'none'",
+              "description": "Matches popup width to anchor rect"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "anchorElement",
+              "privacy": "public",
+              "type": {
+                "text": "{ getBoundingClientRect(): RectLike; } | null"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "reposition",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "PopupPositionResult | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "anchor",
+              "description": "Reference anchor trigger element"
+            },
+            {
+              "name": "",
+              "description": "Floating overlay body content"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "anchor",
+              "description": "Reference trigger wrapper <span>"
+            },
+            {
+              "name": "popup",
+              "description": "Top-Layer fixed overlay container <div> (popover=\"manual\")"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Overlay",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/popup",
+              "pure": "import { PopupElement, definePopup } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 4325,
+              "ownGzipBytes": 1809,
+              "ownMinKB": "4.22",
+              "ownGzipKB": "1.77",
+              "standaloneGzipKB": "4.83",
+              "budgetGzipKB": "2.00"
+            },
+            "observedAttributes": [
+              "open",
+              "placement",
+              "distance",
+              "skidding",
+              "flip",
+              "shift",
+              "sync-width"
+            ],
+            "reflectedStates": [
+              "open"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PopupElement",
+          "declaration": {
+            "name": "PopupElement",
+            "module": "element/primitives/source/popup/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-popup",
+          "declaration": {
+            "name": "PopupElement",
+            "module": "element/primitives/source/popup/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "definePopup",
+          "declaration": {
+            "name": "definePopup",
+            "module": "element/primitives/source/popup/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/primitives/source/select/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SelectElement",
+          "tagName": "v-select",
+          "customElement": true,
+          "summary": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with declarative <option> parsing and full keyboard navigation.",
+          "description": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with declarative <option> parsing and full keyboard navigation.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Currently selected option value"
+            },
+            {
+              "name": "placeholder",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Shown when value is empty"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Disables opening and removes focus stop"
+            },
+            {
+              "name": "clearable",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Shows clear trigger when filled"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Marks trigger with danger border"
+            },
+            {
+              "name": "open",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Controls dropdown popup visibility"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "options",
+              "privacy": "public",
+              "type": {
+                "text": "SelectOption[]"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "open",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "setOptions",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "list",
+                  "type": {
+                    "text": "SelectOption[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/focus)"
+            },
+            {
+              "kind": "method",
+              "name": "blur",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement/blur)"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "clear",
+              "type": {
+                "text": "CustomEvent<{}>"
+              },
+              "description": "Fires when selection is cleared"
+            },
+            {
+              "name": "change",
+              "type": {
+                "text": "CustomEvent<SelectChangeDetail>"
+              },
+              "description": "Fires when user selects a new option or clears value"
+            },
+            {
+              "name": "open-changed",
+              "type": {
+                "text": "CustomEvent<SelectOpenChangedDetail>"
+              },
+              "description": "Fires on user open or dismiss toggle"
+            }
+          ],
+          "slots": [
+            {
+              "name": "prefix",
+              "description": "Leading icon inside combobox trigger"
+            },
+            {
+              "name": "",
+              "description": "Declarative <option value=\"...\">Label</option> children"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Outer select wrapper <div>"
+            },
+            {
+              "name": "trigger",
+              "description": "Single-stop combobox trigger <header>"
+            },
+            {
+              "name": "prefix",
+              "description": "Leading icon wrapper <span>"
+            },
+            {
+              "name": "value",
+              "description": "Selected option label or placeholder <em>"
+            },
+            {
+              "name": "clear",
+              "description": "Clear selection trigger <b>"
+            },
+            {
+              "name": "arrow",
+              "description": "Rotating dropdown chevron <i>"
+            },
+            {
+              "name": "listbox",
+              "description": "Dropdown option list <section role=\"listbox\">"
+            },
+            {
+              "name": "popup",
+              "description": "Forwarded Top-Layer container from internal <v-popup> via exportparts"
+            },
+            {
+              "name": "empty",
+              "description": "Empty placeholder row when options list is empty"
+            },
+            {
+              "name": "option",
+              "description": "Individual option row <div role=\"option\">"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-primitives",
+            "category": "Form 4B",
+            "focusModel": "Host-Focusable",
+            "focusKey": "host",
+            "imports": {
+              "subpath": "@itharbors/ui-primitives/select",
+              "pure": "import { SelectElement, defineSelect } from '@itharbors/ui-primitives/pure'",
+              "package": "@itharbors/ui-primitives"
+            },
+            "bundleSize": {
+              "ownMinBytes": 6346,
+              "ownGzipBytes": 2559,
+              "ownMinKB": "6.20",
+              "ownGzipKB": "2.50",
+              "standaloneGzipKB": "6.83",
+              "budgetGzipKB": "2.50"
+            },
+            "observedAttributes": [
+              "value",
+              "placeholder",
+              "disabled",
+              "clearable",
+              "invalid",
+              "open"
+            ],
+            "reflectedStates": [
+              "open",
+              "filled",
+              "empty",
+              "focused",
+              "disabled",
+              "clearable",
+              "invalid"
+            ],
+            "exportparts": [
+              "popup"
+            ],
+            "eventContracts": [
+              {
+                "name": "clear",
+                "type": {
+                  "text": "CustomEvent<{}>"
+                },
+                "description": "Fires when selection is cleared",
+                "detailType": "{}",
+                "detailShape": "{}",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "change",
+                "type": {
+                  "text": "CustomEvent<SelectChangeDetail>"
+                },
+                "description": "Fires when user selects a new option or clears value",
+                "detailType": "SelectChangeDetail",
+                "detailShape": "{ value: string; option: SelectOption | null }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "open-changed",
+                "type": {
+                  "text": "CustomEvent<SelectOpenChangedDetail>"
+                },
+                "description": "Fires on user open or dismiss toggle",
+                "detailType": "SelectOpenChangedDetail",
+                "detailShape": "{ open: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SelectElement",
+          "declaration": {
+            "name": "SelectElement",
+            "module": "element/primitives/source/select/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-select",
+          "declaration": {
+            "name": "SelectElement",
+            "module": "element/primitives/source/select/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "defineSelect",
+          "declaration": {
+            "name": "defineSelect",
+            "module": "element/primitives/source/select/element.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/tree/source/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "TreeElement",
+          "tagName": "v-tree",
+          "customElement": true,
+          "summary": "100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.",
+          "description": "100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "selection-mode",
+              "type": {
+                "text": "'single' | 'multiple' | 'none'"
+              },
+              "default": "'single'",
+              "description": "Controls click/Ctrl/Shift selection behavior"
+            },
+            {
+              "name": "draggable-items",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Enables controlled drag-and-drop item-drop intents"
+            },
+            {
+              "name": "line-height",
+              "type": {
+                "text": "px"
+              },
+              "default": "24",
+              "description": "Row height in pixels used for virtual scroll pool math"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setTreeData",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "tree",
+                  "type": {
+                    "text": "TreeItem<T>[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "设置嵌套树数据，重建扁平缓存并刷新视图"
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedIds",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "string[]"
+                }
+              },
+              "description": "获取当前所有已选中节点的 ID 列表"
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedItems",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "TreeItem<T>[]"
+                }
+              },
+              "description": "获取当前所有已选中的原始业务节点对象列表"
+            },
+            {
+              "kind": "method",
+              "name": "setSelectedIds",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "ids",
+                  "type": {
+                    "text": "string[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "编程式设置选中节点 ID（自动过滤不存在的 ID）"
+            },
+            {
+              "kind": "method",
+              "name": "clearSelection",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有选中状态"
+            },
+            {
+              "kind": "method",
+              "name": "toggleFold",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "fold",
+                  "type": {
+                    "text": "boolean"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "折叠或展开指定节点（未传 fold 则取反）"
+            },
+            {
+              "kind": "method",
+              "name": "expandTo",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "自动展开目标节点的所有祖先节点（返回目标是否存在）"
+            },
+            {
+              "kind": "method",
+              "name": "scrollToItem",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "自动展开祖先并将目标节点滚动至可视区域内"
+            },
+            {
+              "kind": "method",
+              "name": "setFilter",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "filter",
+                  "type": {
+                    "text": "string | ((item: TreeItem<T>) => boolean) | null"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "按关键字（大小写不敏感匹配 name）或谓词函数过滤树，传 null 或空串恢复全量"
+            },
+            {
+              "kind": "method",
+              "name": "registerUpdateItem",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "func",
+                  "type": {
+                    "text": "($item: TreeItemElement, data: TreeItemRenderData) => void"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "注册自定义行 DOM 更新函数"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "selection-changed",
+              "type": {
+                "text": "CustomEvent<SelectionChangedDetail>"
+              },
+              "description": "Fires when user interaction changes selected node IDs"
+            },
+            {
+              "name": "fold-changed",
+              "type": {
+                "text": "CustomEvent<FoldChangedDetail>"
+              },
+              "description": "Fires when user expands or collapses a branch via arrow, dblclick, or ←/→"
+            },
+            {
+              "name": "item-click",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Fires when a non-disabled tree row is clicked"
+            },
+            {
+              "name": "item-dblclick",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Cancelable double-click event before default branch fold toggle"
+            },
+            {
+              "name": "item-contextmenu",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Fires on right-click contextmenu over a non-disabled tree row"
+            },
+            {
+              "name": "item-drop",
+              "type": {
+                "text": "CustomEvent<ItemDropDetail>"
+              },
+              "description": "Controlled drag-and-drop intent ({ sourceIds, targetId, position }); mutates no external data automatically"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional declarative <v-tree-item> Light DOM row template cloned by the virtual pool"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Virtual scroll content viewport <section class=\"content\">"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-tree",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-tree",
+              "pure": null,
+              "package": "@itharbors/ui-tree"
+            },
+            "bundleSize": {
+              "ownMinBytes": 20923,
+              "ownGzipBytes": 6208,
+              "ownMinKB": "20.43",
+              "ownGzipKB": "6.06",
+              "standaloneGzipKB": "8.94",
+              "budgetGzipKB": "7.00"
+            },
+            "observedAttributes": [
+              "selection-mode",
+              "draggable-items",
+              "line-height"
+            ],
+            "reflectedStates": [
+              "draggable-items"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "selection-changed",
+                "type": {
+                  "text": "CustomEvent<SelectionChangedDetail>"
+                },
+                "description": "Fires when user interaction changes selected node IDs",
+                "detailType": "SelectionChangedDetail",
+                "detailShape": "{ selectedIds: string[]; selectedItems: TreeItem<any>[] }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "fold-changed",
+                "type": {
+                  "text": "CustomEvent<FoldChangedDetail>"
+                },
+                "description": "Fires when user expands or collapses a branch via arrow, dblclick, or ←/→",
+                "detailType": "FoldChangedDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; fold: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-click",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Fires when a non-disabled tree row is clicked",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-dblclick",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Cancelable double-click event before default branch fold toggle",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-contextmenu",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Fires on right-click contextmenu over a non-disabled tree row",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-drop",
+                "type": {
+                  "text": "CustomEvent<ItemDropDetail>"
+                },
+                "description": "Controlled drag-and-drop intent ({ sourceIds, targetId, position }); mutates no external data automatically",
+                "detailType": "ItemDropDetail",
+                "detailShape": "{ sourceIds: string[]; targetId: string; position: DropPosition; originalEvent: DragEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        },
+        {
+          "kind": "class",
+          "name": "TreeItemElement",
+          "tagName": "v-tree-item",
+          "customElement": true,
+          "summary": "Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.",
+          "description": "Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "root",
+              "privacy": "public",
+              "type": {
+                "text": "HTMLElement | ShadowRoot"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "change-fold",
+              "type": {
+                "text": "CustomEvent<DetailChangeFold>"
+              },
+              "description": "Internal row arrow fold toggle notification consumed by <v-tree>"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional custom row template content (sets [custom] on host and binds via registerUpdateItem)"
+            }
+          ],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-tree",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-tree",
+              "pure": null,
+              "package": "@itharbors/ui-tree"
+            },
+            "bundleSize": {
+              "ownMinBytes": 20923,
+              "ownGzipBytes": 6208,
+              "ownMinKB": "20.43",
+              "ownGzipKB": "6.06",
+              "standaloneGzipKB": "8.94",
+              "budgetGzipKB": "7.00"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [
+              "selected",
+              "focused",
+              "disabled",
+              "custom",
+              "drop-position"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "change-fold",
+                "type": {
+                  "text": "CustomEvent<DetailChangeFold>"
+                },
+                "description": "Internal row arrow fold toggle notification consumed by <v-tree>",
+                "detailType": "DetailChangeFold",
+                "detailShape": "{ elem: TreeItemElement; fold: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TreeElement",
+          "declaration": {
+            "name": "TreeElement",
+            "module": "element/tree/source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-tree",
+          "declaration": {
+            "name": "TreeElement",
+            "module": "element/tree/source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeItemElement",
+          "declaration": {
+            "name": "TreeItemElement",
+            "module": "element/tree/source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-tree-item",
+          "declaration": {
+            "name": "TreeItemElement",
+            "module": "element/tree/source/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "element/graph/source/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "GraphElement",
+          "tagName": "v-graph",
+          "customElement": true,
+          "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+          "description": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "'default' | 'flow-chart' | 'class-diagram' | string"
+              },
+              "default": "'default'",
+              "description": "Active graph registry namespace"
+            },
+            {
+              "name": "auto-delete",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Automatically deletes selected lines/nodes on Delete/Backspace unless delete-requested is preventDefault()ed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "geometryCache",
+              "privacy": "public",
+              "type": {
+                "text": "GeometryCache"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "dispatch",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "eventName",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "CustomEventInit<T>"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "isSpacePressed",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "convertCoordinate",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "{ x: number; y: number; }"
+                }
+              },
+              "description": "将画布局部屏幕坐标 (sx, sy) 转换为图内世界坐标"
+            },
+            {
+              "kind": "method",
+              "name": "generateNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "addNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "NodeInfo"
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "removeNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setNodeDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getNodeDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "{ [key: string]: any; } | \"\""
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "queryNodeElement",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "GraphNodeElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "generateLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "addLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "line",
+                  "type": {
+                    "text": "LineInfo"
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "string | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "removeLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setLineDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getLineDetails",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "\"\" | { [key: string]: any; }"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "queryLineElement",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "SVGGElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedNodeList",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "SelectNodeInfo[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedLineList",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "SelectLineInfo[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clearAllLineSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有已选中连线（统一在 <v-graph> 宿主派发 line-unselected 与 selection-changed）"
+            },
+            {
+              "kind": "method",
+              "name": "clearAllBlockSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有已选中节点（统一在 <v-graph> 宿主派发 node-unselected 与 selection-changed）"
+            },
+            {
+              "kind": "method",
+              "name": "startConnect",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "lineType",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "nodeUUID",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "paramName",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "paramDirection",
+                  "type": {
+                    "text": "\"input\" | \"output\""
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动或完成双模式连线手势（同时支持 Drag-to-Connect 与 Click-to-Connect）"
+            },
+            {
+              "kind": "method",
+              "name": "hasConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stopConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "fitView",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "padding",
+                  "type": {
+                    "text": "number"
+                  },
+                  "optional": true,
+                  "default": "40"
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "自适应缩放并平移视口，使所有节点留白 padding（默认 40px）居中完整展示"
+            },
+            {
+              "kind": "method",
+              "name": "focusNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "保持当前 scale 不变，平移视口使指定节点的几何中心对齐至视口正中心"
+            },
+            {
+              "kind": "method",
+              "name": "exportGraph",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "GraphInfo"
+                }
+              },
+              "description": "导出纯 JSON 图快照（深拷贝并自动剔除临时预览连线与 __fake 字段）"
+            },
+            {
+              "kind": "method",
+              "name": "importGraph",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "GraphInfo"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空当前图并在单帧内确定性恢复 scale、offset、nodes 与 lines"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "node-unselected",
+              "type": {
+                "text": "CustomEvent<NodeUnselectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a node leaves selected state"
+            },
+            {
+              "name": "node-removed",
+              "type": {
+                "text": "CustomEvent<NodeRemovedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after node and incident lines are removed"
+            },
+            {
+              "name": "node-changed",
+              "type": {
+                "text": "CustomEvent<NodeChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after setNodeDetail(id, details)"
+            },
+            {
+              "name": "line-unselected",
+              "type": {
+                "text": "CustomEvent<LineUnselectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge leaves selected state"
+            },
+            {
+              "name": "line-removed",
+              "type": {
+                "text": "CustomEvent<LineRemovedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade"
+            },
+            {
+              "name": "line-changed",
+              "type": {
+                "text": "CustomEvent<LineChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after setLineDetail(id, details)"
+            },
+            {
+              "name": "selection-changed",
+              "type": {
+                "text": "CustomEvent<GraphSelectionChangedDetail>"
+              },
+              "description": "Aggregated selection summary ({ nodes, lines }) on <v-graph> host (bubbles: false)"
+            },
+            {
+              "name": "node-selected",
+              "type": {
+                "text": "CustomEvent<NodeSelectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a node enters selected state"
+            },
+            {
+              "name": "line-selected",
+              "type": {
+                "text": "CustomEvent<LineSelectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge enters selected state"
+            },
+            {
+              "name": "node-connected",
+              "type": {
+                "text": "CustomEvent<NodeConnectedDetail>"
+              },
+              "description": "Controlled connection gesture intent (bubbles: false); call graph.addLine(e.detail.line) to commit"
+            },
+            {
+              "name": "node-added",
+              "type": {
+                "text": "CustomEvent<NodeAddedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after added node mounts in render frame"
+            },
+            {
+              "name": "line-added",
+              "type": {
+                "text": "CustomEvent<LineAddedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after addLine passes lineFilter and mounts"
+            },
+            {
+              "name": "delete-requested",
+              "type": {
+                "text": "CustomEvent<GraphDeleteRequestedDetail>"
+              },
+              "description": "Cancelable Delete/Backspace intent ({ nodes, lines }) on <v-graph> host (bubbles: false, cancelable: true)"
+            },
+            {
+              "name": "node-position-changed",
+              "type": {
+                "text": "CustomEvent<NodePositionChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when node drag finishes with non-zero delta"
+            }
+          ],
+          "slots": [],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [
+              "type",
+              "auto-delete"
+            ],
+            "reflectedStates": [
+              "auto-delete"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "node-unselected",
+                "type": {
+                  "text": "CustomEvent<NodeUnselectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a node leaves selected state",
+                "detailType": "NodeUnselectedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-removed",
+                "type": {
+                  "text": "CustomEvent<NodeRemovedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after node and incident lines are removed",
+                "detailType": "NodeRemovedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-changed",
+                "type": {
+                  "text": "CustomEvent<NodeChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after setNodeDetail(id, details)",
+                "detailType": "NodeChangedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-unselected",
+                "type": {
+                  "text": "CustomEvent<LineUnselectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge leaves selected state",
+                "detailType": "LineUnselectedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-removed",
+                "type": {
+                  "text": "CustomEvent<LineRemovedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade",
+                "detailType": "LineRemovedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-changed",
+                "type": {
+                  "text": "CustomEvent<LineChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after setLineDetail(id, details)",
+                "detailType": "LineChangedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "selection-changed",
+                "type": {
+                  "text": "CustomEvent<GraphSelectionChangedDetail>"
+                },
+                "description": "Aggregated selection summary ({ nodes, lines }) on <v-graph> host (bubbles: false)",
+                "detailType": "GraphSelectionChangedDetail",
+                "detailShape": "{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-selected",
+                "type": {
+                  "text": "CustomEvent<NodeSelectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a node enters selected state",
+                "detailType": "NodeSelectedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-selected",
+                "type": {
+                  "text": "CustomEvent<LineSelectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge enters selected state",
+                "detailType": "LineSelectedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-connected",
+                "type": {
+                  "text": "CustomEvent<NodeConnectedDetail>"
+                },
+                "description": "Controlled connection gesture intent (bubbles: false); call graph.addLine(e.detail.line) to commit",
+                "detailType": "NodeConnectedDetail",
+                "detailShape": "{ line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-added",
+                "type": {
+                  "text": "CustomEvent<NodeAddedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after added node mounts in render frame",
+                "detailType": "NodeAddedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-added",
+                "type": {
+                  "text": "CustomEvent<LineAddedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after addLine passes lineFilter and mounts",
+                "detailType": "LineAddedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "delete-requested",
+                "type": {
+                  "text": "CustomEvent<GraphDeleteRequestedDetail>"
+                },
+                "description": "Cancelable Delete/Backspace intent ({ nodes, lines }) on <v-graph> host (bubbles: false, cancelable: true)",
+                "detailType": "GraphDeleteRequestedDetail",
+                "detailShape": "{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }",
+                "bubbles": false,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-position-changed",
+                "type": {
+                  "text": "CustomEvent<NodePositionChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when node drag finishes with non-zero delta",
+                "detailType": "NodePositionChangedDetail",
+                "detailShape": "{ moveList: { id: string; source: { x: number; y: number; }; target: { x: number; y: number; }; }[] }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        },
+        {
+          "kind": "class",
+          "name": "GraphNodeElement",
+          "tagName": "v-graph-node",
+          "customElement": true,
+          "summary": "Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.",
+          "description": "Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "node-uuid",
+              "type": {
+                "text": "UUID"
+              },
+              "default": "''",
+              "description": "Managed node identifier assigned by <v-graph>"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "getHost",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "Element | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "startMove",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动当前节点（或当前已选节点集合）拖拽会话"
+            },
+            {
+              "kind": "method",
+              "name": "stopMove",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "停止节点拖拽会话"
+            },
+            {
+              "kind": "method",
+              "name": "startConnect",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "param",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "paramDirection",
+                  "type": {
+                    "text": "\"input\" | \"output\""
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动或完成交互式连线"
+            },
+            {
+              "kind": "method",
+              "name": "hasConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "判断宿主画布是否正处于交互连线状态"
+            },
+            {
+              "kind": "method",
+              "name": "stopConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "中断交互连线动作"
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "Omit<SelectNodeDetail, \"target\">"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求选中当前节点"
+            },
+            {
+              "kind": "method",
+              "name": "unselect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求取消当前节点选中态"
+            },
+            {
+              "kind": "method",
+              "name": "clearOtherSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求清空画布所有已选节点"
+            },
+            {
+              "kind": "method",
+              "name": "bindDefaultParamEvent",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "绑定默认端口参数连线事件（基于 PointerEvent）"
+            },
+            {
+              "kind": "method",
+              "name": "bindDefaultMoveEvent",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "绑定默认左键选中与节点拖拽事件（基于 PointerEvent）"
+            },
+            {
+              "kind": "method",
+              "name": "forceReloadSkin",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "由外部注册表热更新时重新挂载皮肤"
+            },
+            {
+              "kind": "method",
+              "name": "onUpdate",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Built-in (*, node) / (*, text) outer card frame"
+            },
+            {
+              "name": "header",
+              "description": "Built-in (*, node) title header bar"
+            },
+            {
+              "name": "body",
+              "description": "Built-in (*, node) body content area"
+            },
+            {
+              "name": "ports",
+              "description": "Built-in (*, node) two-column input/output port container"
+            },
+            {
+              "name": "text",
+              "description": "Built-in (*, text) inline text span"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [
+              "selected",
+              "moving"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        },
+        {
+          "kind": "class",
+          "name": "GraphNodeParamElement",
+          "tagName": "v-graph-node-param",
+          "customElement": true,
+          "summary": "Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.",
+          "description": "Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Unique port identifier within the parent node"
+            },
+            {
+              "name": "direction",
+              "type": {
+                "text": "'input' | 'output'"
+              },
+              "description": "Port data flow direction"
+            },
+            {
+              "name": "role",
+              "type": {
+                "text": "'up' | 'down' | 'left' | 'right' | 'all'"
+              },
+              "default": "'all'",
+              "description": "Edge exit/entry tangent direction"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Port payload type checked by GraphFilter.lineFilter"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional custom port anchor indicator content"
+            }
+          ],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GraphElement",
+          "declaration": {
+            "name": "GraphElement",
+            "module": "element/graph/source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph",
+          "declaration": {
+            "name": "GraphElement",
+            "module": "element/graph/source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GraphNodeElement",
+          "declaration": {
+            "name": "GraphNodeElement",
+            "module": "element/graph/source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph-node",
+          "declaration": {
+            "name": "GraphNodeElement",
+            "module": "element/graph/source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GraphNodeParamElement",
+          "declaration": {
+            "name": "GraphNodeParamElement",
+            "module": "element/graph/source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph-node-param",
+          "declaration": {
+            "name": "GraphNodeParamElement",
+            "module": "element/graph/source/index.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

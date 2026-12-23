@@ -190,9 +190,11 @@ sequenceDiagram
 
 ## 7. 主题令牌系统（SSR 安全 + 明暗双主题）
 
-### 7.1 注入与主题切换 API
+### 7.1 注入、主题切换 API 与 `@layer ui-base` 防 SSR FOUC 静态导出
+- **三级级联基线层（`@layer ui-base, ui-themes; @layer ui-base { ... }`）**：`THEME_CSS` 统一封装在 `@layer ui-base` 中，确保 `@itharbors/ui-themes`（`@layer ui-themes.*`）无论先加载还是后注入均稳定覆盖线框默认令牌，而业务侧未分层 CSS 又可无 `!important` 自然覆盖主题层。
 - **`ensureThemeInjected(targetDoc?: Document): void`**：在 `document.head` 中查找 `style[data-itharbors-ui-theme]`，不存在时注入一次，支持幂等调用；无 `document` 时安全跳过。
 - **`setTheme(mode: 'light' | 'dark', targetDoc?: Document): void`**：设置 `document.documentElement.setAttribute('data-ui-theme', mode)`，驱动全局组件实时切换明暗配色。
+- **静态样式表导出 `@itharbors/ui-core/theme.css`（`bundle/theme.css`，`0.43 KB gzip`）**：构建期直接从 `THEME_CSS` 提取压缩生成，供 SSR 或纯静态 HTML 在 `<head>` 直引以避免首屏 FOUC（`ui-core.esm.js` 实测 `3.49 KB <= 3.50 KB gzip`）。
 
 ### 7.2 设计令牌规范表（Design Tokens）
 令牌挂载于 `:root`（默认 `light`）与 `:root[data-ui-theme="dark"], [data-ui-theme="dark"]`（暗色模式），兼顾通用 UI 与专业深色 IDE 画布需求，并**完整兼容旧版变量名**：

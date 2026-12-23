@@ -1,7 +1,7 @@
 # 开放样式定制契约与包体控制规范
 
 - **设计状态**：已定稿并已落地实施
-- **适用范围**：`@itharbors/ui` 全系子包（`core`、`primitives`、`tree`、`graph` 及后续新增包）
+- **适用范围**：`@itharbors/ui` 全系子包（`core`、`primitives`、`themes`、`tree`、`graph` 及后续新增包）
 
 ---
 
@@ -67,6 +67,23 @@ v-button[active]::part(base) {
 - **实例级注入**：`$el.registerStyle(cssText)` —— 内部通过 `CSSStyleSheet` 追加至 `this.shadowRoot.adoptedStyleSheets = [...baseSheets, instanceSheet]`，完全不影响其他同类型组件实例。
 - **类级全局定制**：`ElementClass.registerClassStyle(cssText)` —— 为某一组件类统一追加全局品牌样式表，所有新建与已挂载实例自动生效。
 
+### 1.5 三级 `@layer` 级联架构、静态零 FOUC 令牌与可插拔纯 CSS 主题包（`@itharbors/ui-themes`）
+1. **严格的三级 CSS Cascade Layer 优先级契约（`ui-base < ui-themes < 业务无层 CSS`）**：
+   - `@itharbors/ui-core`（`THEME_CSS` 与静态 `theme.css`）及 `@itharbors/ui-themes` 各样式表顶部统一声明 `@layer ui-base, ui-themes;`：
+     - **底层基线 `@layer ui-base`**：承载 `@itharbors/ui-core` 的线框默认令牌（`:root, [data-ui-theme="light"]` 与 `[data-ui-theme="dark"]`）；
+     - **中层可插拔皮肤 `@layer ui-themes.<skin>`**：承载 `@itharbors/ui-themes` 的皮肤令牌与 `::part()` 规则。无论 `theme.css` 先加载还是 `ensureThemeInjected()` 在皮肤加载后动态注入，`:root` 与任意局部嵌套暗色/皮肤容器（如 `<div data-ui-theme="dark" data-ui-skin="ide">`）自身均稳定由 `ui-themes.*` 覆盖 `ui-base`，绝不发生级联反转；
+     - **顶层业务无层 CSS（Unlayered Author CSS）**：业务方直接编写的常规 `:root { ... }`、容器令牌覆盖或 `v-button::part(base)` 规则无需 `!important` 即可自然覆盖 `ui-themes` 与 `ui-base`。
+2. **防 SSR / 静态页 FOUC 静态令牌导出（`@itharbors/ui-core/theme.css`）**：
+   - 除运行时 `registerElement()` 自动调用 `ensureThemeInjected()` 外，`@itharbors/ui-core` 在构建期从同一 `THEME_CSS` 额外生成压缩静态文件 `bundle/theme.css`（`0.43 KB gzip`，保持 `ui-core.esm.js` `3.49 KB <= 3.50 KB gzip`），可通过 `<link rel="stylesheet">` 或 `import '@itharbors/ui-core/theme.css'` 在 `<head>` 预加载以彻底消除首屏闪烁。
+3. **可插拔纯 CSS `@layer` 主题包（`@itharbors/ui-themes`，零外部运行时依赖，零 Shadow DOM hack）**：
+   - 完全基于上述 **Layer 1（`--ui-*` 变量）+ Layer 2（标准 `::part()` + 宿主状态属性）** 构建，封装在 `@layer ui-themes.<skin>` 中：
+     - `modern.css`：柔和圆角胶囊、靛紫渐变与弥散焦点光晕风（覆盖全部 10 个 primitives + `<v-tree>` + `<v-graph>`）；
+     - `cyber.css`：零圆角硬朗极客终端、等宽字体与荧光绿矩阵风；
+     - `ide.css`（编辑器旗舰皮肤）：高密度 Web IDE / Property Inspector 工作台皮肤（`22px` 紧凑控件、`3px` 微圆角、`1px` 精准内嵌焦点环、`<v-number>` 参数前缀徽标与 `tabular-nums` 等宽数字对齐、紧凑大纲树与节点图检查器质感）。
+   - **两种零侵入接入方式**：
+     - **用法 ①（单主题直引即默认生效）**：直接引入 `@itharbors/ui-themes/ide.css`（内部使用 `:where(:root:not([data-ui-skin]), [data-ui-skin="ide"])`），无需在 HTML 上挂载任何属性即可在 `:root` 全局生效，且天然适配全局或局部 `data-ui-theme="light|dark"`；
+     - **用法 ②（多皮肤同页实时切换）**：引入聚合包 `@itharbors/ui-themes/skins.css`，配合 `setSkin('wireframe' | 'modern' | 'cyber' | 'ide')`（或直接修改 `<html data-ui-skin="...">` / 局部容器 `<div data-ui-skin="ide">`）动态切换皮肤。
+
 ---
 
 ## 2. 极致包体控制规范（Bundle Size & Tree-shaking Governance）
@@ -126,7 +143,8 @@ v-button[active]::part(base) {
 
 | 模块 / 组件类型 | 体积上限预算（Min + Gzip） | 说明 |
 | :--- | :--- | :--- |
-| `@itharbors/ui-core`（底座整体） | **<= 3.5 KB** | 所有组件共享一次的基础开销（实测 `3.50 KB`） |
+| `@itharbors/ui-core`（底座整体 / 静态 `theme.css`） | **<= 3.5 KB** | 所有组件共享一次的基础开销（实测 `3.49 KB`；静态 `theme.css` `0.43 KB`） |
+| `@itharbors/ui-themes`（主题辅助 ESM / 纯 CSS 皮肤） | **<= 1.5 KB** | `ui-themes.esm.js` 实测 `0.59 KB`；纯 CSS：`modern` `1.06 KB`、`cyber` `0.93 KB`、`ide` `1.27 KB`、`skins` `2.32 KB` |
 | 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射（其中 `text <= 0.6 KB`） |
 | 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义（其中 `checkbox <= 1.2 KB`、`switch <= 1.0 KB`） |
 | 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法（其中 `number <= 2.0 KB`、`popup <= 2.0 KB`） |

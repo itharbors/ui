@@ -86,14 +86,14 @@
 1. **品牌区（宽 `248px`，与侧边栏右边框对齐）**：`@itharbors/ui` + 版本号胶囊。
 2. **搜索过滤框**：实时过滤左侧导航列表（支持按英文名如 `button`、中文名或标签 `v-button` 检索）。
 3. **全局环境开关组（跨所有元素页保持状态）**：
-   - **明暗切换**：`Light` / `Dark`（调用 `setTheme()`）。
-   - **上层皮肤预设切换（Skin Verifier）**：`Wireframe (默认极简框)` / `Modern Rounded` / `Cyber Monospace` —— 通过动态启停一段仅使用 `::part()` 与 `--ui-*` 变量的外部样式表，验证任一元素专页在无侵入换肤下的真实表现。
+   - **明暗切换**：`Light` / `Dark`（同步 `data-ui-theme`）。
+   - **上层皮肤预设切换（Skin Verifier —— 直接消费 `@itharbors/ui-themes/skins.css`）**：`Wireframe (默认极简框)` / `Modern` / `Cyber` / `IDE (高密度编辑器工作台)` —— 通过 `@itharbors/ui-themes` 的 `setSkin()` 切换 `<html data-ui-skin="wireframe|modern|cyber|ide">`，不再在 `shell.css` 中手写重复皮肤片段，现场验证全站 15 个元素在四层开放契约下的无侵入换肤表现。
    - **独立纯净窗口按钮（`↗ Standalone`）**：支持携带 `?standalone=1` 参数打开当前元素纯净舞台（隐藏顶栏与侧边栏，便于性能分析与截图）。
 
-### 3.2 左侧全元素分类导航（Left Sidebar — 固定宽度 `248px`）
+### 3.2 左侧全元素分类导航与 CEM 同源驱动（Left Sidebar — 固定宽度 `248px`）
 - 独立纵向滚动（`height: calc(100vh - 52px)`，`overflow-y: auto`）。
 - 严格按 [`taxonomy.md`](./taxonomy.md) 的 **2 篇指南 + 6 大元素分类** 分组，每行高度 `32px`，左侧显示组件名（如 `Button`），右侧以弱化等宽小字右对齐显示标签名（如 `v-button`）。
-- **单一数据源驱动**：整个站点的导航项与元素元数据由统一的注册清单驱动，后续新增 Batch 2 / Batch 3 组件只需往清单增加一条配置即可自动挂载路由与导航。
+- **CEM 构建期同源驱动（零手写漂移）**：`npm run build` 通过 `scripts/cem.js`（TypeScript AST + 实测包体积）自动生成 `scripts/server/public/cem-data.js`，`registry.js` 直接由 `cem-data.js` 派生各元素专页的实测 Gzip 徽标、导入路径、`observedAttributes`、`::part()` / `exportparts` / `<slot>` 与 `CustomEvent` 速查表；同时 `scripts/server.js` 静态暴露 `/llms.txt` 与 `/custom-elements.json` 供外部工具与 AI Agent 消费。
 
 ---
 
