@@ -5,6 +5,7 @@ const path = require('path');
 const zlib = require('zlib');
 const ts = require('typescript');
 const esbuild = require('esbuild');
+const { getBlueprintsSource } = require('./blueprints-source');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const ELEMENT_DIR = path.join(ROOT_DIR, 'element');
@@ -1651,10 +1652,13 @@ async function generateCEM(options = {}) {
     const treeCEM = buildPackageCEM('tree');
     const graphCEM = buildPackageCEM('graph');
 
-    // 6. Generate llms.txt (High Signal-to-Noise AI Coding Agent Reference)
-    const llmsTxt = buildLlmsTxt(elementsByTag, designTokens, packageSizes);
+    // 6. Build & Validate Domain Composition Blueprints (blueprints.json)
+    const blueprintsManifest = buildBlueprintsManifest(elementsByTag, packageSizes);
 
-    // 7. Generate TypeScript HTMLElementTagNameMap & JSX IntrinsicElements .d.ts files
+    // 7. Generate llms.txt (High Signal-to-Noise AI Coding Agent Reference)
+    const llmsTxt = buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManifest);
+
+    // 8. Generate TypeScript HTMLElementTagNameMap & JSX IntrinsicElements .d.ts files
     const primitivesJsxDts = buildPackageJsxDts('primitives', 'UiPrimitives', elementsByTag);
     const treeJsxDts = buildPackageJsxDts('tree', 'UiTree', elementsByTag);
     const graphJsxDts = buildPackageJsxDts('graph', 'UiGraph', elementsByTag);
@@ -1667,16 +1671,29 @@ async function generateCEM(options = {}) {
         '',
     ].join('\n');
 
-    // 8. Generate scripts/server/public/cem-data.js for Preview Site single-source linkage
-    const previewCemDataJs = buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes);
+    // 9. Generate scripts/server/public/cem-data.js for Preview Site single-source linkage
+    const previewCemDataJs = buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes, blueprintsManifest);
+
+    const rootCEMJson = JSON.stringify(rootCEM, null, 2) + '\n';
+    const blueprintsJson = JSON.stringify(blueprintsManifest, null, 2) + '\n';
 
     if (writeFiles) {
         fs.writeFileSync(path.join(ELEMENT_DIR, 'primitives/custom-elements.json'), JSON.stringify(primitivesCEM, null, 2) + '\n');
         fs.writeFileSync(path.join(ELEMENT_DIR, 'tree/custom-elements.json'), JSON.stringify(treeCEM, null, 2) + '\n');
         fs.writeFileSync(path.join(ELEMENT_DIR, 'graph/custom-elements.json'), JSON.stringify(graphCEM, null, 2) + '\n');
-        fs.writeFileSync(path.join(ROOT_DIR, 'custom-elements.json'), JSON.stringify(rootCEM, null, 2) + '\n');
+        fs.writeFileSync(path.join(ROOT_DIR, 'custom-elements.json'), rootCEMJson);
+        fs.writeFileSync(path.join(ROOT_DIR, 'blueprints.json'), blueprintsJson);
 
         fs.writeFileSync(path.join(ROOT_DIR, 'llms.txt'), llmsTxt);
+
+        // Synchronize self-contained contract snapshots into @itharbors/ui-cli (element/cli/data/)
+        const cliDataDir = path.join(ELEMENT_DIR, 'cli/data');
+        if (fs.existsSync(path.join(ELEMENT_DIR, 'cli')) || fs.existsSync(cliDataDir)) {
+            fs.mkdirSync(cliDataDir, { recursive: true });
+            fs.writeFileSync(path.join(cliDataDir, 'custom-elements.json'), rootCEMJson);
+            fs.writeFileSync(path.join(cliDataDir, 'blueprints.json'), blueprintsJson);
+            fs.writeFileSync(path.join(cliDataDir, 'llms.txt'), llmsTxt);
+        }
 
         fs.writeFileSync(path.join(ELEMENT_DIR, 'primitives/custom-elements-jsx.d.ts'), primitivesJsxDts);
         fs.writeFileSync(path.join(ELEMENT_DIR, 'tree/custom-elements-jsx.d.ts'), treeJsxDts);
@@ -1697,7 +1714,7 @@ async function generateCEM(options = {}) {
 
         fs.writeFileSync(path.join(ROOT_DIR, 'scripts/server/public/cem-data.js'), previewCemDataJs);
         console.log(
-            `[cem] Generated CEM v2.1.0 (15 elements, ${designTokens.length} --ui-* tokens), llms.txt, JSX .d.ts, and preview cem-data.js`,
+            `[cem] Generated CEM v2.1.0 (15 elements, ${designTokens.length} --ui-* tokens, ${blueprintsManifest.blueprints.length} blueprints), llms.txt, JSX .d.ts, preview cem-data.js & CLI snapshots`,
         );
     }
 
@@ -1709,6 +1726,7 @@ async function generateCEM(options = {}) {
         elementsByTag,
         designTokens,
         packageSizes,
+        blueprintsManifest,
         llmsTxt,
         primitivesJsxDts,
         treeJsxDts,
@@ -1873,12 +1891,69 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     return lines.join('\n');
 }
 
-function buildLlmsTxt(elementsByTag, designTokens, packageSizes) {
+function buildBlueprintsManifest(elementsByTag, packageSizes) {
+    const validTags = new Set(TAG_ORDER);
+    const rawBlueprints = getBlueprintsSource();
+    const seenIds = new Set();
+
+    const blueprints = rawBlueprints.map((bp) => {
+        if (!bp.id || seenIds.has(bp.id)) {
+            throw new Error(`Invalid or duplicate blueprint id: "${bp.id}"`);
+        }
+        seenIds.add(bp.id);
+
+        for (const tag of bp.elements || []) {
+            if (!validTags.has(tag)) {
+                throw new Error(`Blueprint "${bp.id}" references unregistered custom element "<${tag}>"`);
+            }
+        }
+
+        // Also scan HTML/JS template code for any <v-*> tag occurrences to prevent fictional elements
+        const codeTagMatches = bp.code ? Array.from(bp.code.matchAll(/<(v-[a-z][a-z0-9-]*)\b/g)).map((m) => m[1]) : [];
+        for (const tag of codeTagMatches) {
+            if (tag === 'v-tag') continue;
+            if (!validTags.has(tag)) {
+                throw new Error(`Blueprint "${bp.id}" code template uses fictional tag "<${tag}>"`);
+            }
+        }
+
+        // Estimate combined net Gzip footprint of core + distinct engine/primitive bundles used
+        let gzipSum = parseFloat(packageSizes.core.ownGzipKB || '3.49');
+        const countedBundles = new Set();
+        for (const tag of bp.elements) {
+            const el = elementsByTag[tag];
+            if (!el) continue;
+            const bKey = el.pkgFolder === 'primitives' ? `prim:${el.id}` : el.pkgFolder;
+            if (!countedBundles.has(bKey)) {
+                countedBundles.add(bKey);
+                gzipSum += parseFloat(el.bundleSize.ownGzipKB || '0');
+                if (tag === 'v-select' && !countedBundles.has('prim:popup')) {
+                    countedBundles.add('prim:popup');
+                    gzipSum += parseFloat(elementsByTag['v-popup'].bundleSize.ownGzipKB || '0');
+                }
+            }
+        }
+
+        return {
+            ...bp,
+            estimatedGzipKB: gzipSum.toFixed(2),
+        };
+    });
+
+    return {
+        schemaVersion: '1.0.0',
+        package: '@itharbors/ui',
+        totalBlueprints: blueprints.length,
+        blueprints,
+    };
+}
+
+function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManifest) {
     const lines = [
         '# @itharbors/ui — Machine-Readable Web Components Contract (llms.txt)',
         '',
         '> Zero-dependency, framework-agnostic, Skeleton-first ("Frame for UI, Skin by Consumer") native Web Components (`<v-*>`) UI primitives, pluggable pure-CSS themes, 100k-node virtualized tree (`<v-tree>`), and 3-layer hybrid Canvas/SVG/Shadow-DOM node graph (`<v-graph>`).',
-        '> Generated automatically from TypeScript AST & built bundles via `scripts/cem.js` (Custom Elements Manifest v2.1.0 companion).',
+        '> Generated automatically from TypeScript AST & built bundles via `scripts/cem.js` (Custom Elements Manifest v2.1.0 & `blueprints.json` companion).',
         '',
         '## 1. Packages & Measured Gzip Footprint',
         '',
@@ -1887,6 +1962,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes) {
         `- \`@itharbors/ui-tree\`: \`${packageSizes.tree.ownGzipKB} KB gzip\` (budget <= ${packageSizes.tree.budgetGzipKB} KB) — \`<v-tree>\`, \`<v-tree-item>\` virtualized tree view.`,
         `- \`@itharbors/ui-graph\`: \`${packageSizes.graph.ownGzipKB} KB gzip\` (budget <= ${packageSizes.graph.budgetGzipKB} KB) — \`<v-graph>\`, \`<v-graph-node>\`, \`<v-graph-node-param>\`, plus \`flow-chart\` (\`${packageSizes.graph.presets['flow-chart'].ownGzipKB} KB\`) & \`class-diagram\` (\`${packageSizes.graph.presets['class-diagram'].ownGzipKB} KB\`) presets.`,
         `- \`@itharbors/ui-themes\`:${packageSizes.themes ? ` \`${packageSizes.themes.ownGzipKB} KB gzip\` helper ESM (budget <= ${packageSizes.themes.budgetGzipKB} KB) —` : ''} Pluggable pure-CSS \`@layer\` skins (\`modern.css\`, \`cyber.css\`, \`ide.css\`, and dynamic switcher \`skins.css\`).`,
+        '- `@itharbors/ui-cli` (`itharbors-ui`): Zero-dependency Agent-Ready CLI (`search`, `component`, `tokens`, `themes`, `blueprint`, `build`, `init`, `manifest`) & local `stdio` MCP Server (`itharbors-ui mcp`).',
         '',
         '## 2. Critical AI & Consumer Guardrails',
         '',
@@ -1988,15 +2064,32 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes) {
         lines.push('');
     }
 
+    if (blueprintsManifest && Array.isArray(blueprintsManifest.blueprints)) {
+        lines.push('## 5. IDE & Visual Editor Composition Blueprints (`blueprints.json`)');
+        lines.push('');
+        lines.push('> Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.');
+        lines.push('');
+        for (const bp of blueprintsManifest.blueprints) {
+            lines.push(`### \`${bp.id}\` — ${bp.title} (${bp.titleZh})`);
+            lines.push(`- **Recommended Skin**: \`${bp.recommendedSkin}\` | **Combined Net Gzip**: \`~${bp.estimatedGzipKB} KB\` | **Packages**: ${bp.packages.map((p) => `\`${p}\``).join(', ')}`);
+            lines.push(`- **Elements**: ${bp.elements.map((e) => `\`<${e}>\``).join(', ')}`);
+            lines.push(`- **Summary**: ${bp.summary}`);
+            lines.push(`- **Key Guardrails**: ${bp.guardrails.join(' ')}`);
+            lines.push('');
+        }
+    }
+
     return lines.join('\n');
 }
 
-function buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes) {
+function buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes, blueprintsManifest) {
     const elementsById = {};
     for (const tag of TAG_ORDER) {
         const el = elementsByTag[tag];
         elementsById[el.id] = el;
     }
+
+    const blueprintsList = blueprintsManifest ? blueprintsManifest.blueprints : [];
 
     return [
         "'use strict';",
@@ -2011,6 +2104,8 @@ function buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes) {
         `export const CEM_ELEMENTS_BY_TAG = ${JSON.stringify(elementsByTag, null, 4)};`,
         '',
         `export const CEM_ELEMENTS = ${JSON.stringify(elementsById, null, 4)};`,
+        '',
+        `export const CEM_BLUEPRINTS = ${JSON.stringify(blueprintsList, null, 4)};`,
         '',
     ].join('\n');
 }

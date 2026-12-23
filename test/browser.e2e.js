@@ -670,4 +670,220 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
 
         await page.close();
     });
+
+    it('6. IDE/编辑器领域组合蓝图（/blueprints.json 契约 + 全部 5 套 #/blueprints/<id> 真机交互舞台与 IDE 皮肤零报错验证）', async () => {
+        const page = await context.newPage();
+        const pageErrors = [];
+        const consoleErrors = [];
+        const badResponses = [];
+
+        page.on('pageerror', (err) => pageErrors.push(err.message));
+        page.on('console', (msg) => {
+            if (msg.type() === 'error') consoleErrors.push(msg.text());
+        });
+        page.on('response', (res) => {
+            if (res.status() >= 400 && !res.url().endsWith('/favicon.ico')) {
+                badResponses.push(`${res.status()} ${res.url()}`);
+            }
+        });
+
+        // 1) Check /blueprints.json HTTP endpoint
+        const bpRes = await page.request.get(`${baseUrl}/blueprints.json`);
+        assert.strictEqual(bpRes.status(), 200);
+        const bpDoc = await bpRes.json();
+        assert.strictEqual(bpDoc.totalBlueprints, 5);
+        assert.deepStrictEqual(
+            bpDoc.blueprints.map((b) => b.id),
+            [
+                'ide-workbench-shell',
+                'property-inspector',
+                'tree-graph-sync',
+                'floating-command-toolbar',
+                'schema-flow-builder',
+            ],
+        );
+
+        // 2) Visit #/blueprints overview and switch to IDE skin
+        await page.goto(`${baseUrl}/#/blueprints`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('.bp-card');
+        const cardCount = await page.locator('.bp-card').count();
+        assert.strictEqual(cardCount, 5);
+
+        await page.click('.skin-seg [data-skin="ide"]');
+        await page.click('#theme-dark');
+
+        // 3) Blueprint 1: #/blueprints/ide-workbench-shell (3-column Tree + Graph + Inspector linkage)
+        await page.evaluate(() => {
+            window.location.hash = '#/blueprints/ide-workbench-shell';
+        });
+        await page.waitForSelector('#bp-ide-graph');
+        await page.waitForTimeout(100);
+
+        await page.click('#bp-ide-add');
+        await page.waitForTimeout(60);
+        const ideCheck = await page.evaluate(async () => {
+            const graph = document.querySelector('#bp-ide-graph');
+            const tree = document.querySelector('#bp-ide-tree');
+            const titleInput = document.querySelector('#bp-ide-title');
+            titleInput.value = 'Custom Bloom Stage';
+            titleInput.dispatchEvent(new CustomEvent('input', { detail: { value: 'Custom Bloom Stage' } }));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const snap = graph.exportGraph();
+            return {
+                nodeCount: Object.keys(snap.nodes).length,
+                activeIdText: document.querySelector('#bp-ide-node-id')?.textContent,
+                updatedNodeTitle: snap.nodes.pass_4?.details?.title,
+                treeSelected: tree.getSelectedIds(),
+            };
+        });
+        assert.strictEqual(ideCheck.nodeCount, 4);
+        assert.strictEqual(ideCheck.activeIdText, 'pass_4');
+        assert.strictEqual(ideCheck.updatedNodeTitle, 'Custom Bloom Stage');
+        assert.deepStrictEqual(ideCheck.treeSelected, ['pass_4']);
+
+        // 4) Blueprint 2: #/blueprints/property-inspector (validation [invalid] + numeric transform sync)
+        await page.evaluate(() => {
+            window.location.hash = '#/blueprints/property-inspector';
+        });
+        await page.waitForSelector('#bp-insp-panel');
+
+        const inspCheck = await page.evaluate(() => {
+            const idInput = document.querySelector('#bp-prop-id');
+            const wNum = document.querySelector('#bp-prop-w');
+            const box = document.querySelector('#bp-insp-box');
+
+            // Trigger invalid identifier
+            idInput.value = '99 bad id';
+            idInput.dispatchEvent(new CustomEvent('input', { detail: { value: '99 bad id' } }));
+            const reflectedInvalid = idInput.hasAttribute('invalid');
+
+            // Restore valid identifier & update width
+            idInput.value = 'mesh_actor';
+            idInput.dispatchEvent(new CustomEvent('input', { detail: { value: 'mesh_actor' } }));
+            wNum.value = 212;
+            wNum.dispatchEvent(new CustomEvent('input', { detail: { value: 212 } }));
+
+            return {
+                reflectedInvalid,
+                clearedInvalid: !idInput.hasAttribute('invalid'),
+                boxText: box.textContent,
+                boxWidth: box.style.width,
+            };
+        });
+        assert.strictEqual(inspCheck.reflectedInvalid, true);
+        assert.strictEqual(inspCheck.clearedInvalid, true);
+        assert.strictEqual(inspCheck.boxText, 'mesh_actor');
+        assert.strictEqual(inspCheck.boxWidth, '212px');
+
+        // 5) Blueprint 3: #/blueprints/tree-graph-sync (filter + bidirectional add/select)
+        await page.evaluate(() => {
+            window.location.hash = '#/blueprints/tree-graph-sync';
+        });
+        await page.waitForSelector('#bp-sync-graph');
+        await page.waitForTimeout(80);
+        await page.click('#bp-sync-add');
+        await page.waitForTimeout(60);
+
+        const syncCheck = await page.evaluate(() => {
+            const tree = document.querySelector('#bp-sync-tree');
+            const graph = document.querySelector('#bp-sync-graph');
+            const search = document.querySelector('#bp-sync-search');
+            const countAfterAdd = Object.keys(graph.exportGraph().nodes).length;
+
+            search.value = 'Schema';
+            search.dispatchEvent(new CustomEvent('input', { detail: { value: 'Schema' } }));
+            const filteredVisibleLen = tree.getProperty('list').length;
+            return {
+                countAfterAdd,
+                filteredVisibleLen,
+            };
+        });
+        assert.strictEqual(syncCheck.countAfterAdd, 5);
+        assert.strictEqual(syncCheck.filteredVisibleLen, 1);
+
+        // 6) Blueprint 4: #/blueprints/floating-command-toolbar (Top-Layer escape + search filter + action click)
+        await page.evaluate(() => {
+            window.location.hash = '#/blueprints/floating-command-toolbar';
+        });
+        await page.waitForSelector('#bp-cmd-popup');
+        await page.waitForTimeout(60);
+
+        const cmdCheck = await page.evaluate(() => {
+            const clipRect = document.querySelector('#bp-cmd-clip-box').getBoundingClientRect();
+            const popupEl = document.querySelector('#bp-cmd-popup');
+            const popupPart = popupEl.shadowRoot.querySelector('[part="popup"]');
+            const panelRect = document.querySelector('#bp-cmd-panel').getBoundingClientRect();
+
+            const search = document.querySelector('#bp-cmd-search');
+            search.value = 'Format';
+            search.dispatchEvent(new CustomEvent('input', { detail: { value: 'Format' } }));
+
+            const items = document.querySelectorAll('#bp-cmd-items v-button');
+            const filteredCount = items.length;
+            items[0]?.click();
+
+            return {
+                isTopLayerOpen: popupPart.matches(':popover-open'),
+                escapedOverflowClip: panelRect.bottom > clipRect.bottom + 30,
+                filteredCount,
+                lastExecuted: document.querySelector('#bp-cmd-last').textContent,
+            };
+        });
+        assert.strictEqual(cmdCheck.isTopLayerOpen, true);
+        assert.strictEqual(cmdCheck.escapedOverflowClip, true);
+        assert.strictEqual(cmdCheck.filteredCount, 1);
+        assert.strictEqual(cmdCheck.lastExecuted, 'Last: format-json');
+
+        // 7) Blueprint 5: #/blueprints/schema-flow-builder (preset switch + JSON export/import loop)
+        await page.evaluate(() => {
+            window.location.hash = '#/blueprints/schema-flow-builder';
+        });
+        await page.waitForSelector('#bp-flow-graph');
+        await page.waitForTimeout(80);
+        await page.click('#bp-flow-add');
+        await page.waitForTimeout(60);
+
+        const flowCheck = await page.evaluate(() => {
+            const graph = document.querySelector('#bp-flow-graph');
+            const jsonArea = document.querySelector('#bp-flow-json');
+            const parsedAfterAdd = JSON.parse(jsonArea.value);
+            const flowNodeCount = Object.keys(parsedAfterAdd.nodes).length;
+
+            // Mutate JSON directly and click Import JSON to verify full round-trip serialization
+            parsedAfterAdd.nodes.custom_roundtrip = {
+                type: 'node',
+                position: { x: 120, y: 140 },
+                details: { label: 'Roundtrip Imported Step' },
+            };
+            jsonArea.value = JSON.stringify(parsedAfterAdd, null, 2);
+            document.querySelector('#bp-flow-import').click();
+
+            const afterImportCount = Object.keys(graph.exportGraph().nodes).length;
+
+            // Switch to class-diagram preset
+            const presetSel = document.querySelector('#bp-flow-preset');
+            presetSel.value = 'class-diagram';
+            presetSel.dispatchEvent(new CustomEvent('change', { detail: { value: 'class-diagram' } }));
+            const umlCount = Object.keys(graph.exportGraph().nodes).length;
+
+            return {
+                flowNodeCount,
+                afterImportCount,
+                umlCount,
+                graphType: graph.getAttribute('type'),
+            };
+        });
+        assert.strictEqual(flowCheck.flowNodeCount, 4);
+        assert.strictEqual(flowCheck.afterImportCount, 5);
+        assert.strictEqual(flowCheck.graphType, 'class-diagram');
+        assert.strictEqual(flowCheck.umlCount, 2);
+
+        // Restore Light theme and verify zero runtime/console/network errors across all 5 blueprints
+        await page.click('#theme-light');
+        assert.deepStrictEqual(pageErrors, [], `Unexpected pageerror in Blueprints E2E: ${pageErrors.join('; ')}`);
+        assert.deepStrictEqual(consoleErrors, [], `Unexpected console.error in Blueprints E2E: ${consoleErrors.join('; ')}`);
+        assert.deepStrictEqual(badResponses, [], `Failed HTTP responses in Blueprints E2E: ${badResponses.join('; ')}`);
+
+        await page.close();
+    });
 });

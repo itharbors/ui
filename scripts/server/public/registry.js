@@ -1,6 +1,7 @@
 'use strict';
 
 import {
+    CEM_BLUEPRINTS,
     CEM_ELEMENTS,
     CEM_ELEMENTS_BY_TAG,
     CEM_PACKAGE_SIZES,
@@ -9,6 +10,7 @@ import {
 } from './cem-data.js';
 
 export {
+    CEM_BLUEPRINTS,
     CEM_ELEMENTS,
     CEM_ELEMENTS_BY_TAG,
     CEM_PACKAGE_SIZES,
@@ -16,12 +18,45 @@ export {
     CEM_TOKENS,
 };
 
+const BLUEPRINT_SHORT_NAV = {
+    'ide-workbench-shell': { navTitle: 'IDE Workbench', badge: '3-pane' },
+    'property-inspector': { navTitle: 'Property Inspector', badge: 'scrub' },
+    'tree-graph-sync': { navTitle: 'Tree ↔ Graph Sync', badge: 'sync' },
+    'floating-command-toolbar': { navTitle: 'Command Toolbar', badge: 'popup' },
+    'schema-flow-builder': { navTitle: 'Schema Flow Builder', badge: 'json' },
+};
+
+export const BLUEPRINTS = Object.fromEntries(
+    CEM_BLUEPRINTS.map((bp) => [bp.id, bp]),
+);
+
 export const NAV_GROUPS = [
     {
         label: 'FOUNDATIONS',
         items: [
             { route: '/overview', title: 'Overview & Taxonomy', tag: '', keywords: 'overview taxonomy nodes elements focus cem llms 规范 分类 焦点' },
             { route: '/styling', title: 'Styling & Tokens', tag: '', keywords: 'styling tokens css part theme modern cyber ide 样式 令牌 换肤' },
+        ],
+    },
+    {
+        label: 'BLUEPRINTS',
+        items: [
+            {
+                route: '/blueprints',
+                title: 'All Blueprints',
+                tag: `${CEM_BLUEPRINTS.length} kits`,
+                keywords: 'blueprints templates compositions ide inspector command workflow 蓝图 组合 样板 工作台',
+            },
+            ...CEM_BLUEPRINTS.map((bp) => {
+                const shortMeta = BLUEPRINT_SHORT_NAV[bp.id] || { navTitle: bp.title, badge: bp.recommendedSkin };
+                return {
+                    id: bp.id,
+                    route: `/blueprints/${bp.id}`,
+                    title: shortMeta.navTitle,
+                    tag: shortMeta.badge,
+                    keywords: `${bp.id} ${bp.title} ${bp.titleZh} ${(bp.keywords || []).join(' ')}`,
+                };
+            }),
         ],
     },
     {

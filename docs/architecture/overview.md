@@ -11,24 +11,26 @@
 
 ---
 
-## 2. 仓库分层与分包拓扑（方案 A：分层组包 + 按需子路径 + 可插拔纯 CSS 主题包）
+## 2. 仓库分层与分包拓扑（方案 A：分层组包 + 按需子路径 + 可插拔纯 CSS 主题包 + 零依赖 Agent CLI/MCP）
 
-为平衡 20+ 通用组件的工程维护成本、视觉皮肤解耦与业务侧极致包体积诉求，仓库采用五子包拓扑：
+为平衡通用组件的工程维护成本、视觉皮肤解耦、业务侧极致包体积诉求与 AI Coding Agent 开箱消费体验，仓库采用六子包拓扑：
 
 ```mermaid
 flowchart TD
-    Root["@itharbors/ui (根工作区编排 + CEM/llms.txt/JSX 生成器)"]
+    Root["@itharbors/ui (根工作区编排 + CEM/blueprints.json/llms.txt/JSX 生成器)"]
     Core["@itharbors/ui-core (element/core: 微内核底座 <= 3.5KB gzip + theme.css)"]
     Primitives["@itharbors/ui-primitives (element/primitives: 通用 UI 骨架集，支持子路径与 ./pure)"]
     Themes["@itharbors/ui-themes (element/themes: 零依赖纯 CSS @layer 主题包 modern/cyber/ide)"]
     Tree["@itharbors/ui-tree (element/tree: 虚拟滚动树独立重组件)"]
     Graph["@itharbors/ui-graph (element/graph: 三层混合节点画布独立重组件)"]
+    Cli["@itharbors/ui-cli (element/cli: 零依赖 itharbors-ui CLI + stdio MCP Server)"]
 
     Root --> Core
     Root --> Primitives
     Root --> Themes
     Root --> Tree
     Root --> Graph
+    Root -->|"同步写入 data/ 契约快照"| Cli
     Primitives -->|"共享底座 / 零冗余按需打包"| Core
     Tree --> Core
     Graph --> Core
@@ -44,6 +46,7 @@ flowchart TD
 | `element/themes` | `@itharbors/ui-themes` | **纯 CSS `@layer` 独立导出**（`./ide.css`、`./modern.css`、`./cyber.css`、`./skins.css`）+ 轻量 `setSkin` ESM 辅助 | 零运行时依赖、零 Shadow DOM hack 的可插拔皮肤包，支持单主题直引即生效或 `data-ui-skin` 动态切换 |
 | `element/tree` | `@itharbors/ui-tree` | 独立重型组件包 + `./jsx` 类型 | `<v-tree>` / `<v-tree-item>` 十万级虚拟滚动树与大纲视图 |
 | `element/graph` | `@itharbors/ui-graph` | 独立重型组件包 + `./jsx` 类型 | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` 节点图/流程图画布引擎 |
+| `element/cli` | `@itharbors/ui-cli` | **零外部依赖 Node CLI（`itharbors-ui`）+ 本地 `stdio` MCP Server** + 自包含 `data/` 契约快照 | 跨组件/令牌/皮肤/蓝图双语检索（`search`）、组件契约查询（`component`）、自然语言组合套件生成（`build`）、`AGENTS.md` 受管护栏幂等注入（`init`）与 MCP JSON-RPC 2.0 服务端（`mcp`） |
 
 > - 关于节点分类、元素 6 大分类、焦点/键盘行为矩阵及官方展示站规范，请参见 **[节点分类、元素分类与交互行为规范](./taxonomy.md)**。
 > - 关于样式定制通道与包体积红线预算的详细约束，请参见 **[开放样式定制契约与包体控制规范](./styling-contract.md)**。
@@ -74,14 +77,16 @@ element/<pkg>/
 ## 4. 构建、契约生成、预览与多层测试管线
 
 1. **Workspace 拓扑构建与 AST 契约同源生成（`npm run build` -> `scripts/build.js` + `scripts/cem.js`）**
-   - 基于根仓库 `npm workspaces` 本地链接各子包依赖（`element/*`），按依赖拓扑顺序（先 `core`，后 `graph`、`primitives`、`themes`、`tree`）执行编译、内联模板压缩与 Gzip 预算门禁校验。
-   - 拓扑构建末尾自动调用 `scripts/cem.js`（直接复用根 `typescript` Compiler API，零第三方 AST 分析包），从全仓源码与实测构建产物同源生成：
+   - 基于根仓库 `npm workspaces` 本地链接各子包依赖（`element/*`），按依赖拓扑顺序（`cli`、`core`、`graph`、`primitives`、`themes`、`tree`）执行编译、内联模板压缩与 Gzip 预算门禁校验。
+   - 拓扑构建末尾自动调用 `scripts/cem.js`（直接复用根 `typescript` Compiler API 与 `scripts/blueprints-source.js`，零第三方 AST 分析包），从全仓源码与实测构建产物同源生成：
      - **Custom Elements Manifest v2.1.0**：`element/{primitives,tree,graph}/custom-elements.json` 及根聚合 `custom-elements.json`（覆盖全部 15 个 `<v-*>` 自定义元素与 30 个 `--ui-*` 令牌）；
-     - **AI 契约速查 `llms.txt`**：置于仓库根目录，供 AI Coding Agents 单次读取完整契约；
+     - **IDE / 编辑器领域组合蓝图契约 `blueprints.json`**：内置 5 套仅引用真实 `<v-*>` 元素的可运行组合样板（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`）；
+     - **AI 契约速查 `llms.txt`**：置于仓库根目录，聚合全部 15 个元素、30 个设计令牌、护栏规则与 5 套领域蓝图索引；
+     - **CLI 自包含契约快照 `element/cli/data/`**：自动将最新 `custom-elements.json`、`blueprints.json` 与 `llms.txt` 字节级同步写入 `element/cli/data/`，保障 `@itharbors/ui-cli` 独立发布安装后零外部路径依赖（同时运行时优先感知目标业务项目 `node_modules/@itharbors/ui-*` 本地版本的 `custom-elements.json`）；
      - **TypeScript & React 19 JSX 类型声明**：`element/{primitives,tree,graph}/custom-elements-jsx.d.ts` 及根 `custom-elements-jsx.d.ts`（扩展 `HTMLElementTagNameMap`、`JSX.IntrinsicElements` 与 `React.JSX.IntrinsicElements`）；
-     - **预览站同源数据模块**：`scripts/server/public/cem-data.js`，驱动 `registry.js` 消除手写元数据与体积漂移。
+     - **预览站同源数据模块**：`scripts/server/public/cem-data.js`，驱动 `registry.js` 与 `blueprints-page.js` 消除手写元数据与体积漂移。
 2. **交互预览工作台（`npm run server` -> `scripts/server.js`）**
-   - 启动本地 Express 静态服务（默认端口 `4000`），挂载设计系统工作台（`/`）、机器可读契约端点（`/llms.txt`、`/custom-elements.json`、`/<pkg>/custom-elements.json`）及各子包 bundle/example 路由。
+   - 启动本地 Express 静态服务（默认端口 `4000`），挂载设计系统工作台（`/`，含 `#/blueprints` 实时可交互蓝图舞台）、机器可读契约端点（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`、`/<pkg>/custom-elements.json`）及各子包 bundle/example 路由。
 3. **双层自动化测试与 CI 门禁（`npm test` + `npm run test:browser` -> `npm run ci`）**
-   - **Mocha 单元与契约同步测试（`npm test` -> `scripts/test.js`）**：运行 `element/*/test/**/*.spec.js` 与 `test/cem.spec.js`，校验组件逻辑、SSR 导入安全、CEM 与源码 15 个元素 100% 同步及严格 TSX 类型编译。
-   - **真实浏览器渲染与无障碍门禁（`npm run test:browser` -> `scripts/test-browser.js` + `test/browser.e2e.js`）**：基于 `playwright-core` 驱动无头 Chromium，实测 Shadow DOM 四层样式与 `@itharbors/ui-themes` `getComputedStyle`、硬件 `Tab` 单次焦点停靠、Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池与 `<v-graph>` 三层渲染及 `bubbles: false` 隔离。
+   - **Mocha 单元与契约同步测试（`npm test` -> `scripts/test.js`）**：运行 `element/*/test/**/*.spec.js`（含 `@itharbors/ui-cli` 全子命令、`init` 幂等标记块更新与真实 `stdio` MCP 子进程握手测试）与 `test/cem.spec.js`，校验组件逻辑、SSR 导入安全、CEM/Blueprints/CLI 快照 100% 同步及严格 TSX 类型编译。
+   - **真实浏览器渲染与无障碍门禁（`npm run test:browser` -> `scripts/test-browser.js` + `test/browser.e2e.js`）**：基于 `playwright-core` 驱动无头 Chromium，实测 Shadow DOM 四层样式与 `@itharbors/ui-themes` `getComputedStyle`、硬件 `Tab` 单次焦点停靠、Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池、`<v-graph>` 三层渲染及 `bubbles: false` 隔离，以及全部 5 套 `#/blueprints/<id>` 实时联动交互与 `IDE` 皮肤切换零报错。

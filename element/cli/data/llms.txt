@@ -1,0 +1,256 @@
+# @itharbors/ui — Machine-Readable Web Components Contract (llms.txt)
+
+> Zero-dependency, framework-agnostic, Skeleton-first ("Frame for UI, Skin by Consumer") native Web Components (`<v-*>`) UI primitives, pluggable pure-CSS themes, 100k-node virtualized tree (`<v-tree>`), and 3-layer hybrid Canvas/SVG/Shadow-DOM node graph (`<v-graph>`).
+> Generated automatically from TypeScript AST & built bundles via `scripts/cem.js` (Custom Elements Manifest v2.1.0 & `blueprints.json` companion).
+
+## 1. Packages & Measured Gzip Footprint
+
+- `@itharbors/ui-core`: `3.49 KB gzip` (budget <= 3.50 KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static `@itharbors/ui-core/theme.css` (SSR zero-FOUC).
+- `@itharbors/ui-primitives`: `8.46 KB gzip` all 10 primitives (budget <= 10.00 KB) — Subpath auto-register (`@itharbors/ui-primitives/<name>`) & 100% tree-shakeable pure classes (`@itharbors/ui-primitives/pure`).
+- `@itharbors/ui-tree`: `6.06 KB gzip` (budget <= 7.00 KB) — `<v-tree>`, `<v-tree-item>` virtualized tree view.
+- `@itharbors/ui-graph`: `15.24 KB gzip` (budget <= 16.50 KB) — `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>`, plus `flow-chart` (`15.67 KB`) & `class-diagram` (`16.42 KB`) presets.
+- `@itharbors/ui-themes`: `0.59 KB gzip` helper ESM (budget <= 1.50 KB) — Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, `ide.css`, and dynamic switcher `skins.css`).
+- `@itharbors/ui-cli` (`itharbors-ui`): Zero-dependency Agent-Ready CLI (`search`, `component`, `tokens`, `themes`, `blueprint`, `build`, `init`, `manifest`) & local `stdio` MCP Server (`itharbors-ui mcp`).
+
+## 2. Critical AI & Consumer Guardrails
+
+1. **NEVER pierce Shadow DOM**: Selectors like `v-button div`, `v-input input`, or `/deep/` fail 100%. Use the **4-Layer Open Styling Contract**:
+   - **Layer 1 (`--ui-*` CSS Tokens)**: Override tokens on `:root`, `[data-ui-theme="dark"]`, or container/host elements; toggle dark mode via `setTheme("light" | "dark")` or pre-load `@itharbors/ui-core/theme.css`.
+   - **Layer 2 (`::part()` + `exportparts` + Host Reflected States)**: Style exposed parts (`v-button::part(base)`, `v-input[focused]::part(base)`, `v-select[open]::part(trigger)`, `v-switch[checked]::part(track)`). Or drop in `@itharbors/ui-themes/ide.css` (`modern.css` / `cyber.css`) or `@itharbors/ui-themes/skins.css` with `data-ui-skin="modern|cyber|ide"`.
+   - **Layer 3 (`<slot>` & Declarative Templates)**: Project `slot="prefix|suffix|header|footer|anchor"`, `<v-select>` `<option>` children, `<v-tree>` `<v-tree-item>` template + `registerUpdateItem`, or `<v-graph>` `registerNode` / `registerLine`.
+   - **Layer 4 (`registerStyle` / `registerClassStyle`)**: Call `$el.registerStyle(cssText)` or `ElementClass.registerClassStyle(cssText)` to append a `CSSStyleSheet` to `shadowRoot.adoptedStyleSheets`.
+2. **Dual-Channel Attributes vs JS Properties**:
+   - Pass scalar strings/booleans via HTML Attributes (`variant="solid"`, `color="primary"`, `disabled`, `clearable`, `selection-mode="multiple"`, `auto-delete`). NEVER `JSON.stringify` arrays/objects into HTML Attributes.
+   - Pass structured data & controlled values via JS Properties / Methods: `$input.value`, `$number.value`, `$select.options = [...]`, `$popup.anchorElement = el`, `$tree.setTreeData(items)`, `$graph.importGraph(data)` / `$graph.addNode(node)` / `$graph.addLine(line)`.
+3. **Event Payloads, Silent Programmatic Updates & `<v-graph>` Non-Bubbling Host Isolation**:
+   - Read payloads from `event.detail` (e.g. `e.detail.value`, `e.detail.checked`, `e.detail.selectedIds`). Programmatic property/method writes NEVER misfire user `change` / `selection-changed` events.
+   - **All `<v-graph>` events have `bubbles: false`** and are dispatched directly on the `<v-graph>` host element. Bind listeners directly with `$graph.addEventListener(...)`, never via ancestor delegation.
+   - **Controlled Intent Events**: `<v-graph>` `node-connected` requires calling `$graph.addLine(e.detail.line)` to commit; `<v-tree draggable-items>` `item-drop` requires reordering data and calling `$tree.setTreeData(nextTree)`.
+4. **TypeScript & React 19 JSX Types**:
+   - `HTMLElementTagNameMap` and `JSX.IntrinsicElements` / `React.JSX.IntrinsicElements` are built into `@itharbors/ui-{primitives,tree,graph}` (`./jsx` or root `custom-elements-jsx.d.ts`).
+
+## 3. Design Tokens (`--ui-*` from `@itharbors/ui-core`)
+
+| CSS Custom Property | Light Default | Dark (`[data-ui-theme="dark"]`) |
+| :--- | :--- | :--- |
+| `--ui-color-bg` | `#f5f5f5` | `#1f1f1f` |
+| `--ui-color-surface` | `#ffffff` | `#2b2b2b` |
+| `--ui-color-surface-hover` | `#f0f0f0` | `#383838` |
+| `--ui-color-surface-selected` | `#e6f4ff` | `#112a45` |
+| `--ui-color-grid` | `#e0e0e0` | `#3a3a3a` |
+| `--ui-color-text` | `#262626` | `#e5e5e5` |
+| `--ui-color-text-secondary` | `#8c8c8c` | `#a3a3a3` |
+| `--ui-color-border` | `#d9d9d9` | `#434343` |
+| `--ui-color-default` | `var(--ui-color-surface)` | `var(--ui-color-surface)` |
+| `--ui-color-primary` | `#1677ff` | `#1668dc` |
+| `--ui-color-success` | `#00b578` | `#00a870` |
+| `--ui-color-danger` | `#ff3141` | `#e34d59` |
+| `--ui-color-warn` | `#ff8f1f` | `#ed7b2f` |
+| `--ui-color-default-contrast` | `var(--ui-color-text)` | `var(--ui-color-text)` |
+| `--ui-color-primary-contrast` | `#fff` | `#fff` |
+| `--ui-color-success-contrast` | `#fff` | `#fff` |
+| `--ui-color-danger-contrast` | `#fff` | `#fff` |
+| `--ui-color-warn-contrast` | `#fff` | `#fff` |
+| `--ui-color-default-line` | `var(--ui-color-border)` | `var(--ui-color-border)` |
+| `--ui-color-primary-line` | `var(--ui-color-primary)` | `var(--ui-color-primary)` |
+| `--ui-color-success-line` | `var(--ui-color-success)` | `var(--ui-color-success)` |
+| `--ui-color-danger-line` | `var(--ui-color-danger)` | `var(--ui-color-danger)` |
+| `--ui-color-warn-line` | `var(--ui-color-warn)` | `var(--ui-color-warn)` |
+| `--ui-size-line` | `24` | `24` |
+| `--ui-line-height` | `24px` | `24px` |
+| `--ui-size-font` | `12` | `12` |
+| `--ui-font-size` | `12px` | `12px` |
+| `--ui-size-radius` | `4` | `4` |
+| `--ui-radius` | `4px` | `4px` |
+| `--ui-anim-duration` | `.2s` | `.2s` |
+
+## 4. Custom Elements Reference (All 15 `<v-*>` Elements)
+
+### `<v-text>` (`TextElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Display | **Focus Model**: `Non-Focusable` | **Net Gzip**: `0.60 KB`
+- **Import**: `import '@itharbors/ui-primitives/text';` (Pure tree-shakeable: `import { TextElement, defineText } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Semantic typography skeleton mapping --ui-color-* palettes, scale sizes, font weights, monospace code framing, and single-line truncation.
+- **Attributes**: `type` ('default' | 'secondary' | 'primary' | 'success' | 'warn' | 'danger' = 'default'), `size` ('sm' | 'md' | 'lg' = 'md'), `weight` ('normal' | 'medium' | 'bold' = 'normal'), `code` (true | false = false), `truncate` (true | false = false), `disabled` (true | false = false)
+- **CSS `::part()`**: `base`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[code]`, `[truncate]`, `[disabled]`
+
+### `<v-panel>` (`PanelElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Layout | **Focus Model**: `Non-Focusable` | **Net Gzip**: `0.78 KB`
+- **Import**: `import '@itharbors/ui-primitives/panel';` (Pure tree-shakeable: `import { PanelElement, definePanel } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Three-section header/body/footer container box with auto-collapsing optional slots and padding="none" bare box mode.
+- **Attributes**: `title` (string = ''), `bordered` (true | false = false), `padding` ('none' | 'sm' | 'md' | 'lg' = 'md')
+- **CSS `::part()`**: `base`, `header`, `body`, `footer`
+- **Slots**: `header`, `(default)`, `footer`
+- **Reflected Host States**: `[bordered]`
+
+### `<v-divider>` (`DividerElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Layout | **Focus Model**: `Non-Focusable` | **Net Gzip**: `0.69 KB`
+- **Import**: `import '@itharbors/ui-primitives/divider';` (Pure tree-shakeable: `import { DividerElement, defineDivider } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Accessible separator skeleton supporting horizontal or vertical orientation, dashed wireframe lines, and embedded labels.
+- **Attributes**: `orientation` ('horizontal' | 'vertical' = 'horizontal'), `dashed` (true | false = false)
+- **CSS `::part()`**: `base`, `line-start`, `label`, `line-end`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[empty]`, `[dashed]`
+
+### `<v-button>` (`ButtonElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Action | **Focus Model**: `Host-Focusable` | **Net Gzip**: `1.43 KB`
+- **Import**: `import '@itharbors/ui-primitives/button';` (Pure tree-shakeable: `import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.
+- **Attributes**: `color` ('default' | 'primary' | 'success' | 'warn' | 'danger' = 'default'), `variant` ('hollow' | 'solid' | 'ghost' = 'hollow'), `size` ('sm' | 'md' | 'lg' = 'md'), `disabled` (true | false = false), `loading` (true | false = false), `type` ('button' | 'submit' | 'reset' = 'button')
+- **JS Properties**: `disabled: boolean`, `loading: boolean`
+- **Methods**: `click(): void`
+- **CSS `::part()`**: `base`, `spinner`, `prefix`, `label`, `suffix`
+- **Slots**: `prefix`, `(default)`, `suffix`
+- **Reflected Host States**: `[disabled]`, `[loading]`, `[active]`, `[focused]`
+- **Events**: `click` -> `MouseEvent`
+
+### `<v-input>` (`InputElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4A | **Focus Model**: `Delegated-Focus` | **Net Gzip**: `1.46 KB`
+- **Import**: `import '@itharbors/ui-primitives/input';` (Pure tree-shakeable: `import { InputElement, defineInput } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.
+- **Attributes**: `value` (string = ''), `placeholder` (string = ''), `name` (string = ''), `maxlength` (integer), `type` ('text' | 'password' | 'search' | 'url' | 'email' = 'text'), `disabled` (true | false = false), `readonly` (true | false = false), `clearable` (true | false = false), `invalid` (true | false = false)
+- **JS Properties**: `value: string`
+- **Methods**: `focus(): void`, `blur(): void`, `select(): void`, `clear(originalEvent?: Event): void`
+- **CSS `::part()`**: `base`, `prefix`, `input`, `clear`, `suffix`
+- **Slots**: `prefix`, `suffix`
+- **Reflected Host States**: `[filled]`, `[empty]`, `[focused]`, `[disabled]`, `[readonly]`, `[clearable]`, `[invalid]`
+- **Events**: `change` -> `{ value: string; originalEvent?: Event }`; `input` -> `{ value: string; originalEvent?: Event }`; `clear` -> `{}`
+
+### `<v-number>` (`NumberElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4A | **Focus Model**: `Delegated-Focus` | **Net Gzip**: `2.00 KB`
+- **Import**: `import '@itharbors/ui-primitives/number';` (Pure tree-shakeable: `import { NumberElement, defineNumber } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Numeric field with floating-point safe clamping, precision formatting, arrow stepping, and horizontal prefix scrub-dragging.
+- **Attributes**: `value` (number | null = null), `min` (number), `max` (number), `step` (number = 1), `precision` (integer = auto), `placeholder` (string = ''), `disabled` (true | false = false), `readonly` (true | false = false), `invalid` (true | false = false), `controls` (true | false = true), `scrub` (true | false = false)
+- **JS Properties**: `value: number | null`
+- **Methods**: `stepUp(): void`, `stepDown(): void`, `focus(): void`, `blur(): void`
+- **CSS `::part()`**: `base`, `prefix`, `input`, `suffix`, `stepper`, `step-up`, `step-down`
+- **Slots**: `prefix`, `suffix`
+- **Reflected Host States**: `[focused]`, `[scrubbing]`, `[disabled]`, `[readonly]`, `[invalid]`, `[scrub]`
+- **Events**: `input` -> `{ value: number | null; originalEvent?: Event }`; `change` -> `{ value: number | null; originalEvent?: Event }`
+
+### `<v-checkbox>` (`CheckboxElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `1.10 KB`
+- **Import**: `import '@itharbors/ui-primitives/checkbox';` (Pure tree-shakeable: `import { CheckboxElement, defineCheckbox } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Tri-state boolean control supporting checked, unchecked, and indeterminate states with Space activation and WAI-ARIA sync.
+- **Attributes**: `checked` (true | false = false), `indeterminate` (true | false = false), `disabled` (true | false = false), `name` (string = ''), `value` (string = 'on')
+- **JS Properties**: `checked: boolean`, `indeterminate: boolean`, `disabled: boolean`, `value: string`
+- **CSS `::part()`**: `base`, `control`, `indicator`, `label`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[checked]`, `[indeterminate]`, `[disabled]`, `[focused]`
+- **Events**: `change` -> `{ checked: boolean }`
+
+### `<v-switch>` (`SwitchElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `0.99 KB`
+- **Import**: `import '@itharbors/ui-primitives/switch';` (Pure tree-shakeable: `import { SwitchElement, defineSwitch } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Immediate binary toggle switch exposing role="switch", supporting Space and Enter activation, and reflecting [checked].
+- **Attributes**: `checked` (true | false = false), `disabled` (true | false = false), `name` (string = ''), `value` (string = 'on')
+- **JS Properties**: `checked: boolean`, `disabled: boolean`, `value: string`
+- **CSS `::part()`**: `base`, `track`, `thumb`, `label`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[checked]`, `[disabled]`, `[focused]`
+- **Events**: `change` -> `{ checked: boolean }`
+
+### `<v-popup>` (`PopupElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Overlay | **Focus Model**: `Non-Focusable` | **Net Gzip**: `1.77 KB`
+- **Import**: `import '@itharbors/ui-primitives/popup';` (Pure tree-shakeable: `import { PopupElement, definePopup } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.
+- **Attributes**: `open` (true | false = false), `placement` ('bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end' | 'left' | 'right' = 'bottom-start'), `distance` (px = 4), `skidding` (px = 0), `flip` (true | false = true), `shift` (true | false = true), `sync-width` ('none' | 'min' | 'exact' = 'none')
+- **JS Properties**: `anchorElement: { getBoundingClientRect(): RectLike; } | null`, `open: boolean`
+- **Methods**: `reposition(): PopupPositionResult | null`
+- **CSS `::part()`**: `anchor`, `popup`
+- **Slots**: `anchor`, `(default)`
+- **Reflected Host States**: `[open]`
+
+### `<v-select>` (`SelectElement`)
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `2.50 KB`
+- **Import**: `import '@itharbors/ui-primitives/select';` (Pure tree-shakeable: `import { SelectElement, defineSelect } from '@itharbors/ui-primitives/pure';`)
+- **Summary**: Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with declarative <option> parsing and full keyboard navigation.
+- **Attributes**: `value` (string = ''), `placeholder` (string = ''), `disabled` (true | false = false), `clearable` (true | false = false), `invalid` (true | false = false), `open` (true | false = false)
+- **JS Properties**: `options: SelectOption[]`, `value: string`, `open: boolean`
+- **Methods**: `setOptions(list: SelectOption[]): void`, `clear(): void`, `focus(): void`, `blur(): void`
+- **CSS `::part()`**: `base`, `trigger`, `prefix`, `value`, `clear`, `arrow`, `listbox`, `popup` (exportparts), `empty`, `option`
+- **Slots**: `prefix`, `(default)`
+- **Reflected Host States**: `[open]`, `[filled]`, `[empty]`, `[focused]`, `[disabled]`, `[clearable]`, `[invalid]`
+- **Events**: `clear` -> `{}`; `change` -> `{ value: string; option: SelectOption | null }`; `open-changed` -> `{ open: boolean }`
+
+### `<v-tree>` (`TreeElement`)
+- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.06 KB`
+- **Import**: `import '@itharbors/ui-tree';`
+- **Summary**: 100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.
+- **Attributes**: `selection-mode` ('single' | 'multiple' | 'none' = 'single'), `draggable-items` (true | false = false), `line-height` (px = 24)
+- **Methods**: `setTreeData(tree: TreeItem<T>[]): void`, `getSelectedIds(): string[]`, `getSelectedItems(): TreeItem<T>[]`, `setSelectedIds(ids: string[]): void`, `clearSelection(): void`, `toggleFold(id: string, fold?: boolean): void`, `expandTo(id: string): boolean`, `scrollToItem(id: string): boolean`, `setFilter(filter: string | ((item: TreeItem<T>) => boolean) | null): void`, `registerUpdateItem(func: ($item: TreeItemElement, data: TreeItemRenderData) => void): void`
+- **CSS `::part()`**: `base`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[draggable-items]`
+- **Events**: `selection-changed` -> `{ selectedIds: string[]; selectedItems: TreeItem<any>[] }`; `fold-changed` -> `{ id: string; item: TreeItem<any>; fold: boolean }`; `item-click` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-dblclick` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-contextmenu` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-drop` -> `{ sourceIds: string[]; targetId: string; position: DropPosition; originalEvent: DragEvent }`
+
+### `<v-tree-item>` (`TreeItemElement`)
+- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.06 KB`
+- **Import**: `import '@itharbors/ui-tree';`
+- **Summary**: Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.
+- **Attributes**: *(none — data driven via parent engine / DataManager)*
+- **JS Properties**: `root: HTMLElement | ShadowRoot`
+- **Slots**: `(default)`
+- **Reflected Host States**: `[selected]`, `[focused]`, `[disabled]`, `[custom]`, `[drop-position]`
+- **Events**: `change-fold` -> `{ elem: TreeItemElement; fold: boolean }`
+
+### `<v-graph>` (`GraphElement`)
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.24 KB`
+- **Import**: `import '@itharbors/ui-graph';`
+- **Summary**: Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.
+- **Attributes**: `type` ('default' | 'flow-chart' | 'class-diagram' | string = 'default'), `auto-delete` (true | false = false)
+- **JS Properties**: `geometryCache: GeometryCache` (readonly)
+- **Methods**: `dispatch(eventName: string, options?: CustomEventInit<T>): boolean`, `isSpacePressed(): boolean`, `convertCoordinate(x: number, y: number): { x: number; y: number; }`, `generateNode(type?: string): NodeInfo`, `addNode(node: NodeInfo, id?: string): string`, `removeNode(id: string): NodeInfo | undefined`, `setNodeDetail(id: string, details: { [key: string]: any; }): void`, `getNodeDetail(id: string): { [key: string]: any; } | ""`, `getNode(id: string): NodeInfo | undefined`, `queryNodeElement(id: string): GraphNodeElement | null`, `generateLine(type?: string, details?: { [key: string]: any; }): LineInfo`, `addLine(line: LineInfo, id?: string): string | undefined`, `removeLine(id: string): LineInfo | undefined`, `setLineDetail(id: string, details: { [key: string]: any; }): void`, `getLineDetails(id: string): "" | { [key: string]: any; }`, `getLine(id: string): LineInfo | undefined`, `queryLineElement(id: string): SVGGElement | null`, `clear(): void`, `getSelectedNodeList(): SelectNodeInfo[]`, `getSelectedLineList(): SelectLineInfo[]`, `clearAllLineSelected(): void`, `clearAllBlockSelected(): void`, `startConnect(lineType: string, nodeUUID: string, paramName?: string, paramDirection?: "input" | "output", details?: { [key: string]: any; }, pointerEvent?: MouseEvent | PointerEvent): void`, `hasConnect(): boolean`, `stopConnect(): void`, `fitView(padding?: number): void`, `focusNode(id: string): boolean`, `exportGraph(): GraphInfo`, `importGraph(data: GraphInfo): void`
+- **Reflected Host States**: `[auto-delete]`
+- **Events**: `node-unselected` -> `{ id: string; node: NodeInfo }` (bubbles: false); `node-removed` -> `{ id: string; node: NodeInfo }` (bubbles: false); `node-changed` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-unselected` -> `{ id: string; line: LineInfo }` (bubbles: false); `line-removed` -> `{ id: string; line: LineInfo }` (bubbles: false); `line-changed` -> `{ id: string; line: LineInfo }` (bubbles: false); `selection-changed` -> `{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }` (bubbles: false); `node-selected` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-selected` -> `{ id: string; line: LineInfo }` (bubbles: false); `node-connected` -> `{ line: LineInfo }` (bubbles: false); `node-added` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-added` -> `{ id: string; line: LineInfo }` (bubbles: false); `delete-requested` -> `{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }` (bubbles: false, cancelable: true); `node-position-changed` -> `{ moveList: { id: string; source: { x: number; y: number; }; target: { x: number; y: number; }; }[] }` (bubbles: false)
+
+### `<v-graph-node>` (`GraphNodeElement`)
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.24 KB`
+- **Import**: `import '@itharbors/ui-graph';`
+- **Summary**: Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.
+- **Attributes**: `node-uuid` (UUID = '')
+- **Methods**: `getHost(): Element | undefined`, `startMove(pointerEvent?: MouseEvent | PointerEvent): void`, `stopMove(): void`, `startConnect(type: string, param?: string, paramDirection?: "input" | "output", details?: { [key: string]: any; }, pointerEvent?: MouseEvent | PointerEvent): void`, `hasConnect(): boolean`, `stopConnect(): void`, `select(option: Omit<SelectNodeDetail, "target">): void`, `unselect(): void`, `clearOtherSelected(): void`, `bindDefaultParamEvent(): void`, `bindDefaultMoveEvent(): void`, `forceReloadSkin(): void`, `onUpdate(): void`
+- **CSS `::part()`**: `base`, `header`, `body`, `ports`, `text`
+- **Reflected Host States**: `[selected]`, `[moving]`
+
+### `<v-graph-node-param>` (`GraphNodeParamElement`)
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Non-Focusable` | **Net Gzip**: `15.24 KB`
+- **Import**: `import '@itharbors/ui-graph';`
+- **Summary**: Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.
+- **Attributes**: `name` (string = ''), `direction` ('input' | 'output'), `role` ('up' | 'down' | 'left' | 'right' | 'all' = 'all'), `type` (string)
+- **Slots**: `(default)`
+
+## 5. IDE & Visual Editor Composition Blueprints (`blueprints.json`)
+
+> Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.
+
+### `ide-workbench-shell` — Three-Column Web IDE Workbench (三栏 Web IDE 工作台)
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.01 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-button>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-switch>`, `<v-tree>`, `<v-graph>`
+- **Summary**: Full three-column visual IDE shell combining a left <v-tree> resource outline, a center <v-graph> node canvas with action toolbar, and a right <v-panel> property inspector synchronized via silent programmatic updates.
+- **Key Guardrails**: Bind all <v-graph> listeners (selection-changed, node-connected, node-position-changed, node-removed) directly on the <v-graph> host element because bubbles is false. Pass tree hierarchy via $tree.setTreeData(items) and graph topology via $graph.importGraph(snapshot) — never JSON.stringify objects into HTML attributes. Programmatic calls like $tree.setSelectedIds([id]) and $input.value = title update view state silently without re-firing user change events, preventing infinite sync loops. Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line).
+
+### `property-inspector` — Precision Property Inspector Panel (高精度属性检查器面板（Inspector）)
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~16.81 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-checkbox>`, `<v-switch>`, `<v-button>`
+- **Summary**: Compact editor property inspector built with <v-panel> + <v-divider> sections, <v-number scrub> horizontal axis drag-scrubbing, <v-input clearable> identifier validation ([invalid]), <v-select> blend modes, and <v-switch> / <v-checkbox> state controls.
+- **Key Guardrails**: Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot="prefix">X</span>. Read numeric changes from e.detail.value (number | null) rather than parsing string attributes. Reflect validation errors cleanly by toggling $input.toggleAttribute("invalid", !isValid) — never pierce Shadow DOM to color internal <input> borders. Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field.
+
+### `tree-graph-sync` — Bidirectional Outline Tree & Node Graph Sync (大纲树与节点画布双向联动工作台)
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~29.06 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Elements**: `<v-panel>`, `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
+- **Summary**: Synchronizes <v-tree selection-mode="multiple" draggable-items> filtering, controlled drag-reorder (item-drop), and multi-selection with <v-graph auto-delete> controlled wiring (node-connected), cascade deletion, and fitView() navigation.
+- **Key Guardrails**: Both <v-tree> item-drop and <v-graph> node-connected follow the Controlled Intent pattern: reorder external tree array and call $tree.setTreeData(nextTree), and validate/commit wires via $graph.addLine(e.detail.line). Attach <v-graph> listeners directly to the <v-graph> element (bubbles: false); never rely on event delegation from an outer wrapper. Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back.
+
+### `floating-command-toolbar` — Top-Layer Floating Command Palette & Quick Toolbar (Top-Layer 悬浮快捷命令面板)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~11.94 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-popup>`, `<v-input>`, `<v-button>`, `<v-select>`, `<v-divider>`, `<v-text>`
+- **Summary**: Escapes strict overflow:hidden editor panes using <v-popup> Top-Layer (popover="manual") with auto flip/shift, <v-input type="search" clearable> instant command filtering, and keyboard-accessible <v-button> action dispatch.
+- **Key Guardrails**: <v-popup> renders its overlay inside [part="popup"] with native popover="manual", escaping ancestor overflow:hidden and z-index stacking traps without portal hacks. Project the reference trigger into slot="anchor" (or assign $popup.anchorElement = targetEl for virtual/dynamic anchors) and call $popup.reposition() when anchor layout changes. Style the floating container externally via v-popup::part(popup) — never reach into shadowRoot.
+
+### `schema-flow-builder` — Visual Flowchart / UML Modeler & JSON Serializer (可视化流程图 / 类图建模与 JSON 序列化工作台)
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.80 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
+- **Elements**: `<v-panel>`, `<v-button>`, `<v-select>`, `<v-switch>`, `<v-text>`, `<v-graph>`
+- **Summary**: Domain diagramming & schema builder switching between flow-chart and class-diagram presets on <v-graph>, supporting dynamic node/edge editing, exportGraph() / importGraph() JSON round-trip serialization, and live setTheme() + setSkin() switching.
+- **Key Guardrails**: Render UML generic signatures (such as Map<string, Node>) safely via textContent inside node templates — never assign unescaped user strings to innerHTML. Use $graph.exportGraph() and $graph.importGraph(snapshot) for deterministic deep-cloned serialization (temporary preview connection lines are automatically excluded). Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false).

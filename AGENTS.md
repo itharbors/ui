@@ -34,8 +34,10 @@
 
 - **机器可读契约（`npm run build` 自动同源生成，严禁手改漂移）**：
   - [`custom-elements.json`](./custom-elements.json) & `element/{primitives,tree,graph}/custom-elements.json`：标准 **Custom Elements Manifest v2.1.0**（15 个 `<v-*>` 元素完整属性/方法/部件/插槽/反射状态/事件与 30 个 `--ui-*` 令牌）。
-  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（预览站同步暴露 `/llms.txt` 与 `/custom-elements.json`）。
+  - [`blueprints.json`](./blueprints.json)：5 套 Web IDE / 可视化编辑器领域组合蓝图事实源（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`，仅引用真实 `<v-*>` 元素并附完整可运行 HTML + ESM 代码模板）。
+  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（含 15 个元素、30 个令牌、护栏及 5 套 Blueprints 索引；预览站同步暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json`）。
   - [`custom-elements-jsx.d.ts`](./custom-elements-jsx.d.ts) & `element/{primitives,tree,graph}/custom-elements-jsx.d.ts`（子路径 `./jsx`）：`HTMLElementTagNameMap` 与 TypeScript / React 19 `JSX.IntrinsicElements` 强类型声明。
+  - `element/cli/data/{custom-elements.json,blueprints.json,llms.txt}`：`npm run build` / `npm run cem` 自动字节级同步的自包含契约快照，保障 `@itharbors/ui-cli` 独立发布打包完整且零陈旧。
 
 | 子包路径 | npm 包名 | 注册自定义元素 | 产物形态 | 核心职责 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -44,6 +46,7 @@
 | `element/themes` | `@itharbors/ui-themes` | —（纯 CSS `@layer` 皮肤 + `setSkin`） | `dist/` + `bundle/{ui-themes.esm.js,modern.css,cyber.css,ide.css,skins.css}` | 零依赖可插拔纯 CSS 主题包（`modern`、`cyber`、编辑器高密度 `ide` 及多皮肤切换 `skins.css`），支持单引默认生效或 `data-ui-skin` 动态切换 |
 | `element/tree` | `@itharbors/ui-tree` | `<v-tree>` `<v-tree-item>` | `dist/` + `bundle/ui-tree.esm.js` + `custom-elements.json` | 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、单选/多选、四向键盘漫游、过滤与受控拖拽重排 |
 | `element/graph` | `@itharbors/ui-graph` | `<v-graph>` `<v-graph-node>` `<v-graph-node-param>` | `dist/` + `bundle/{ui-graph,flow-chart,class-diagram}.esm.js` + `custom-elements.json` | 三层混合渲染（HiDPI Canvas + SVG + Shadow DOM）节点画布、二级通配符注册表、几何缓存、邻接边增量更新与 JSON 导入导出 |
+| `element/cli` | `@itharbors/ui-cli` | —（`bin: itharbors-ui`） | `bin/itharbors-ui.js` + `dist/` + `data/*` | 零外部运行时依赖的 Agent-Ready CLI（`search`、`component`、`tokens`、`themes`、`blueprint`、`build`、`init`、`manifest`）与本地 `stdio` MCP Server（`itharbors-ui mcp`） |
 
 ---
 
@@ -122,16 +125,24 @@
 
 ```bash
 npm install                  # 安装根工作区并链接 element/* 本地子包
-npm run build                # 按拓扑序构建全部子包 + Gzip 红线门禁 + 生成 CEM / llms.txt / JSX .d.ts / cem-data.js
-npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、llms.txt 与 JSX 类型生成器
+npm run build                # 按拓扑序构建全部子包 + Gzip 红线门禁 + 生成 CEM / blueprints.json / llms.txt / JSX .d.ts / CLI data 快照
+npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、blueprints.json、llms.txt 与 CLI 快照同步器
 npm test                     # 运行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测及契约同步校验
-npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值与键盘无障碍 (a11y) 门禁
+npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 5 套 Blueprints 门禁
 npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:browser）
 npm start                    # 启动本地设计系统与交互预览站（同 npm run server，默认 http://localhost:4000）
-NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/themes/* 等）
+NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/blueprints.json、#/blueprints/* 等）
+
+# Agent-Ready CLI & 本地 stdio MCP Server (@itharbors/ui-cli)
+npx itharbors-ui search "tree graph" --json
+npx itharbors-ui component v-number --json
+npx itharbors-ui blueprint ide-workbench-shell --json
+npx itharbors-ui build "带大纲树与属性检查器的节点图工作台" --json
+npx itharbors-ui init --dir <targetAppDir> --skin ide
+npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（兼容 NDJSON 与 Content-Length 帧）
 ```
 
-> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`）、机器可读契约（`/llms.txt`、`/custom-elements.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
+> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`，含 `#/blueprints` 5 套实时交互蓝图舞台）、机器可读契约（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
 
 ### 5.2 Gzip 体积预算红线（SSOT: `docs/architecture/styling-contract.md`）
 

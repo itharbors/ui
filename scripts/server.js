@@ -41,6 +41,10 @@ app.get('/custom-elements.json', (_req, res) => {
     res.type('application/json; charset=utf-8').sendFile(path.join(ROOT, 'custom-elements.json'));
 });
 
+app.get('/blueprints.json', (_req, res) => {
+    res.type('application/json; charset=utf-8').sendFile(path.join(ROOT, 'blueprints.json'));
+});
+
 app.get('/', (_req, res) => {
     res.sendFile(HTMLPath);
 });

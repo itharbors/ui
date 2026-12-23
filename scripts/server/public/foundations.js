@@ -16,6 +16,7 @@ export function renderOverview(container) {
                 <span class="badge">Skeleton-First</span>
                 <span class="badge">Zero Dependencies</span>
                 <a class="badge badge-mono" href="/custom-elements.json" target="_blank" rel="noopener">CEM v2.1</a>
+                <a class="badge badge-mono" href="/blueprints.json" target="_blank" rel="noopener">blueprints.json</a>
                 <a class="badge badge-mono" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
             </div>
         </div>

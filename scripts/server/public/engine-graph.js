@@ -20,7 +20,7 @@ function isDarkTheme() {
     return document.documentElement.getAttribute('data-ui-theme') === 'dark';
 }
 
-function ensureGraphPresets() {
+export function ensureGraphPresets() {
     if (presetsRegistered) return;
     presetsRegistered = true;
 

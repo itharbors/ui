@@ -7469,3 +7469,463 @@ export const CEM_ELEMENTS = {
         "events": []
     }
 };
+
+export const CEM_BLUEPRINTS = [
+    {
+        "id": "ide-workbench-shell",
+        "title": "Three-Column Web IDE Workbench",
+        "titleZh": "三栏 Web IDE 工作台",
+        "category": "IDE Workbench",
+        "recommendedSkin": "ide",
+        "summary": "Full three-column visual IDE shell combining a left <v-tree> resource outline, a center <v-graph> node canvas with action toolbar, and a right <v-panel> property inspector synchronized via silent programmatic updates.",
+        "summaryZh": "高密度三栏可视化 IDE 工作台外壳：左侧 <v-tree> 资源大纲 + 中央 <v-graph> 节点画布与顶部工具栏 + 右侧 <v-panel> 属性检查器选中与调参实时联动。",
+        "keywords": [
+            "ide",
+            "workbench",
+            "shell",
+            "editor",
+            "studio",
+            "three-column",
+            "3-column",
+            "layout",
+            "explorer",
+            "outline",
+            "tree",
+            "graph",
+            "canvas",
+            "inspector",
+            "toolbar",
+            "三栏",
+            "工作台",
+            "编辑器",
+            "开发环境",
+            "资源大纲",
+            "节点画布",
+            "属性面板",
+            "检查器"
+        ],
+        "synonyms": {
+            "en": [
+                "visual ide",
+                "three pane editor",
+                "shader studio",
+                "node editor workbench",
+                "inspector tree graph"
+            ],
+            "zh": [
+                "三栏编辑器",
+                "可视化工作台",
+                "节点编辑器外壳",
+                "带大纲树与属性检查器的工作台",
+                "IDE主框架"
+            ]
+        },
+        "packages": [
+            "@itharbors/ui-core",
+            "@itharbors/ui-themes",
+            "@itharbors/ui-primitives",
+            "@itharbors/ui-tree",
+            "@itharbors/ui-graph"
+        ],
+        "imports": [
+            "import '@itharbors/ui-core/theme.css';",
+            "import '@itharbors/ui-themes/skins.css';",
+            "import { setSkin } from '@itharbors/ui-themes';",
+            "import '@itharbors/ui-primitives/panel';",
+            "import '@itharbors/ui-primitives/divider';",
+            "import '@itharbors/ui-primitives/text';",
+            "import '@itharbors/ui-primitives/button';",
+            "import '@itharbors/ui-primitives/input';",
+            "import '@itharbors/ui-primitives/number';",
+            "import '@itharbors/ui-primitives/select';",
+            "import '@itharbors/ui-primitives/switch';",
+            "import '@itharbors/ui-tree';",
+            "import '@itharbors/ui-graph';"
+        ],
+        "elements": [
+            "v-panel",
+            "v-divider",
+            "v-text",
+            "v-button",
+            "v-input",
+            "v-number",
+            "v-select",
+            "v-switch",
+            "v-tree",
+            "v-graph"
+        ],
+        "elementRoles": {
+            "v-panel": "Frames the left Explorer pane and right Inspector pane with bordered header/body anatomy",
+            "v-divider": "Separates toolbar actions and groups Inspector sections cleanly",
+            "v-text": "Renders monospace node ID badges and secondary field captions",
+            "v-button": "Drives toolbar actions (+ Add Pass, Fit View) with keyboard Enter/Space support",
+            "v-input": "Filters Explorer outline and edits selected node title via controlled JS value property",
+            "v-number": "Adjusts selected node X/Y world coordinates with horizontal prefix scrub dragging",
+            "v-select": "Selects node execution stage via JS setOptions() / value property",
+            "v-switch": "Toggles active state metadata on the currently selected graph node",
+            "v-tree": "Renders virtualized scene resource outline and drives focusNode() on selection",
+            "v-graph": "Hosts 3-layer hybrid node canvas with auto-delete and controlled node-connected commits"
+        },
+        "guardrails": [
+            "Bind all <v-graph> listeners (selection-changed, node-connected, node-position-changed, node-removed) directly on the <v-graph> host element because bubbles is false.",
+            "Pass tree hierarchy via $tree.setTreeData(items) and graph topology via $graph.importGraph(snapshot) — never JSON.stringify objects into HTML attributes.",
+            "Programmatic calls like $tree.setSelectedIds([id]) and $input.value = title update view state silently without re-firing user change events, preventing infinite sync loops.",
+            "Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line)."
+        ],
+        "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Three-Column Web IDE Workbench — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .ide-shell { display: grid; grid-template-rows: 40px 1fr; height: 100vh; }\n    .ide-toolbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--ui-color-surface); border-bottom: 1px solid var(--ui-color-border); }\n    .ide-columns { display: grid; grid-template-columns: 230px 1fr 270px; min-height: 0; }\n    .ide-pane { min-height: 0; display: flex; flex-direction: column; border-radius: 0; }\n    .ide-pane::part(base) { height: 100%; border-radius: 0; border-top: 0; border-bottom: 0; }\n    .ide-pane::part(body) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }\n    #explorer-tree { flex: 1; min-height: 0; border: 0; border-radius: 0; }\n    #stage-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .field { display: flex; flex-direction: column; gap: 4px; }\n    .xy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }\n    .spacer { flex: 1; }\n  </style>\n</head>\n<body>\n  <div class=\"ide-shell\">\n    <header class=\"ide-toolbar\">\n      <v-text weight=\"bold\">RenderGraph IDE</v-text>\n      <v-divider orientation=\"vertical\" style=\"height: 16px;\"></v-divider>\n      <v-button id=\"btn-add\" size=\"sm\" variant=\"solid\" color=\"primary\"><span slot=\"prefix\">+</span>Add Pass</v-button>\n      <v-button id=\"btn-fit\" size=\"sm\">Fit View</v-button>\n      <span class=\"spacer\"></span>\n      <v-text id=\"status-chip\" type=\"secondary\" code>Selected: pass_shader</v-text>\n    </header>\n\n    <section class=\"ide-columns\">\n      <v-panel class=\"ide-pane\" title=\"Explorer\" bordered padding=\"none\">\n        <div style=\"padding: 8px; border-bottom: 1px solid var(--ui-color-border);\">\n          <v-input id=\"tree-filter\" type=\"search\" clearable placeholder=\"Filter passes...\"></v-input>\n        </div>\n        <v-tree id=\"explorer-tree\" selection-mode=\"single\"></v-tree>\n      </v-panel>\n\n      <main style=\"min-width: 0; min-height: 0;\">\n        <v-graph id=\"stage-graph\" auto-delete></v-graph>\n      </main>\n\n      <v-panel class=\"ide-pane\" title=\"Inspector\" bordered padding=\"sm\">\n        <div style=\"display: flex; justify-content: space-between; align-items: center;\">\n          <v-text type=\"secondary\" size=\"sm\">Active Node</v-text>\n          <v-text id=\"insp-id\" type=\"primary\" code>pass_shader</v-text>\n        </div>\n        <div class=\"field\">\n          <v-text type=\"secondary\" size=\"sm\">Title</v-text>\n          <v-input id=\"insp-title\" clearable placeholder=\"Node title\"></v-input>\n        </div>\n        <v-divider dashed>Transform</v-divider>\n        <div class=\"xy-grid\">\n          <v-number id=\"insp-x\" scrub step=\"10\"><span slot=\"prefix\">X</span></v-number>\n          <v-number id=\"insp-y\" scrub step=\"10\"><span slot=\"prefix\">Y</span></v-number>\n        </div>\n        <v-divider dashed>Pipeline Stage</v-divider>\n        <div class=\"field\">\n          <v-text type=\"secondary\" size=\"sm\">Queue</v-text>\n          <v-select id=\"insp-stage\"></v-select>\n        </div>\n        <v-switch id=\"insp-enabled\" checked>Pass Enabled</v-switch>\n      </v-panel>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/panel';\n    import '@itharbors/ui-primitives/divider';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/number';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/switch';\n    import '@itharbors/ui-tree';\n    import '@itharbors/ui-graph';\n\n    setSkin('ide');\n\n    const $tree = document.querySelector('#explorer-tree');\n    const $graph = document.querySelector('#stage-graph');\n    const $filter = document.querySelector('#tree-filter');\n    const $status = document.querySelector('#status-chip');\n    const $inspId = document.querySelector('#insp-id');\n    const $inspTitle = document.querySelector('#insp-title');\n    const $inspX = document.querySelector('#insp-x');\n    const $inspY = document.querySelector('#insp-y');\n    const $inspStage = document.querySelector('#insp-stage');\n    const $inspEnabled = document.querySelector('#insp-enabled');\n\n    $inspStage.setOptions([\n      { value: 'geometry', label: 'Geometry Queue' },\n      { value: 'lighting', label: 'Lighting Pass' },\n      { value: 'postfx', label: 'Post-FX Composite' },\n    ]);\n\n    let activeId = 'pass_shader';\n    let seq = 4;\n\n    const initialGraph = {\n      version: 1,\n      scale: 1,\n      offset: { x: 0, y: 0 },\n      option: { snapToGrid: true, snapSize: 10 },\n      nodes: {\n        cam_in: {\n          type: 'node',\n          position: { x: -230, y: -40 },\n          details: { title: 'Camera GBuffer', stage: 'geometry', enabled: true, outputs: [{ name: 'gbuf', label: 'gbuf' }] },\n        },\n        pass_shader: {\n          type: 'node',\n          position: { x: -10, y: -40 },\n          details: { title: 'PBR Lighting', stage: 'lighting', enabled: true, inputs: [{ name: 'in', label: 'gbuf' }], outputs: [{ name: 'hdr', label: 'hdr' }] },\n        },\n        out_frame: {\n          type: 'node',\n          position: { x: 210, y: -40 },\n          details: { title: 'ToneMap Output', stage: 'postfx', enabled: true, inputs: [{ name: 'hdr', label: 'hdr' }] },\n        },\n      },\n      lines: {\n        e1: { type: 'orthogonal', details: {}, input: { node: 'cam_in', param: 'gbuf' }, output: { node: 'pass_shader', param: 'in' } },\n        e2: { type: 'orthogonal', details: {}, input: { node: 'pass_shader', param: 'hdr' }, output: { node: 'out_frame', param: 'hdr' } },\n      },\n    };\n\n    function rebuildTreeFromGraph() {\n      const snap = $graph.exportGraph();\n      const children = Object.entries(snap.nodes).map(([id, n]) => ({\n        id,\n        name: String(n?.details?.title || id),\n      }));\n      $tree.setTreeData([{ id: 'pipeline_root', name: 'RenderPipeline.graph', fold: false, children }]);\n      if (activeId && snap.nodes[activeId]) {\n        $tree.setSelectedIds([activeId]);\n      }\n    }\n\n    function syncInspector(id) {\n      const node = id ? $graph.getNode(id) : null;\n      if (!node) {\n        activeId = '';\n        $inspId.textContent = 'none';\n        $inspTitle.value = '';\n        $inspX.value = null;\n        $inspY.value = null;\n        $status.textContent = 'Selected: none';\n        return;\n      }\n      activeId = id;\n      $inspId.textContent = id;\n      $inspTitle.value = String(node.details?.title || '');\n      $inspX.value = Math.round(node.position?.x || 0);\n      $inspY.value = Math.round(node.position?.y || 0);\n      $inspStage.value = String(node.details?.stage || 'lighting');\n      $inspEnabled.checked = node.details?.enabled !== false;\n      $status.textContent = 'Selected: ' + id;\n    }\n\n    function mutateActiveNode(mutator) {\n      if (!activeId) return;\n      const snap = $graph.exportGraph();\n      const target = snap.nodes[activeId];\n      if (!target) return;\n      target.details = target.details || {};\n      target.position = target.position || { x: 0, y: 0 };\n      mutator(target);\n      $graph.importGraph(snap);\n      rebuildTreeFromGraph();\n      syncInspector(activeId);\n    }\n\n    $graph.importGraph(initialGraph);\n    rebuildTreeFromGraph();\n    requestAnimationFrame(() => {\n      $graph.fitView(48);\n      syncInspector(activeId);\n    });\n\n    $filter.addEventListener('input', (e) => $tree.setFilter(e.detail.value || null));\n\n    $tree.addEventListener('selection-changed', (e) => {\n      const picked = e.detail.selectedIds[0];\n      if (!picked || picked === 'pipeline_root') return;\n      $graph.focusNode(picked);\n      $graph.queryNodeElement(picked)?.select({ clearLines: true, clearNodes: true });\n      syncInspector(picked);\n    });\n\n    // Direct host listeners on <v-graph> (bubbles: false)\n    $graph.addEventListener('selection-changed', (e) => {\n      const id = e.detail.nodes[0]?.id || '';\n      if (id) {\n        $tree.setSelectedIds([id]);\n        syncInspector(id);\n      }\n    });\n    $graph.addEventListener('node-position-changed', (e) => {\n      const moved = e.detail.moveList.find((m) => m.id === activeId);\n      if (moved) syncInspector(activeId);\n    });\n    $graph.addEventListener('node-connected', (e) => {\n      e.detail.line.type = 'orthogonal';\n      $graph.addLine(e.detail.line);\n    });\n    $graph.addEventListener('node-removed', () => {\n      rebuildTreeFromGraph();\n      const firstRemaining = Object.keys($graph.exportGraph().nodes)[0] || '';\n      syncInspector(firstRemaining);\n    });\n\n    $inspTitle.addEventListener('input', (e) => mutateActiveNode((n) => { n.details.title = e.detail.value; }));\n    $inspX.addEventListener('change', (e) => e.detail.value !== null && mutateActiveNode((n) => { n.position.x = e.detail.value; }));\n    $inspY.addEventListener('change', (e) => e.detail.value !== null && mutateActiveNode((n) => { n.position.y = e.detail.value; }));\n    $inspStage.addEventListener('change', (e) => mutateActiveNode((n) => { n.details.stage = e.detail.value; }));\n    $inspEnabled.addEventListener('change', (e) => mutateActiveNode((n) => { n.details.enabled = e.detail.checked; }));\n\n    document.querySelector('#btn-add').addEventListener('click', () => {\n      const id = 'pass_' + (seq++);\n      $graph.addNode({\n        type: 'node',\n        position: { x: 40, y: 90 },\n        details: {\n          title: 'Bloom Pass #' + (seq - 1),\n          stage: 'postfx',\n          enabled: true,\n          inputs: [{ name: 'in', label: 'in' }],\n          outputs: [{ name: 'out', label: 'out' }],\n        },\n      }, id);\n      rebuildTreeFromGraph();\n      syncInspector(id);\n    });\n    document.querySelector('#btn-fit').addEventListener('click', () => $graph.fitView(48));\n  </script>\n</body>\n</html>",
+        "estimatedGzipKB": "37.01"
+    },
+    {
+        "id": "property-inspector",
+        "title": "Precision Property Inspector Panel",
+        "titleZh": "高精度属性检查器面板（Inspector）",
+        "category": "Form & Inspector",
+        "recommendedSkin": "ide",
+        "summary": "Compact editor property inspector built with <v-panel> + <v-divider> sections, <v-number scrub> horizontal axis drag-scrubbing, <v-input clearable> identifier validation ([invalid]), <v-select> blend modes, and <v-switch> / <v-checkbox> state controls.",
+        "summaryZh": "高密度可视化编辑器属性检查器：<v-panel> + <v-divider> 分组、<v-number scrub> 坐标与尺寸前缀拖拽微调、<v-input clearable> 标识符实时校验反馈 [invalid]、<v-select> 混合模式与 <v-switch> / <v-checkbox> 状态联动。",
+        "keywords": [
+            "inspector",
+            "property",
+            "properties",
+            "form",
+            "panel",
+            "scrub",
+            "number",
+            "coordinates",
+            "transform",
+            "validation",
+            "invalid",
+            "select",
+            "switch",
+            "checkbox",
+            "divider",
+            "属性面板",
+            "属性检查器",
+            "检查器",
+            "调参面板",
+            "数值微调",
+            "横向拖拽",
+            "坐标尺寸",
+            "表单校验"
+        ],
+        "synonyms": {
+            "en": [
+                "figma inspector",
+                "transform panel",
+                "parameter sidebar",
+                "scrubbing number input",
+                "settings pane"
+            ],
+            "zh": [
+                "右侧属性栏",
+                "参数调节面板",
+                "坐标变换检查器",
+                "带拖拽数值与校验的属性框"
+            ]
+        },
+        "packages": [
+            "@itharbors/ui-core",
+            "@itharbors/ui-themes",
+            "@itharbors/ui-primitives"
+        ],
+        "imports": [
+            "import '@itharbors/ui-core/theme.css';",
+            "import '@itharbors/ui-themes/ide.css';",
+            "import '@itharbors/ui-primitives/panel';",
+            "import '@itharbors/ui-primitives/divider';",
+            "import '@itharbors/ui-primitives/text';",
+            "import '@itharbors/ui-primitives/input';",
+            "import '@itharbors/ui-primitives/number';",
+            "import '@itharbors/ui-primitives/select';",
+            "import '@itharbors/ui-primitives/checkbox';",
+            "import '@itharbors/ui-primitives/switch';",
+            "import '@itharbors/ui-primitives/button';"
+        ],
+        "elements": [
+            "v-panel",
+            "v-divider",
+            "v-text",
+            "v-input",
+            "v-number",
+            "v-select",
+            "v-checkbox",
+            "v-switch",
+            "v-button"
+        ],
+        "elementRoles": {
+            "v-panel": "Provides bordered header/body/footer container shell for the inspector",
+            "v-divider": "Renders labeled dashed section dividers (Identity, Transform, Material)",
+            "v-text": "Displays field labels, validation hints, and live monospace state summary",
+            "v-input": "Edits entity identifier with clearable button and [invalid] host state reflection",
+            "v-number": "Provides float-safe X/Y/W/H/Rotation numeric fields with slot=\"prefix\" horizontal scrub drag",
+            "v-select": "Chooses blend mode via single-stop accessible combobox trigger",
+            "v-checkbox": "Controls aspect-ratio lock and snap-to-pixel flags",
+            "v-switch": "Toggles immediate visibility and shadow-casting states",
+            "v-button": "Resets inspector parameters back to baseline defaults"
+        },
+        "guardrails": [
+            "Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot=\"prefix\">X</span>.",
+            "Read numeric changes from e.detail.value (number | null) rather than parsing string attributes.",
+            "Reflect validation errors cleanly by toggling $input.toggleAttribute(\"invalid\", !isValid) — never pierce Shadow DOM to color internal <input> borders.",
+            "Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field."
+        ],
+        "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Precision Property Inspector — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; min-height: 100vh; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .demo-wrap { display: grid; grid-template-columns: 1fr 310px; gap: 16px; max-width: 920px; margin: 24px auto; padding: 0 16px; align-items: start; }\n    .preview-stage { height: 380px; border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); background: var(--ui-color-surface); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }\n    .preview-entity { background: var(--ui-color-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 12px; border-radius: 6px; user-select: none; transition: opacity 0.12s; }\n    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n    .stack { display: flex; flex-direction: column; gap: 8px; }\n  </style>\n</head>\n<body>\n  <div class=\"demo-wrap\">\n    <div class=\"preview-stage\">\n      <div id=\"target-box\" class=\"preview-entity\">hero_sprite</div>\n    </div>\n\n    <v-panel title=\"Entity Inspector\" bordered padding=\"md\">\n      <div class=\"stack\">\n        <div class=\"stack\" style=\"gap: 4px;\">\n          <div class=\"row-between\">\n            <v-text size=\"sm\" type=\"secondary\">Entity ID (^[a-zA-Z_][a-zA-Z0-9_]*$)</v-text>\n            <v-text id=\"id-error\" size=\"sm\" type=\"danger\" hidden>Invalid ID</v-text>\n          </div>\n          <v-input id=\"prop-id\" value=\"hero_sprite\" clearable placeholder=\"e.g. hero_sprite\"></v-input>\n        </div>\n\n        <v-divider dashed>Transform (Drag Axis Prefix)</v-divider>\n        <div class=\"grid-2\">\n          <v-number id=\"prop-x\" value=\"0\" min=\"-200\" max=\"200\" step=\"2\" scrub><span slot=\"prefix\">X</span><span slot=\"suffix\">px</span></v-number>\n          <v-number id=\"prop-y\" value=\"0\" min=\"-140\" max=\"140\" step=\"2\" scrub><span slot=\"prefix\">Y</span><span slot=\"suffix\">px</span></v-number>\n          <v-number id=\"prop-w\" value=\"140\" min=\"40\" max=\"280\" step=\"4\" scrub><span slot=\"prefix\">W</span><span slot=\"suffix\">px</span></v-number>\n          <v-number id=\"prop-h\" value=\"88\" min=\"32\" max=\"220\" step=\"4\" scrub><span slot=\"prefix\">H</span><span slot=\"suffix\">px</span></v-number>\n        </div>\n        <div class=\"row-between\">\n          <v-number id=\"prop-rot\" value=\"0\" min=\"-180\" max=\"180\" step=\"5\" scrub style=\"flex: 1;\"><span slot=\"prefix\">R</span><span slot=\"suffix\">deg</span></v-number>\n          <v-checkbox id=\"prop-lock\">Lock Ratio</v-checkbox>\n        </div>\n\n        <v-divider dashed>Render &amp; State</v-divider>\n        <div class=\"stack\" style=\"gap: 4px;\">\n          <v-text size=\"sm\" type=\"secondary\">Blend Mode</v-text>\n          <v-select id=\"prop-blend\" value=\"normal\">\n            <option value=\"normal\">Normal</option>\n            <option value=\"multiply\">Multiply</option>\n            <option value=\"screen\">Screen</option>\n          </v-select>\n        </div>\n        <div class=\"row-between\">\n          <v-switch id=\"prop-visible\" checked>Visible</v-switch>\n          <v-switch id=\"prop-wire\">Outline</v-switch>\n        </div>\n      </div>\n\n      <div slot=\"footer\" class=\"row-between\">\n        <v-text id=\"prop-readout\" size=\"sm\" type=\"secondary\" code>140x88 @ (0,0)</v-text>\n        <v-button id=\"prop-reset\" size=\"sm\">Reset</v-button>\n      </div>\n    </v-panel>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/panel';\n    import '@itharbors/ui-primitives/divider';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/number';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/checkbox';\n    import '@itharbors/ui-primitives/switch';\n    import '@itharbors/ui-primitives/button';\n\n    setSkin('ide');\n\n    const state = { id: 'hero_sprite', x: 0, y: 0, w: 140, h: 88, rot: 0, lock: false, blend: 'normal', visible: true, wire: false };\n    const $box = document.querySelector('#target-box');\n    const $id = document.querySelector('#prop-id');\n    const $err = document.querySelector('#id-error');\n    const $x = document.querySelector('#prop-x');\n    const $y = document.querySelector('#prop-y');\n    const $w = document.querySelector('#prop-w');\n    const $h = document.querySelector('#prop-h');\n    const $rot = document.querySelector('#prop-rot');\n    const $lock = document.querySelector('#prop-lock');\n    const $blend = document.querySelector('#prop-blend');\n    const $vis = document.querySelector('#prop-visible');\n    const $wire = document.querySelector('#prop-wire');\n    const $readout = document.querySelector('#prop-readout');\n\n    function applyPreview() {\n      $box.textContent = state.id || '(unnamed)';\n      $box.style.width = state.w + 'px';\n      $box.style.height = state.h + 'px';\n      $box.style.transform = 'translate(' + state.x + 'px, ' + state.y + 'px) rotate(' + state.rot + 'deg)';\n      $box.style.mixBlendMode = state.blend;\n      $box.style.opacity = state.visible ? '1' : '0.18';\n      $box.style.outline = state.wire ? '2px dashed var(--ui-color-warn)' : 'none';\n      $readout.textContent = state.w + 'x' + state.h + ' @ (' + state.x + ',' + state.y + ')';\n    }\n\n    $id.addEventListener('input', (e) => {\n      const val = e.detail.value.trim();\n      const valid = /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(val);\n      $id.toggleAttribute('invalid', !valid);\n      $err.hidden = valid;\n      if (valid) state.id = val;\n      applyPreview();\n    });\n\n    $x.addEventListener('input', (e) => { if (e.detail.value !== null) { state.x = e.detail.value; applyPreview(); } });\n    $y.addEventListener('input', (e) => { if (e.detail.value !== null) { state.y = e.detail.value; applyPreview(); } });\n    $w.addEventListener('input', (e) => {\n      if (e.detail.value === null) return;\n      const ratio = state.h / (state.w || 1);\n      state.w = e.detail.value;\n      if (state.lock) { state.h = Math.round(state.w * ratio); $h.value = state.h; }\n      applyPreview();\n    });\n    $h.addEventListener('input', (e) => {\n      if (e.detail.value === null) return;\n      const ratio = state.w / (state.h || 1);\n      state.h = e.detail.value;\n      if (state.lock) { state.w = Math.round(state.h * ratio); $w.value = state.w; }\n      applyPreview();\n    });\n    $rot.addEventListener('input', (e) => { if (e.detail.value !== null) { state.rot = e.detail.value; applyPreview(); } });\n    $lock.addEventListener('change', (e) => { state.lock = e.detail.checked; });\n    $blend.addEventListener('change', (e) => { state.blend = e.detail.value || 'normal'; applyPreview(); });\n    $vis.addEventListener('change', (e) => { state.visible = e.detail.checked; applyPreview(); });\n    $wire.addEventListener('change', (e) => { state.wire = e.detail.checked; applyPreview(); });\n\n    document.querySelector('#prop-reset').addEventListener('click', () => {\n      Object.assign(state, { id: 'hero_sprite', x: 0, y: 0, w: 140, h: 88, rot: 0, lock: false, blend: 'normal', visible: true, wire: false });\n      $id.value = state.id;\n      $id.removeAttribute('invalid');\n      $err.hidden = true;\n      $x.value = 0; $y.value = 0; $w.value = 140; $h.value = 88; $rot.value = 0;\n      $lock.checked = false; $blend.value = 'normal'; $vis.checked = true; $wire.checked = false;\n      applyPreview();\n    });\n\n    applyPreview();\n  </script>\n</body>\n</html>",
+        "estimatedGzipKB": "16.81"
+    },
+    {
+        "id": "tree-graph-sync",
+        "title": "Bidirectional Outline Tree & Node Graph Sync",
+        "titleZh": "大纲树与节点画布双向联动工作台",
+        "category": "Engine Composition",
+        "recommendedSkin": "ide",
+        "summary": "Synchronizes <v-tree selection-mode=\"multiple\" draggable-items> filtering, controlled drag-reorder (item-drop), and multi-selection with <v-graph auto-delete> controlled wiring (node-connected), cascade deletion, and fitView() navigation.",
+        "summaryZh": "大纲树与节点画布双向受控同步：<v-tree selection-mode=\"multiple\" draggable-items> 搜索过滤、拖拽重排（item-drop）、多选定位与 <v-graph auto-delete> 受控连线（node-connected）、级联删除与 fitView() 联动。",
+        "keywords": [
+            "tree",
+            "graph",
+            "sync",
+            "bidirectional",
+            "outline",
+            "hierarchy",
+            "drag-and-drop",
+            "dnd",
+            "item-drop",
+            "node-connected",
+            "multi-select",
+            "filter",
+            "virtual-scroll",
+            "大纲树",
+            "节点图",
+            "双向联动",
+            "双向同步",
+            "拖拽排序",
+            "多选同步",
+            "连线落盘",
+            "层级大纲"
+        ],
+        "synonyms": {
+            "en": [
+                "scene hierarchy and node graph",
+                "tree canvas synchronization",
+                "outline to graph focus",
+                "controlled dnd tree"
+            ],
+            "zh": [
+                "树和图联动",
+                "场景树与节点画布同步",
+                "大纲过滤拖拽与画布连线"
+            ]
+        },
+        "packages": [
+            "@itharbors/ui-core",
+            "@itharbors/ui-themes",
+            "@itharbors/ui-primitives",
+            "@itharbors/ui-tree",
+            "@itharbors/ui-graph"
+        ],
+        "imports": [
+            "import '@itharbors/ui-core/theme.css';",
+            "import '@itharbors/ui-themes/ide.css';",
+            "import '@itharbors/ui-primitives/panel';",
+            "import '@itharbors/ui-primitives/input';",
+            "import '@itharbors/ui-primitives/button';",
+            "import '@itharbors/ui-primitives/text';",
+            "import '@itharbors/ui-tree';",
+            "import '@itharbors/ui-graph';"
+        ],
+        "elements": [
+            "v-panel",
+            "v-input",
+            "v-button",
+            "v-text",
+            "v-tree",
+            "v-graph"
+        ],
+        "elementRoles": {
+            "v-panel": "Wraps the synchronized outline sidebar and live event audit bar",
+            "v-input": "Drives real-time $tree.setFilter(keyword) while preserving ancestor branches",
+            "v-button": "Triggers node creation, fitView() framing, and selection clearing",
+            "v-text": "Displays bidirectional sync status and controlled intent telemetry",
+            "v-tree": "Provides multi-select outline with controlled item-drop drag reordering",
+            "v-graph": "Renders interactive node topology with auto-delete and host-isolated events"
+        },
+        "guardrails": [
+            "Both <v-tree> item-drop and <v-graph> node-connected follow the Controlled Intent pattern: reorder external tree array and call $tree.setTreeData(nextTree), and validate/commit wires via $graph.addLine(e.detail.line).",
+            "Attach <v-graph> listeners directly to the <v-graph> element (bubbles: false); never rely on event delegation from an outer wrapper.",
+            "Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back."
+        ],
+        "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Tree & Graph Bidirectional Sync — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .sync-layout { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }\n    .left-col { display: flex; flex-direction: column; border-right: 1px solid var(--ui-color-border); background: var(--ui-color-surface); min-height: 0; }\n    .bar { display: flex; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid var(--ui-color-border); }\n    #sync-tree { flex: 1; min-height: 0; border: 0; border-radius: 0; }\n    .right-col { display: grid; grid-template-rows: 40px 1fr 32px; min-height: 0; }\n    #sync-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .status-strip { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-top: 1px solid var(--ui-color-border); background: var(--ui-color-surface); }\n  </style>\n</head>\n<body>\n  <div class=\"sync-layout\">\n    <aside class=\"left-col\">\n      <div class=\"bar\">\n        <v-input id=\"outline-search\" type=\"search\" clearable placeholder=\"Filter hierarchy...\" style=\"flex: 1;\"></v-input>\n      </div>\n      <v-tree id=\"sync-tree\" selection-mode=\"multiple\" draggable-items></v-tree>\n    </aside>\n\n    <section class=\"right-col\">\n      <div class=\"bar\" style=\"background: var(--ui-color-surface);\">\n        <v-button id=\"add-node\" size=\"sm\" variant=\"solid\" color=\"primary\">+ Add Node</v-button>\n        <v-button id=\"fit-graph\" size=\"sm\">Fit View</v-button>\n        <span style=\"flex: 1;\"></span>\n        <v-text id=\"sync-count\" size=\"sm\" type=\"secondary\" code>4 nodes · 3 edges</v-text>\n      </div>\n      <v-graph id=\"sync-graph\" auto-delete></v-graph>\n      <footer class=\"status-strip\">\n        <v-text id=\"sync-log\" size=\"sm\" type=\"secondary\" code>Ready: click or drag nodes in Tree or Graph</v-text>\n      </footer>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-tree';\n    import '@itharbors/ui-graph';\n\n    setSkin('ide');\n\n    const $tree = document.querySelector('#sync-tree');\n    const $graph = document.querySelector('#sync-graph');\n    const $search = document.querySelector('#outline-search');\n    const $count = document.querySelector('#sync-count');\n    const $log = document.querySelector('#sync-log');\n\n    let nodeOrder = ['ingest_1', 'transform_2', 'validate_3', 'sink_4'];\n    let seq = 5;\n\n    $graph.importGraph({\n      version: 1,\n      scale: 1,\n      offset: { x: 0, y: 0 },\n      option: { snapToGrid: true, snapSize: 10 },\n      nodes: {\n        ingest_1: { type: 'node', position: { x: -240, y: -60 }, details: { title: 'Ingest Stream', outputs: [{ name: 'out', label: 'raw' }] } },\n        transform_2: { type: 'node', position: { x: -20, y: -90 }, details: { title: 'Normalize AST', inputs: [{ name: 'in', label: 'raw' }], outputs: [{ name: 'out', label: 'ast' }] } },\n        validate_3: { type: 'node', position: { x: -20, y: 50 }, details: { title: 'Schema Guard', inputs: [{ name: 'in', label: 'raw' }], outputs: [{ name: 'out', label: 'ok' }] } },\n        sink_4: { type: 'node', position: { x: 210, y: -20 }, details: { title: 'Bundle Writer', inputs: [{ name: 'a', label: 'ast' }, { name: 'b', label: 'ok' }] } },\n      },\n      lines: {\n        l1: { type: 'orthogonal', details: {}, input: { node: 'ingest_1', param: 'out' }, output: { node: 'transform_2', param: 'in' } },\n        l2: { type: 'orthogonal', details: {}, input: { node: 'ingest_1', param: 'out' }, output: { node: 'validate_3', param: 'in' } },\n        l3: { type: 'orthogonal', details: {}, input: { node: 'transform_2', param: 'out' }, output: { node: 'sink_4', param: 'a' } },\n      },\n    });\n\n    function syncTreeStructure() {\n      const snap = $graph.exportGraph();\n      nodeOrder = nodeOrder.filter((id) => Boolean(snap.nodes[id]));\n      for (const id of Object.keys(snap.nodes)) {\n        if (!nodeOrder.includes(id)) nodeOrder.push(id);\n      }\n      $tree.setTreeData(\n        nodeOrder.map((id) => ({\n          id,\n          name: String(snap.nodes[id]?.details?.title || id),\n        })),\n      );\n      $count.textContent = Object.keys(snap.nodes).length + ' nodes · ' + Object.keys(snap.lines).length + ' edges';\n    }\n\n    syncTreeStructure();\n    requestAnimationFrame(() => $graph.fitView(44));\n\n    $search.addEventListener('input', (e) => $tree.setFilter(e.detail.value || null));\n\n    $tree.addEventListener('selection-changed', (e) => {\n      const ids = e.detail.selectedIds;\n      $graph.clearAllBlockSelected();\n      $graph.clearAllLineSelected();\n      ids.forEach((id, idx) => {\n        $graph.queryNodeElement(id)?.select({ clearLines: false, clearNodes: false });\n        if (idx === 0) $graph.focusNode(id);\n      });\n      $log.textContent = 'Tree -> Graph selected: [' + ids.join(', ') + ']';\n    });\n\n    // Controlled drag-and-drop reorder intent\n    $tree.addEventListener('item-drop', (e) => {\n      const { sourceIds, targetId, position } = e.detail;\n      const moving = sourceIds.filter((id) => id !== targetId);\n      if (!moving.length) return;\n      const rest = nodeOrder.filter((id) => !moving.includes(id));\n      const idx = rest.indexOf(targetId);\n      const insertAt = position === 'before' ? Math.max(0, idx) : idx + 1;\n      rest.splice(insertAt, 0, ...moving);\n      nodeOrder = rest;\n      syncTreeStructure();\n      $tree.setSelectedIds(moving);\n      $log.textContent = 'Tree reordered: ' + moving.join(',') + ' ' + position + ' ' + targetId;\n    });\n\n    // Direct host bindings on <v-graph> (bubbles: false)\n    $graph.addEventListener('selection-changed', (e) => {\n      const ids = e.detail.nodes.map((n) => n.id);\n      $tree.setSelectedIds(ids);\n      if (ids[0]) $tree.scrollToItem(ids[0]);\n      $log.textContent = 'Graph -> Tree selected: [' + ids.join(', ') + ']';\n    });\n\n    $graph.addEventListener('node-connected', (e) => {\n      e.detail.line.type = 'orthogonal';\n      const lineId = $graph.addLine(e.detail.line);\n      syncTreeStructure();\n      $log.textContent = 'Committed edge ' + lineId + ': ' + e.detail.line.input.node + ' -> ' + e.detail.line.output.node;\n    });\n\n    $graph.addEventListener('node-removed', (e) => {\n      syncTreeStructure();\n      $log.textContent = 'Removed node ' + e.detail.id + ' (incident edges auto-cleaned)';\n    });\n\n    document.querySelector('#add-node').addEventListener('click', () => {\n      const id = 'stage_' + (seq++);\n      $graph.addNode({\n        type: 'node',\n        position: { x: 40, y: 110 },\n        details: { title: 'Stage #' + (seq - 1), inputs: [{ name: 'in', label: 'in' }], outputs: [{ name: 'out', label: 'out' }] },\n      }, id);\n      syncTreeStructure();\n      $tree.setSelectedIds([id]);\n      $log.textContent = 'Added node ' + id;\n    });\n    document.querySelector('#fit-graph').addEventListener('click', () => $graph.fitView(44));\n  </script>\n</body>\n</html>",
+        "estimatedGzipKB": "29.06"
+    },
+    {
+        "id": "floating-command-toolbar",
+        "title": "Top-Layer Floating Command Palette & Quick Toolbar",
+        "titleZh": "Top-Layer 悬浮快捷命令面板",
+        "category": "Overlay & Action",
+        "recommendedSkin": "modern",
+        "summary": "Escapes strict overflow:hidden editor panes using <v-popup> Top-Layer (popover=\"manual\") with auto flip/shift, <v-input type=\"search\" clearable> instant command filtering, and keyboard-accessible <v-button> action dispatch.",
+        "summaryZh": "基于 <v-popup> 原生 Top-Layer（popover=\"manual\"）突破祖先 overflow:hidden 裁切的悬浮快捷命令面板，集成 <v-input type=\"search\" clearable> 实时检索过滤与 <v-button> 快捷动作派发。",
+        "keywords": [
+            "popup",
+            "popover",
+            "top-layer",
+            "floating",
+            "command",
+            "palette",
+            "toolbar",
+            "menu",
+            "quick-actions",
+            "search",
+            "overflow-hidden",
+            "overlay",
+            "cmd-k",
+            "悬浮",
+            "命令面板",
+            "快捷工具栏",
+            "浮层",
+            "气泡",
+            "弹窗",
+            "突破裁切",
+            "快捷键面板"
+        ],
+        "synonyms": {
+            "en": [
+                "cmd+k command palette",
+                "floating action menu",
+                "context popover toolbar",
+                "overflow escape popup"
+            ],
+            "zh": [
+                "悬浮命令框",
+                "快捷动作浮层",
+                "防裁切弹出菜单",
+                "Cmd+K搜索命令栏"
+            ]
+        },
+        "packages": [
+            "@itharbors/ui-core",
+            "@itharbors/ui-themes",
+            "@itharbors/ui-primitives"
+        ],
+        "imports": [
+            "import '@itharbors/ui-core/theme.css';",
+            "import '@itharbors/ui-themes/modern.css';",
+            "import '@itharbors/ui-primitives/popup';",
+            "import '@itharbors/ui-primitives/input';",
+            "import '@itharbors/ui-primitives/button';",
+            "import '@itharbors/ui-primitives/select';",
+            "import '@itharbors/ui-primitives/divider';",
+            "import '@itharbors/ui-primitives/text';"
+        ],
+        "elements": [
+            "v-popup",
+            "v-input",
+            "v-button",
+            "v-select",
+            "v-divider",
+            "v-text"
+        ],
+        "elementRoles": {
+            "v-popup": "Positions floating command surface in browser Top Layer (popover=\"manual\") with flip & shift collision avoidance",
+            "v-input": "Filters command items on every keystroke via type=\"search\" and clearable trigger",
+            "v-button": "Serves as both anchor trigger and keyboard-focusable command action rows",
+            "v-select": "Switches preferred anchor placement dynamically and invokes reposition()",
+            "v-divider": "Separates search header from command list and status footer",
+            "v-text": "Renders shortcut key hints and last executed command telemetry"
+        },
+        "guardrails": [
+            "<v-popup> renders its overlay inside [part=\"popup\"] with native popover=\"manual\", escaping ancestor overflow:hidden and z-index stacking traps without portal hacks.",
+            "Project the reference trigger into slot=\"anchor\" (or assign $popup.anchorElement = targetEl for virtual/dynamic anchors) and call $popup.reposition() when anchor layout changes.",
+            "Style the floating container externally via v-popup::part(popup) — never reach into shadowRoot."
+        ],
+        "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"light\" data-ui-skin=\"modern\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Top-Layer Floating Command Toolbar — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; min-height: 100vh; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; display: grid; place-items: center; }\n    /* Deliberately tight overflow:hidden container to prove Top-Layer popover escape */\n    .clipped-editor-header {\n      width: 560px;\n      height: 54px;\n      overflow: hidden;\n      border: 1px dashed var(--ui-color-danger);\n      border-radius: var(--ui-radius);\n      background: var(--ui-color-surface);\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      padding: 0 14px;\n      gap: 10px;\n    }\n    v-popup::part(popup) {\n      border-radius: 8px;\n      border: 1px solid var(--ui-color-border);\n      background: var(--ui-color-surface);\n      padding: 8px;\n      width: 300px;\n      box-sizing: border-box;\n    }\n    .cmd-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; margin-top: 6px; }\n    .cmd-btn::part(base) { width: 100%; justify-content: space-between; }\n  </style>\n</head>\n<body>\n  <div style=\"display: flex; flex-direction: column; gap: 12px;\">\n    <v-text size=\"sm\" type=\"secondary\">Red dashed box has height: 54px &amp; overflow: hidden — &lt;v-popup&gt; escapes via Top Layer:</v-text>\n\n    <div class=\"clipped-editor-header\">\n      <v-popup id=\"cmd-popup\" open placement=\"bottom-start\" distance=\"8\" flip shift>\n        <v-button id=\"cmd-trigger\" slot=\"anchor\" variant=\"solid\" color=\"primary\" size=\"sm\">\n          Commands\n          <span slot=\"suffix\">⌘K</span>\n        </v-button>\n\n        <div>\n          <v-input id=\"cmd-search\" type=\"search\" clearable placeholder=\"Filter actions...\"></v-input>\n          <div id=\"cmd-items\" class=\"cmd-list\"></div>\n          <v-divider style=\"margin: 6px 0;\"></v-divider>\n          <v-text id=\"cmd-count\" size=\"sm\" type=\"secondary\" code>5 actions available</v-text>\n        </div>\n      </v-popup>\n\n      <div style=\"display: flex; align-items: center; gap: 8px;\">\n        <v-select id=\"cmd-placement\" value=\"bottom-start\" style=\"width: 132px;\">\n          <option value=\"bottom-start\">bottom-start</option>\n          <option value=\"top-start\">top-start</option>\n          <option value=\"right\">right</option>\n          <option value=\"bottom-end\">bottom-end</option>\n        </v-select>\n        <v-text id=\"cmd-last\" size=\"sm\" code>Last: none</v-text>\n      </div>\n    </div>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/popup';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/divider';\n    import '@itharbors/ui-primitives/text';\n\n    setSkin('modern');\n\n    const COMMANDS = [\n      { id: 'align-x', label: 'Align Nodes Horizontally', shortcut: '⇧A' },\n      { id: 'fit-canvas', label: 'Zoom Canvas to Fit', shortcut: '⌘1' },\n      { id: 'format-json', label: 'Format Graph Schema JSON', shortcut: '⌥⇧F' },\n      { id: 'toggle-grid', label: 'Toggle Snap-to-Grid', shortcut: '⌘G' },\n      { id: 'export-svg', label: 'Export Viewport Snapshot', shortcut: '⌘E' },\n    ];\n\n    const $popup = document.querySelector('#cmd-popup');\n    const $trigger = document.querySelector('#cmd-trigger');\n    const $search = document.querySelector('#cmd-search');\n    const $list = document.querySelector('#cmd-items');\n    const $count = document.querySelector('#cmd-count');\n    const $last = document.querySelector('#cmd-last');\n    const $placement = document.querySelector('#cmd-placement');\n\n    function renderCommands(keyword = '') {\n      const q = keyword.trim().toLowerCase();\n      const matched = COMMANDS.filter((c) => !q || c.label.toLowerCase().includes(q) || c.id.includes(q));\n      $list.replaceChildren();\n\n      for (const cmd of matched) {\n        const btn = document.createElement('v-button');\n        btn.className = 'cmd-btn';\n        btn.setAttribute('variant', 'ghost');\n        btn.setAttribute('size', 'sm');\n        btn.textContent = cmd.label;\n        const kbd = document.createElement('v-text');\n        kbd.setAttribute('slot', 'suffix');\n        kbd.setAttribute('size', 'sm');\n        kbd.setAttribute('type', 'secondary');\n        kbd.setAttribute('code', '');\n        kbd.textContent = cmd.shortcut;\n        btn.appendChild(kbd);\n        btn.addEventListener('click', () => {\n          $last.textContent = 'Last: ' + cmd.id;\n        });\n        $list.appendChild(btn);\n      }\n      $count.textContent = matched.length + ' action(s) matched';\n    }\n\n    renderCommands();\n\n    $trigger.addEventListener('click', () => {\n      $popup.open = !$popup.open;\n      if ($popup.open) requestAnimationFrame(() => $search.focus());\n    });\n\n    $search.addEventListener('input', (e) => renderCommands(e.detail.value));\n    $placement.addEventListener('change', (e) => {\n      $popup.setAttribute('placement', e.detail.value || 'bottom-start');\n      $popup.reposition();\n    });\n\n    document.addEventListener('keydown', (e) => {\n      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {\n        e.preventDefault();\n        $popup.open = !$popup.open;\n      } else if (e.key === 'Escape' && $popup.open) {\n        $popup.open = false;\n      }\n    });\n  </script>\n</body>\n</html>",
+        "estimatedGzipKB": "11.94"
+    },
+    {
+        "id": "schema-flow-builder",
+        "title": "Visual Flowchart / UML Modeler & JSON Serializer",
+        "titleZh": "可视化流程图 / 类图建模与 JSON 序列化工作台",
+        "category": "Modeling & Serialization",
+        "recommendedSkin": "ide",
+        "summary": "Domain diagramming & schema builder switching between flow-chart and class-diagram presets on <v-graph>, supporting dynamic node/edge editing, exportGraph() / importGraph() JSON round-trip serialization, and live setTheme() + setSkin() switching.",
+        "summaryZh": "基于 @itharbors/ui-graph 的 flow-chart 流程图与 class-diagram UML 类图双预设建模工作台，支持动态增删节点连线、exportGraph() / importGraph() JSON 往返序列化闭环及 setTheme + setSkin 实时换肤。",
+        "keywords": [
+            "flowchart",
+            "flow-chart",
+            "class-diagram",
+            "uml",
+            "schema",
+            "modeler",
+            "diagram",
+            "json",
+            "serialize",
+            "serialization",
+            "exportGraph",
+            "importGraph",
+            "setTheme",
+            "setSkin",
+            "流程图",
+            "类图",
+            "建模",
+            "架构图",
+            "序列化",
+            "导入导出",
+            "主题切换"
+        ],
+        "synonyms": {
+            "en": [
+                "uml class diagram editor",
+                "workflow builder json export",
+                "visual schema designer",
+                "graph import export"
+            ],
+            "zh": [
+                "可视化流程图编辑器",
+                "UML类图建模器",
+                "节点图JSON导入导出工作台"
+            ]
+        },
+        "packages": [
+            "@itharbors/ui-core",
+            "@itharbors/ui-themes",
+            "@itharbors/ui-primitives",
+            "@itharbors/ui-graph"
+        ],
+        "imports": [
+            "import '@itharbors/ui-core/theme.css';",
+            "import { setTheme } from '@itharbors/ui-core';",
+            "import '@itharbors/ui-themes/skins.css';",
+            "import { setSkin } from '@itharbors/ui-themes';",
+            "import '@itharbors/ui-primitives/panel';",
+            "import '@itharbors/ui-primitives/button';",
+            "import '@itharbors/ui-primitives/select';",
+            "import '@itharbors/ui-primitives/switch';",
+            "import '@itharbors/ui-primitives/text';",
+            "import '@itharbors/ui-graph/flow-chart';",
+            "import '@itharbors/ui-graph/class-diagram';"
+        ],
+        "elements": [
+            "v-panel",
+            "v-button",
+            "v-select",
+            "v-switch",
+            "v-text",
+            "v-graph"
+        ],
+        "elementRoles": {
+            "v-panel": "Frames the live GraphInfo JSON serializer & round-trip importer drawer",
+            "v-button": "Adds domain nodes/classes, fits viewport, exports snapshot, and applies edited JSON",
+            "v-select": "Switches active graph preset namespace (flow-chart vs class-diagram) and active UI skin",
+            "v-switch": "Toggles global Light/Dark theme mode via setTheme(\"light\" | \"dark\")",
+            "v-text": "Displays serialized node/line counts and JSON validation feedback",
+            "v-graph": "Executes flow-chart and class-diagram renderers with XSS-safe textContent labels and JSON round-trip APIs"
+        },
+        "guardrails": [
+            "Render UML generic signatures (such as Map<string, Node>) safely via textContent inside node templates — never assign unescaped user strings to innerHTML.",
+            "Use $graph.exportGraph() and $graph.importGraph(snapshot) for deterministic deep-cloned serialization (temporary preview connection lines are automatically excluded).",
+            "Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false)."
+        ],
+        "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Schema & Flow Builder — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .builder-shell { display: grid; grid-template-rows: 42px 1fr; height: 100vh; }\n    .toolbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--ui-color-surface); border-bottom: 1px solid var(--ui-color-border); }\n    .workspace { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }\n    #builder-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .json-pane::part(base) { height: 100%; border-radius: 0; border-top: 0; border-bottom: 0; border-right: 0; }\n    .json-pane::part(body) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }\n    #json-editor {\n      flex: 1; width: 100%; min-height: 240px; resize: none; box-sizing: border-box;\n      font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11.5px;\n      background: var(--ui-color-bg); color: var(--ui-color-text);\n      border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); padding: 8px;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"builder-shell\">\n    <header class=\"toolbar\">\n      <v-select id=\"preset-select\" value=\"flow-chart\" style=\"width: 148px;\">\n        <option value=\"flow-chart\">Flow Chart</option>\n        <option value=\"class-diagram\">UML Class Diagram</option>\n      </v-select>\n      <v-button id=\"btn-add-entity\" size=\"sm\" variant=\"solid\" color=\"primary\">+ Add Node</v-button>\n      <v-button id=\"btn-fit-view\" size=\"sm\">Fit View</v-button>\n      <span style=\"flex: 1;\"></span>\n      <v-select id=\"skin-select\" value=\"ide\" style=\"width: 118px;\">\n        <option value=\"ide\">Skin: IDE</option>\n        <option value=\"modern\">Skin: Modern</option>\n        <option value=\"cyber\">Skin: Cyber</option>\n        <option value=\"wireframe\">Skin: Wireframe</option>\n      </v-select>\n      <v-switch id=\"dark-toggle\" checked>Dark</v-switch>\n    </header>\n\n    <section class=\"workspace\">\n      <v-graph id=\"builder-graph\" type=\"flow-chart\" auto-delete></v-graph>\n\n      <v-panel class=\"json-pane\" title=\"GraphInfo JSON Loop\" bordered padding=\"sm\">\n        <textarea id=\"json-editor\" spellcheck=\"false\"></textarea>\n        <div slot=\"footer\" style=\"display: flex; align-items: center; justify-content: space-between; gap: 6px;\">\n          <v-text id=\"json-meta\" size=\"sm\" type=\"secondary\" code>3 nodes · 2 lines</v-text>\n          <div style=\"display: flex; gap: 6px;\">\n            <v-button id=\"btn-export\" size=\"sm\">Export</v-button>\n            <v-button id=\"btn-import\" size=\"sm\" variant=\"solid\" color=\"primary\">Import JSON</v-button>\n          </div>\n        </div>\n      </v-panel>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setTheme } from '@itharbors/ui-core';\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/panel';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/switch';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-graph/flow-chart';\n    import '@itharbors/ui-graph/class-diagram';\n\n    setTheme('dark');\n    setSkin('ide');\n\n    const PRESETS = {\n      'flow-chart': {\n        version: 1,\n        scale: 1,\n        offset: { x: 0, y: 0 },\n        option: {},\n        nodes: {\n          start: { type: 'node', position: { x: -200, y: -40 }, details: { label: 'Receive Webhook' } },\n          verify: { type: 'node', position: { x: 0, y: -40 }, details: { label: 'Validate Signature' } },\n          dispatch: { type: 'node', position: { x: 210, y: -40 }, details: { label: 'Enqueue Worker' } },\n        },\n        lines: {\n          f1: { type: 'curve', details: {}, input: { node: 'start', param: '' }, output: { node: 'verify', param: '' } },\n          f2: { type: 'curve', details: {}, input: { node: 'verify', param: '' }, output: { node: 'dispatch', param: '' } },\n        },\n      },\n      'class-diagram': {\n        version: 1,\n        scale: 1,\n        offset: { x: 0, y: 0 },\n        option: {},\n        nodes: {\n          base_el: {\n            type: 'class-node',\n            position: { x: -180, y: -60 },\n            details: {\n              name: 'BaseElement',\n              property: ['+ data: DataManager', '# shadowRoot: ShadowRoot'],\n              function: ['+ registerStyle(css: string): void', '+ reflectState(attr: string, on: boolean): void'],\n            },\n          },\n          graph_el: {\n            type: 'class-node',\n            position: { x: 160, y: -60 },\n            details: {\n              name: 'GraphElement',\n              property: ['+ geometryCache: Map<string, NodeRect>'],\n              function: ['+ exportGraph(): GraphInfo', '+ importGraph(data: GraphInfo): void'],\n            },\n          },\n        },\n        lines: {\n          u1: { type: 'inheritance', details: {}, input: { node: 'graph_el', param: '' }, output: { node: 'base_el', param: '' } },\n        },\n      },\n    };\n\n    const $graph = document.querySelector('#builder-graph');\n    const $preset = document.querySelector('#preset-select');\n    const $skin = document.querySelector('#skin-select');\n    const $dark = document.querySelector('#dark-toggle');\n    const $editor = document.querySelector('#json-editor');\n    const $meta = document.querySelector('#json-meta');\n    let seq = 4;\n\n    function refreshSerializedJson() {\n      const snap = $graph.exportGraph();\n      $editor.value = JSON.stringify(snap, null, 2);\n      $meta.textContent = Object.keys(snap.nodes).length + ' nodes · ' + Object.keys(snap.lines).length + ' lines';\n    }\n\n    function loadPreset(presetType) {\n      $graph.setAttribute('type', presetType);\n      $graph.importGraph(JSON.parse(JSON.stringify(PRESETS[presetType])));\n      refreshSerializedJson();\n      requestAnimationFrame(() => $graph.fitView(48));\n    }\n\n    loadPreset('flow-chart');\n\n    $preset.addEventListener('change', (e) => loadPreset(e.detail.value || 'flow-chart'));\n    $skin.addEventListener('change', (e) => setSkin(e.detail.value || 'ide'));\n    $dark.addEventListener('change', (e) => setTheme(e.detail.checked ? 'dark' : 'light'));\n\n    $graph.addEventListener('node-connected', (e) => {\n      const mode = $graph.getAttribute('type');\n      if (!e.detail.line.type) {\n        e.detail.line.type = mode === 'class-diagram' ? 'association' : 'curve';\n      }\n      $graph.addLine(e.detail.line);\n      refreshSerializedJson();\n    });\n    $graph.addEventListener('node-position-changed', refreshSerializedJson);\n    $graph.addEventListener('node-removed', refreshSerializedJson);\n    $graph.addEventListener('line-removed', refreshSerializedJson);\n\n    document.querySelector('#btn-add-entity').addEventListener('click', () => {\n      const mode = $graph.getAttribute('type');\n      const id = 'entity_' + (seq++);\n      if (mode === 'class-diagram') {\n        $graph.addNode({\n          type: 'class-node',\n          position: { x: 0, y: 110 },\n          details: { name: 'Service' + seq, property: ['+ store: Map<string, Item>'], function: ['+ execute(): Promise<void>'] },\n        }, id);\n      } else {\n        $graph.addNode({\n          type: 'node',\n          position: { x: 0, y: 90 },\n          details: { label: 'Step #' + seq },\n        }, id);\n      }\n      refreshSerializedJson();\n    });\n\n    document.querySelector('#btn-fit-view').addEventListener('click', () => $graph.fitView(48));\n    document.querySelector('#btn-export').addEventListener('click', refreshSerializedJson);\n    document.querySelector('#btn-import').addEventListener('click', () => {\n      try {\n        const parsed = JSON.parse($editor.value);\n        $graph.importGraph(parsed);\n        refreshSerializedJson();\n      } catch (err) {\n        $meta.textContent = 'Invalid JSON: ' + err.message;\n      }\n    });\n  </script>\n</body>\n</html>",
+        "estimatedGzipKB": "26.80"
+    }
+];

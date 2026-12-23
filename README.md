@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md) · [LLM Reference (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md) · [LLM Reference (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [Blueprints (`blueprints.json`)](./blueprints.json)
 
 **Zero-dependency, framework-agnostic, Skeleton-first (Wireframe Baseline) native Web Components (`<v-*>`) UI framework & heavy interactive engines (`<v-tree>`, `<v-graph>`).**
 
@@ -22,6 +22,7 @@
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.06 KB` (`8.93 KB`) | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.24 KB` (`18.07 KB`) | `<= 16.50 KB` |
+| `@itharbors/ui-cli` | [`element/cli`](./element/cli) | Zero-dependency Agent-Ready CLI (`itharbors-ui`) & local `stdio` MCP Server (`search`, `component`, `blueprint`, `build`, `init`, `mcp`) | Node CLI (`0 deps`) | — |
 
 ---
 
@@ -92,6 +93,46 @@ setSkin('ide');
 
 ---
 
+## IDE & Editor Blueprints + Agent-Ready CLI / MCP (`@itharbors/ui-cli`)
+
+[`blueprints.json`](./blueprints.json) ships **5 production-grade, runnable IDE/editor compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
+
+- **`ide-workbench-shell`**: Three-Column Web IDE Workbench (Left `<v-tree>` explorer + Center `<v-graph>` canvas & toolbar + Right `<v-panel>` synchronized inspector).
+- **`property-inspector`**: Precision Property Inspector (`<v-panel>` + `<v-divider>` groups, `<v-number scrub>` axis drag-scrubbing, `<v-input clearable>` `[invalid]` validation, `<v-select>`, `<v-switch>`, `<v-checkbox>`).
+- **`tree-graph-sync`**: Bidirectional Outline Tree & Node Graph Sync (`<v-tree selection-mode="multiple" draggable-items>` filter/DnD + `<v-graph auto-delete>` controlled `node-connected` & `fitView`).
+- **`floating-command-toolbar`**: Top-Layer Floating Command Palette (`<v-popup>` `popover="manual"` escaping `overflow: hidden` + `<v-input type="search" clearable>` + `<v-button>` action dispatch).
+- **`schema-flow-builder`**: Visual Flowchart / UML Class Diagram Modeler (`flow-chart` & `class-diagram` presets + `exportGraph()` / `importGraph()` JSON loop + `setTheme` / `setSkin`).
+
+### Zero-Dependency CLI & Local `stdio` MCP Server
+
+```bash
+# Search components, --ui-* tokens, skins & blueprints (English or Chinese)
+npx @itharbors/ui-cli search "scrub number" --json
+npx @itharbors/ui-cli component v-graph --json
+npx @itharbors/ui-cli blueprint ide-workbench-shell
+
+# Natural-language Composition Kit generator (EN / ZH)
+npx @itharbors/ui-cli build "IDE inspector with tree and node graph" --json
+
+# Idempotently inject managed @itharbors/ui guardrails into downstream AGENTS.md
+npx @itharbors/ui-cli init --dir ./my-app --skin ide
+```
+
+Configure `@itharbors/ui-cli` as a local `stdio` MCP Server in any MCP client (exposing `ui_search`, `ui_get_component`, `ui_get_tokens`, `ui_list_blueprints`, `ui_get_blueprint`, `ui_compose_kit`, and `ui://contract/*` resources):
+
+```json
+{
+  "mcpServers": {
+    "itharbors-ui": {
+      "command": "npx",
+      "args": ["-y", "@itharbors/ui-cli", "mcp"]
+    }
+  }
+}
+```
+
+---
+
 ## Quick Start: Build, Local Documentation & Preview Workbench
 
 ```bash
@@ -109,8 +150,8 @@ npm start
 ```
 
 The local preview site (`scripts/server.js`) serves:
-- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
-- **Machine-Readable Contract Endpoints**: `/llms.txt`, `/custom-elements.json`, `/primitives/custom-elements.json`, `/tree/custom-elements.json`, `/graph/custom-elements.json`.
+- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`) and [`blueprints.json`](./blueprints.json), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), **5 live interactive `#/blueprints/<id>` IDE workbenches**, live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
+- **Machine-Readable Contract Endpoints**: `/llms.txt`, `/custom-elements.json`, `/blueprints.json`, `/primitives/custom-elements.json`, `/tree/custom-elements.json`, `/graph/custom-elements.json`.
 - **Standalone Example Pages**: `/primitives/gallery.html`, `/primitives/wireframe-graph.html`, `/tree/tree.html`, `/tree/custom.html`, `/graph/flow.html`, `/graph/class.html`, `/graph/custom.html`.
 
 ### Minimal `<v-graph>` Usage Example

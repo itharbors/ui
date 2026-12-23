@@ -7,6 +7,7 @@ import { renderOverview, renderStyling } from './foundations.js';
 import { renderSimpleElementPage } from './simple-page.js';
 import { renderGraphStudio } from './engine-graph.js';
 import { renderTreeStudio } from './engine-tree.js';
+import { renderBlueprintsOverview, renderBlueprintDetailPage } from './blueprints-page.js';
 
 const $sidebar = document.querySelector('#sidebar-nav');
 const $search = document.querySelector('#nav-search');
@@ -141,6 +142,11 @@ function renderRoute() {
         cleanupActiveView = renderOverview($viewport);
     } else if (route === '/styling') {
         renderStyling($viewport);
+    } else if (route === '/blueprints') {
+        cleanupActiveView = renderBlueprintsOverview($viewport, { applySkin, applyTheme });
+    } else if (route.startsWith('/blueprints/')) {
+        const bpId = route.slice('/blueprints/'.length);
+        cleanupActiveView = renderBlueprintDetailPage($viewport, bpId, { applySkin, applyTheme });
     } else if (route === '/elements/graph') {
         renderGraphStudio($viewport, { openJsonModal });
     } else if (route === '/elements/tree') {

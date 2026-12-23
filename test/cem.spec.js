@@ -130,6 +130,29 @@ describe('Custom Elements Manifest (CEM v2.1.0), llms.txt & JSX Type Contracts',
             assert.strictEqual(viewEl.gzip, `${cemEl.bundleSize.ownGzipKB} KB gzip`);
             assert.strictEqual(viewEl.focusModel, cemEl.focusModel);
         }
+
+        // Verify blueprints.json SSOT contract & llms.txt indexing
+        const diskBlueprints = JSON.parse(fs.readFileSync(path.join(ROOT, 'blueprints.json'), 'utf8'));
+        assert.deepStrictEqual(diskBlueprints, generated.blueprintsManifest, 'blueprints.json drifted from generator');
+        assert.strictEqual(diskBlueprints.blueprints.length, 5);
+        const expectedBpIds = [
+            'ide-workbench-shell',
+            'property-inspector',
+            'tree-graph-sync',
+            'floating-command-toolbar',
+            'schema-flow-builder',
+        ];
+        assert.deepStrictEqual(
+            diskBlueprints.blueprints.map((b) => b.id),
+            expectedBpIds,
+        );
+        for (const bp of diskBlueprints.blueprints) {
+            assert.ok(diskLlms.includes(bp.id), `llms.txt missing blueprint section for ${bp.id}`);
+            assert.ok(registryMod.BLUEPRINTS[bp.id], `registry.js BLUEPRINTS missing ${bp.id}`);
+            for (const elTag of bp.elements) {
+                assert.ok(TAG_ORDER.includes(elTag), `Blueprint ${bp.id} contains unregistered element ${elTag}`);
+            }
+        }
     });
 
     it('5. 生成的 HTMLElementTagNameMap 与 React 19 / JSX IntrinsicElements 类型声明通过严格 TypeScript 编译校验', () => {

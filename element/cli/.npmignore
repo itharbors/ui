@@ -1,0 +1,5 @@
+source/
+scripts/
+test/
+tsconfig.json
+*.log

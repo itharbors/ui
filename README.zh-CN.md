@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md) · [AI 契约速查 (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md) · [AI 契约速查 (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [领域蓝图 (`blueprints.json`)](./blueprints.json)
 
 **零第三方运行时依赖、框架无关、Skeleton-first（极简线框基态）的原生 Web Components（`<v-*>`）通用 UI 框架与重交互引擎（`<v-tree>`、`<v-graph>`）。**
 
@@ -22,6 +22,7 @@
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
+| `@itharbors/ui-cli` | [`element/cli`](./element/cli) | 零依赖 Agent-Ready CLI（`itharbors-ui`）与本地 `stdio` MCP Server（`search`、`component`、`blueprint`、`build`、`init`、`mcp`） | Node CLI（`0 deps`） | — |
 
 ---
 
@@ -92,6 +93,46 @@ setSkin('ide');
 
 ---
 
+## IDE / 编辑器领域组合蓝图与零依赖 Agent CLI / MCP Server（`@itharbors/ui-cli`）
+
+[`blueprints.json`](./blueprints.json) 提供 **5 套生产级可独立运行的 IDE / 可视化编辑器组合样板**，100% 基于当前已发布的 15 个真实 `<v-*>` 元素与 `@itharbors/ui-themes` 构建（预览站 `http://localhost:4000/#/blueprints` 内置真实挂载的 Live Stage）：
+
+- **`ide-workbench-shell`**：三栏 Web IDE 工作台（左侧 `<v-tree>` 资源大纲 + 中央 `<v-graph>` 节点画布与工具栏 + 右侧 `<v-panel>` 属性检查器选中同步联动）。
+- **`property-inspector`**：高精度属性检查器面板（`<v-panel>` + `<v-divider>` 分组、`<v-number scrub>` 坐标/尺寸横向拖拽微调、`<v-input clearable>` `[invalid]` 校验反馈、`<v-select>` 与 `<v-switch>` / `<v-checkbox>` 状态开关）。
+- **`tree-graph-sync`**：大纲树与节点画布双向联动工作台（`<v-tree selection-mode="multiple" draggable-items>` 过滤/拖拽重排/选中定位与 `<v-graph auto-delete>` 受控 `node-connected` 连线落盘双向同步）。
+- **`floating-command-toolbar`**：Top-Layer 悬浮快捷命令面板（`<v-popup>` `popover="manual"` 突破 `overflow: hidden` 裁切 + `<v-input type="search" clearable>` 检索过滤 + `<v-button>` 快捷动作派发）。
+- **`schema-flow-builder`**：可视化流程图 / 类图建模与 JSON 序列化工作台（`flow-chart` / `class-diagram` 预设切换、`exportGraph()` / `importGraph()` 闭环及 `setTheme` + `setSkin` 切换）。
+
+### 零依赖 CLI 与本地 `stdio` MCP Server
+
+```bash
+# 中英双语跨 15 个组件、30 个令牌、4 套皮肤与 5 套蓝图加权搜索
+npx @itharbors/ui-cli search "拖拽微调" --json
+npx @itharbors/ui-cli component v-graph --json
+npx @itharbors/ui-cli blueprint ide-workbench-shell
+
+# 自然语言需求 -> 结构化 Composition Kit（推荐蓝图 + 皮肤 + 导入语句 + 元素职责 + 防踩坑护栏）
+npx @itharbors/ui-cli build "带大纲树与属性检查器的节点图工作台" --json
+
+# 在下游业务仓库幂等注入/更新 AGENTS.md 受管标记块（绝不破坏标记块外的用户自定义内容）
+npx @itharbors/ui-cli init --dir ./my-app --skin ide
+```
+
+在任意支持 MCP（Model Context Protocol）的 AI 编辑器或 Agent 客户端中接入本地 `stdio` 服务端（暴露 `ui_search`、`ui_get_component`、`ui_get_tokens`、`ui_list_blueprints`、`ui_get_blueprint`、`ui_compose_kit` 6 个工具及 `ui://contract/*` 3 个契约资源）：
+
+```json
+{
+  "mcpServers": {
+    "itharbors-ui": {
+      "command": "npx",
+      "args": ["-y", "@itharbors/ui-cli", "mcp"]
+    }
+  }
+}
+```
+
+---
+
 ## 快速体验：本地构建、文档与交互预览站
 
 ```bash
@@ -109,8 +150,8 @@ npm start
 ```
 
 本地预览服务（`scripts/server.js`）包含：
-- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：由构建期生成的 CEM（`custom-elements.json`）同源驱动，支持全局 `Light / Dark` 明暗切换与 `@itharbors/ui-themes` 四套皮肤（`Wireframe / Modern / Cyber / IDE`）实时对比、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
-- **机器可读契约路由**：`/llms.txt`、`/custom-elements.json`、`/primitives/custom-elements.json`、`/tree/custom-elements.json`、`/graph/custom-elements.json`。
+- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：由构建期生成的 CEM（`custom-elements.json`）与 [`blueprints.json`](./blueprints.json) 同源驱动，支持全局 `Light / Dark` 明暗切换与 `@itharbors/ui-themes` 四套皮肤（`Wireframe / Modern / Cyber / IDE`）实时对比、**5 套 `#/blueprints/<id>` 实时可交互 IDE 组合蓝图舞台**、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
+- **机器可读契约路由**：`/llms.txt`、`/custom-elements.json`、`/blueprints.json`、`/primitives/custom-elements.json`、`/tree/custom-elements.json`、`/graph/custom-elements.json`。
 - **独立示例页直连路由**：`/primitives/gallery.html`、`/primitives/wireframe-graph.html`、`/tree/tree.html`、`/tree/custom.html`、`/graph/flow.html`、`/graph/class.html`、`/graph/custom.html`。
 
 ### 最小示例：使用 `<v-graph>` 渲染通用骨架节点与正交连线

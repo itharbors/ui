@@ -57,12 +57,16 @@
 +-----------------------+---------------------------------------------------------------+
 | Left Sidebar (248px)  | Main Viewport (独立纵向滚动，切换路由瞬间渲染无白屏)          |
 |                       |                                                               |
-| FOUNDATIONS           |  -> 路由 #/overview        : 框架总览、节点与元素分类矩阵     |
-|  Overview & Taxonomy  |  -> 路由 #/styling         : 四层开放样式契约与令牌对照表     |
-|  Styling & Tokens     |  -> 路由 #/elements/<name> : 各元素独立专页                   |
-|                       |                                                               |
-| DISPLAY               |     - 简单元素采用 [模板 A: 限宽 1080px 清爽 Playground 页]   |
-|  Text          v-text |     - 复杂引擎采用 [模板 B: 全宽多场景 Studio 工作台页]       |
+| FOUNDATIONS           |  -> 路由 #/overview         : 框架总览、节点与元素分类矩阵    |
+|  Overview & Taxonomy  |  -> 路由 #/styling          : 四层开放样式契约与令牌对照表    |
+|  Styling & Tokens     |  -> 路由 #/blueprints       : 5 套 IDE/编辑器组合蓝图总览     |
+| BLUEPRINTS            |  -> 路由 #/blueprints/<id>  : 实时可交互 Live Blueprint 舞台  |
+|  All Blueprints       |  -> 路由 #/elements/<name>  : 各元素独立专页                  |
+|  IDE Workbench        |                                                               |
+|  Property Inspector   |     - 简单元素采用 [模板 A: 限宽 1080px 清爽 Playground 页]   |
+|  Tree ↔ Graph Sync    |     - 复杂引擎采用 [模板 B: 全宽多场景 Studio 工作台页]       |
+|  Command Toolbar      |     - 领域蓝图采用 [模板 C: 真实挂载 Live Stage + 护栏与代码] |
+|  Schema Flow Builder  |                                                               |
 | LAYOUT                |                                                               |
 |  Panel        v-panel |                                                               |
 |  Divider    v-divider |                                                               |
@@ -92,8 +96,8 @@
 
 ### 3.2 左侧全元素分类导航与 CEM 同源驱动（Left Sidebar — 固定宽度 `248px`）
 - 独立纵向滚动（`height: calc(100vh - 52px)`，`overflow-y: auto`）。
-- 严格按 [`taxonomy.md`](./taxonomy.md) 的 **2 篇指南 + 6 大元素分类** 分组，每行高度 `32px`，左侧显示组件名（如 `Button`），右侧以弱化等宽小字右对齐显示标签名（如 `v-button`）。
-- **CEM 构建期同源驱动（零手写漂移）**：`npm run build` 通过 `scripts/cem.js`（TypeScript AST + 实测包体积）自动生成 `scripts/server/public/cem-data.js`，`registry.js` 直接由 `cem-data.js` 派生各元素专页的实测 Gzip 徽标、导入路径、`observedAttributes`、`::part()` / `exportparts` / `<slot>` 与 `CustomEvent` 速查表；同时 `scripts/server.js` 静态暴露 `/llms.txt` 与 `/custom-elements.json` 供外部工具与 AI Agent 消费。
+- 严格按 [`taxonomy.md`](./taxonomy.md) 的 **2 篇指南 + `BLUEPRINTS` 领域组合蓝图分组 + 6 大元素分类** 组织，每行高度 `32px`，左侧显示组件或蓝图名，右侧以弱化等宽小字右对齐显示标签名或特征徽标。
+- **CEM & Blueprints 构建期同源驱动（零手写漂移）**：`npm run build` 通过 `scripts/cem.js`（TypeScript AST + `scripts/blueprints-source.js` + 实测包体积）自动生成 `scripts/server/public/cem-data.js`，`registry.js` 与 `blueprints-page.js` 直接由 `cem-data.js` 派生各元素专页的实测 Gzip 徽标、导入路径、`observedAttributes`、`::part()` / `exportparts` / `<slot>`、`CustomEvent` 速查表及 5 套领域组合蓝图；同时 `scripts/server.js` 静态暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json` 供外部工具与 AI Agent 消费。
 
 ---
 
@@ -143,3 +147,12 @@
        - 上半区显示当前选中节点/连线/树节点的实时属性（在 `Graph` 通用场景下可直接修改选中节点的标题与坐标双向联动）；
        - 下半区实时滚动输出触发的领域事件流（如 `node-position-changed`、`node-connected`、`selection-changed`、`item-drop`）。
   3. **下方折叠/精简 API 与架构速查表**：包含公共方法、配置项、内置类型注册表与事件契约。
+
+### 4.3 模板 C：IDE / 可视化编辑器领域组合蓝图专页（Domain Blueprints Showcase）
+- **适用范围**：`#/blueprints`（总览卡片墙）与 `#/blueprints/<id>`（5 套高密度编辑器级组合蓝图专页）：
+  1. `ide-workbench-shell`：三栏 Web IDE 工作台（左侧 `<v-tree>` 资源大纲 + 中央 `<v-graph>` 节点画布与工具栏 + 右侧 `<v-panel>` 属性面板选中与调参实时联动）。
+  2. `property-inspector`：高精度属性检查器面板（`<v-panel>` + `<v-divider>` 分组、`<v-number scrub>` 前缀横向拖拽微调、`<v-input clearable>` 标识符 `[invalid]` 校验反馈、`<v-select>` 与 `<v-switch>` / `<v-checkbox>` 状态联动）。
+  3. `tree-graph-sync`：大纲树与节点画布双向联动工作台（`<v-tree selection-mode="multiple" draggable-items>` 过滤/拖拽重排/多选定位与 `<v-graph auto-delete>` 受控 `node-connected` 连线落盘双向同步）。
+  4. `floating-command-toolbar`：Top-Layer 悬浮快捷命令面板（`<v-popup>` `popover="manual"` 突破 `overflow: hidden` 容器裁切 + `<v-input type="search" clearable>` 检索过滤 + `<v-button>` 快捷动作派发）。
+  5. `schema-flow-builder`：可视化流程图 / UML 类图建模与 JSON 序列化工作台（`flow-chart` / `class-diagram` 预设切换、`exportGraph()` / `importGraph()` 往返闭环与 `setTheme` + `setSkin` 联动）。
+- **核心交互铁律**：所有 Blueprint 专页均在当前文档 DOM 中**真实挂载可交互的 `<v-*>` 实例**（绝非静态截图或隔离代码块），顶栏切换 `Light / Dark` 或 `Wireframe / Modern / Cyber / IDE` 皮肤时舞台实时响应，并配套提供元素职责表、Web Components 防踩坑护栏清单与一键复制完整独立 HTML + ESM 代码模板按钮。
