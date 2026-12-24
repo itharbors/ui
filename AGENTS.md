@@ -131,7 +131,7 @@ npm run build                # 按拓扑序构建全部子包 + Gzip 红线门�
 npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、blueprints.json、llms.txt 与 CLI 快照同步器
 npm test                     # 运行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测及契约同步校验
 npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 11 套 Blueprints 门禁
-npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:browser）
+npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:packages && npm run test:browser）
 npm start                    # 启动本地设计系统与交互预览站（同 npm run server，默认 http://localhost:4000）
 NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/blueprints.json、#/blueprints/* 等）
 

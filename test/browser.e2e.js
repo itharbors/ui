@@ -3,6 +3,7 @@
 const assert = require('assert');
 const net = require('net');
 const path = require('path');
+const fs = require('node:fs');
 const { spawn } = require('child_process');
 const playwright = require('playwright-core');
 const { launchHeadlessChromium } = require('../scripts/test-browser');
@@ -66,7 +67,8 @@ function startPreviewServer(port) {
     });
 }
 
-describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (a11y) Gate', function () {
+const engine = process.env.UI_BROWSER || 'chromium';
+describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y) Gate`, function () {
     this.timeout(30000);
 
     let serverProc;
@@ -78,7 +80,17 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         const port = await findFreePort();
         baseUrl = `http://127.0.0.1:${port}`;
         serverProc = await startPreviewServer(port);
-        browser = await launchHeadlessChromium(playwright);
+        // Firefox also writes macOS Application Support state outside its Playwright profile.
+        const firefoxHome = engine === 'firefox' && process.platform === 'darwin'
+            ? path.join(ROOT, 'node_modules/.cache/ui-firefox-home') : null;
+        if (firefoxHome) fs.mkdirSync(firefoxHome, { recursive: true });
+        browser = engine === 'chromium'
+            ? await launchHeadlessChromium(playwright)
+            : await playwright[engine].launch({
+                headless: true,
+                env: firefoxHome ? { ...process.env, HOME: firefoxHome, CFFIXED_USER_HOME: firefoxHome } : undefined,
+            });
+        console.log(engine, browser.version());
         context = await browser.newContext({ viewport: { width: 1360, height: 860 } });
     });
 
@@ -1031,7 +1043,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
-        const recipes = require('../blueprints.json').blueprints.filter(bp => bp.category === 'Composition');
+        const recipes = require('../blueprints.json').blueprints;
         for (const bp of recipes) {
             const url = baseUrl + '/standalone/' + bp.id;
             const body = bp.code.replace(/https:\/\/unpkg\.com\/@itharbors\/ui-(\w+)@[^/]+\/bundle\//g, baseUrl + '/$1/');
@@ -1039,6 +1051,13 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
             await page.goto(url);
             for (const tag of bp.elements) {
                 assert.ok(await page.evaluate(t => !!customElements.get(t), tag), bp.id + ' ' + tag);
+            }
+            if (bp.id === 'schema-flow-builder') {
+                const grids = await page.evaluate(async () => {
+                    const { queryGraphOption } = await import('@itharbors/ui-graph');
+                    return ['flow-chart', 'class-diagram'].map(type => queryGraphOption(type).gridSize);
+                });
+                assert.deepEqual(grids, [40, 40]);
             }
             if (bp.id === 'popup-controls') {
                 await page.locator('.layers > [data-kind=menu] > v-button').click();
@@ -1068,6 +1087,9 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
             const box = form.querySelector('fieldset');
             const changes = [];
             host.addEventListener('change', e => changes.push(e.detail.value));
+            const native = document.createElement('input');
+            native.type = 'email';
+            native.setAttribute('autocomplete', 'email');
             const empty = form.checkValidity();
             host.value = 'bad';
             const invalid = form.checkValidity();
@@ -1096,7 +1118,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
             const placement = root.querySelector('v-popup').getAttribute('placement');
             root.querySelector('strong').click();
             return { empty, invalid, valid, data, disabled, reset, changes, composing,
-                autocomplete: field.autocomplete, label: field.getAttribute('aria-label'),
+                autocomplete: field.getAttribute('autocomplete'), nativeHint: field.autocomplete === native.autocomplete, label: field.getAttribute('aria-label'),
                 escaped: first.textContent.includes('<i>text</i>') && !first.querySelector('i'),
                 selected: select.value, placement };
         });
@@ -1104,7 +1126,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         assert.deepStrictEqual(errors, []);
         assert.deepStrictEqual(result, {
             empty: false, invalid: false, valid: true, data: 'test@example.org', disabled: true,
-            reset: '', changes: ['test@example.org'], composing: 0, autocomplete: 'email',
+            reset: '', changes: ['test@example.org'], composing: 0, autocomplete: 'email', nativeHint: true,
             label: '地址', escaped: true, selected: '2', placement: 'top-end',
         });
     });

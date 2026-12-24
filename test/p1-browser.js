@@ -70,7 +70,7 @@ async function reactControls(context) {
 }
 
 async function mobileControls(browser, baseUrl) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true });
+    const page = await browser.newPage({ viewport: { width: 390, height: 760 }, isMobile: browser.browserType().name() !== 'firefox', hasTouch: true });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.setDefaultTimeout(4000);
@@ -108,7 +108,8 @@ async function mobileControls(browser, baseUrl) {
         assert.ok(await page.locator('dialog').isVisible());
         await page.touchscreen.tap(5, 5);
         await page.locator('dialog').waitFor({ state: 'hidden' });
-        assert.ok(await launch.evaluate(el => el === document.activeElement));
+        // Native dialog close events are queued after the open attribute is removed.
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#launch'));
         await page.evaluate(() => {
             const viewport = new EventTarget();
             Object.assign(viewport, { width: 390, height: 740, offsetLeft: 0, offsetTop: 0 });

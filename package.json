@@ -12,8 +12,10 @@
     "start": "node ./scripts/server.js",
     "server": "node ./scripts/server.js",
     "test": "node ./scripts/test.js",
+    "test:packages": "node scripts/test-packages.js",
+    "test:browsers": "node scripts/test-browser.js chromium firefox webkit",
     "test:browser": "node ./scripts/test-browser.js",
-    "ci": "npm install && npm run build && npm run test && npm run test:browser"
+    "ci": "npm install && npm run build && npm run test && npm run test:packages && npm run test:browser"
   },
   "repository": {
     "type": "git",

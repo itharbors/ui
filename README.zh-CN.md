@@ -209,6 +209,9 @@ npm start
 ```bash
 npm test             # 自动发现并执行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测与契约校验
 npm run test:browser # 启动本地服务并在真实无头 Chromium 中运行四层样式计算值、键盘无障碍 (a11y) 与重引擎 E2E 门禁
+npm run test:packages # 离线安装六个本地包并检查导出
+npx playwright-core install firefox webkit
+npm run test:browsers # 构建后依次运行 Chromium、Firefox、WebKit
 npm run ci           # 完整依赖安装 + 拓扑构建（含 CEM 生成与 Gzip 体积门禁） + 全量单测 + 真机浏览器测试
 ```
 

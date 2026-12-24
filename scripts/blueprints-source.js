@@ -8,30 +8,34 @@
  * STRICT GUARDRAIL: Only references real published <v-*> elements and @itharbors/ui-* packages.
  */
 
-const IMPORT_MAP_HEAD = `  <link rel="stylesheet" href="https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/theme.css" />
-  <link rel="stylesheet" href="https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css" />
+function asset(pkg, file) {
+    const { name, version } = require(`../element/${pkg}/package.json`);
+    return `https://unpkg.com/${name}@${version}/bundle/${file}`;
+}
+
+const imports = {
+    '@itharbors/ui-core': asset('core', 'ui-core.esm.js'),
+    '@itharbors/ui-themes': asset('themes', 'ui-themes.esm.js'),
+    '@itharbors/ui-primitives': asset('primitives', 'ui-primitives.esm.js'),
+    '@itharbors/ui-primitives/text': asset('primitives', 'text.esm.js'),
+    '@itharbors/ui-primitives/panel': asset('primitives', 'panel.esm.js'),
+    '@itharbors/ui-primitives/divider': asset('primitives', 'divider.esm.js'),
+    '@itharbors/ui-primitives/button': asset('primitives', 'button.esm.js'),
+    '@itharbors/ui-primitives/input': asset('primitives', 'input.esm.js'),
+    '@itharbors/ui-primitives/number': asset('primitives', 'number.esm.js'),
+    '@itharbors/ui-primitives/checkbox': asset('primitives', 'checkbox.esm.js'),
+    '@itharbors/ui-primitives/switch': asset('primitives', 'switch.esm.js'),
+    '@itharbors/ui-primitives/popup': asset('primitives', 'popup.esm.js'),
+    '@itharbors/ui-primitives/select': asset('primitives', 'select.esm.js'),
+    '@itharbors/ui-tree': asset('tree', 'ui-tree.esm.js'),
+    '@itharbors/ui-graph': asset('graph', 'ui-graph.esm.js'),
+    '@itharbors/ui-graph/flow-chart': asset('graph', 'flow-chart.preset.js'),
+    '@itharbors/ui-graph/class-diagram': asset('graph', 'class-diagram.preset.js'),
+};
+const IMPORT_MAP_HEAD = `  <link rel="stylesheet" href="${asset('core', 'theme.css')}" />
+  <link rel="stylesheet" href="${asset('themes', 'skins.css')}" />
   <script type="importmap">
-  {
-    "imports": {
-      "@itharbors/ui-core": "https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/ui-core.esm.js",
-      "@itharbors/ui-themes": "https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js",
-      "@itharbors/ui-primitives": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js",
-      "@itharbors/ui-primitives/text": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js",
-      "@itharbors/ui-primitives/panel": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js",
-      "@itharbors/ui-primitives/divider": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js",
-      "@itharbors/ui-primitives/button": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js",
-      "@itharbors/ui-primitives/input": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js",
-      "@itharbors/ui-primitives/number": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js",
-      "@itharbors/ui-primitives/checkbox": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js",
-      "@itharbors/ui-primitives/switch": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js",
-      "@itharbors/ui-primitives/popup": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js",
-      "@itharbors/ui-primitives/select": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js",
-      "@itharbors/ui-tree": "https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js",
-      "@itharbors/ui-graph": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js",
-      "@itharbors/ui-graph/flow-chart": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js",
-      "@itharbors/ui-graph/class-diagram": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js"
-    }
-  }
+  ${JSON.stringify({ imports }, null, 2).replace(/\n/g, '\n  ')}
   </script>`;
 
 const BLUEPRINTS_SOURCE = [
@@ -653,7 +657,6 @@ ${IMPORT_MAP_HEAD}
         imports: [
             "import '@itharbors/ui-core/theme.css';",
             "import '@itharbors/ui-themes/ide.css';",
-            "import '@itharbors/ui-primitives/panel';",
             "import '@itharbors/ui-primitives/input';",
             "import '@itharbors/ui-primitives/button';",
             "import '@itharbors/ui-primitives/text';",
@@ -661,7 +664,6 @@ ${IMPORT_MAP_HEAD}
             "import '@itharbors/ui-graph';",
         ],
         elements: [
-            'v-panel',
             'v-input',
             'v-button',
             'v-text',
@@ -669,7 +671,6 @@ ${IMPORT_MAP_HEAD}
             'v-graph',
         ],
         elementRoles: {
-            'v-panel': 'Wraps the synchronized outline sidebar and live event audit bar',
             'v-input': 'Drives real-time $tree.setFilter(keyword) while preserving ancestor branches',
             'v-button': 'Triggers node creation, fitView() framing, and selection clearing',
             'v-text': 'Displays bidirectional sync status and controlled intent telemetry',

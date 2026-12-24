@@ -240,8 +240,8 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Key Guardrails**: Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot="prefix">X</span>. Read numeric changes from e.detail.value (number | null) rather than parsing string attributes. Reflect validation errors cleanly by toggling $input.toggleAttribute("invalid", !isValid) — never pierce Shadow DOM to color internal <input> borders. Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field.
 
 ### `tree-graph-sync` — Bidirectional Outline Tree & Node Graph Sync (大纲树与节点画布双向联动工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~29.16 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
-- **Elements**: `<v-panel>`, `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~28.38 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Elements**: `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Synchronizes <v-tree selection-mode="multiple" draggable-items> filtering, controlled drag-reorder (item-drop), and multi-selection with <v-graph auto-delete> controlled wiring (node-connected), cascade deletion, and fitView() navigation.
 - **Key Guardrails**: Both <v-tree> item-drop and <v-graph> node-connected follow the Controlled Intent pattern: reorder external tree array and call $tree.setTreeData(nextTree), and validate/commit wires via $graph.addLine(e.detail.line). Attach <v-graph> listeners directly to the <v-graph> element (bubbles: false); never rely on event delegation from an outer wrapper. Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back.
 

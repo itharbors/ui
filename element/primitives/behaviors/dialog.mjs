@@ -8,7 +8,9 @@ export function bindDialog(dialog, {
     let opener, backdrop = false;
     function open() {
         if (signal.aborted || dialog.open) return;
-        opener = dialog.getRootNode().activeElement;
+        // Touch activation in WebKit can leave focus on the document body.
+        const active = dialog.getRootNode().activeElement;
+        opener = !active || active === dialog.ownerDocument.body ? trigger : active;
         dialog.returnValue = '';
         dialog.showModal();
     }
@@ -16,7 +18,8 @@ export function bindDialog(dialog, {
         if (!signal.aborted && dialog.open) dialog.close(value);
     }
     function restore() {
-        if (opener?.isConnected && dialog.ownerDocument.activeElement === dialog.ownerDocument.body) {
+        const active = dialog.getRootNode().activeElement;
+        if (opener?.isConnected && (!active || active === dialog.ownerDocument.body || dialog.contains(active))) {
             opener.focus({ preventScroll: true });
         }
         opener = null;

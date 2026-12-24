@@ -209,6 +209,9 @@ The [`docs/`](./docs/README.md) directory is the **Single Source of Truth (SSOT)
 ```bash
 npm test             # Run all Mocha unit & CEM/JSX contract test suites across element/* & test/
 npm run test:browser # Run real headless Chromium E2E, 4-layer computed style & keyboard a11y suite
+npm run test:packages # Offline installation and export checks for all six tarballs
+npx playwright-core install firefox webkit
+npm run test:browsers # Run Chromium, Firefox and WebKit after building
 npm run ci           # Full install + topology build (with CEM & Gzip budget gates) + unit + browser E2E tests
 ```
 

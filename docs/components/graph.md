@@ -224,3 +224,7 @@ sequenceDiagram
 | `focusNode(id: string): boolean` | 保持当前 `scale` 不变，平移 `offset` 将指定节点的几何中心对齐至视口中心 |
 | `exportGraph(): GraphInfo` | 导出纯 JSON 图快照 `{ version: 1, scale, offset, option, nodes, lines }`（深拷贝并剔除临时预览线） |
 | `importGraph(data: GraphInfo): void` | 清空当前图数据并在单帧内确定性恢复 `scale`、`offset`（若有）、`nodes` 与 `lines` |
+
+## 按需加载预设
+
+通过 `@itharbors/ui-graph/flow-chart` 和 `@itharbors/ui-graph/class-diagram` 注册预设。ESM 子路径在 bundle 下使用对应的 .preset.js，并从同目录 ui-graph.esm.js 导入注册函数。CommonJS 使用 dist/theme，对应 dist/index。两种模块格式分别共享各自主入口的注册表。原有 .esm.js 独立主题包仍可单独加载。
