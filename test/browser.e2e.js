@@ -671,7 +671,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         await page.close();
     });
 
-    it('6. IDE/编辑器领域组合蓝图（/blueprints.json 契约 + 全部 5 套 #/blueprints/<id> 真机交互舞台与 IDE 皮肤零报错验证）', async () => {
+    it('6. IDE/编辑器领域组合蓝图（/blueprints.json 契约 + 全部 11 套 #/blueprints/<id> 真机交互舞台与 IDE 皮肤零报错验证）', async () => {
         const page = await context.newPage();
         const pageErrors = [];
         const consoleErrors = [];
@@ -691,7 +691,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         const bpRes = await page.request.get(`${baseUrl}/blueprints.json`);
         assert.strictEqual(bpRes.status(), 200);
         const bpDoc = await bpRes.json();
-        assert.strictEqual(bpDoc.totalBlueprints, 5);
+        assert.strictEqual(bpDoc.totalBlueprints, 11);
         assert.deepStrictEqual(
             bpDoc.blueprints.map((b) => b.id),
             [
@@ -700,6 +700,12 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
                 'tree-graph-sync',
                 'floating-command-toolbar',
                 'schema-flow-builder',
+                'status-feedback',
+                'segmented-filter',
+                'textarea-field',
+                'popup-controls',
+                'split-layout',
+                'confirm-copy',
             ],
         );
 
@@ -707,7 +713,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         await page.goto(`${baseUrl}/#/blueprints`, { waitUntil: 'networkidle' });
         await page.waitForSelector('.bp-card');
         const cardCount = await page.locator('.bp-card').count();
-        assert.strictEqual(cardCount, 5);
+        assert.strictEqual(cardCount, 11);
 
         await page.click('.skin-seg [data-skin="ide"]');
         await page.click('#theme-dark');
@@ -878,12 +884,119 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         assert.strictEqual(flowCheck.graphType, 'class-diagram');
         assert.strictEqual(flowCheck.umlCount, 2);
 
-        // Restore Light theme and verify zero runtime/console/network errors across all 5 blueprints
+        const openRecipe = async id => {
+            await page.goto(`${baseUrl}/#/blueprints/${id}`);
+            const recipe = page.locator(`[data-blueprint-id="${id}"] .ui-recipe`);
+            await recipe.waitFor();
+            await recipe.evaluate(el => { el.parentElement.style.width = '300px'; });
+            assert.ok(await recipe.evaluate(el => el.scrollWidth <= el.clientWidth), id);
+            return recipe;
+        };
+        const status = await openRecipe('status-feedback');
+        await status.locator('summary').press('Enter');
+        assert.strictEqual(await status.locator('details[open]').count(), 1);
+
+        const filter = await openRecipe('segmented-filter');
+        assert.strictEqual(await filter.locator('.empty').isVisible(), false);
+        await filter.getByRole('radio', { name: '全部' }).press('ArrowRight');
+        assert.strictEqual(await filter.locator('.empty').isVisible(), true);
+        assert.strictEqual(await filter.locator('.results').isVisible(), false);
+
+        const field = await openRecipe('textarea-field');
+        const note = field.getByRole('textbox', { name: /备注/ });
+        await field.locator('label').click();
+        assert.ok(await note.evaluate(el => el === document.activeElement && el.validity.valueMissing));
+        await note.fill('第一行\n第二行');
+        assert.ok(await note.evaluate(el => el.checkValidity() && el.maxLength === 200));
+
+        const layers = await openRecipe('popup-controls');
+        const trigger = kind => layers.locator(`[data-kind="${kind}"] [slot=anchor]`);
+        await trigger('tooltip').focus();
+        await layers.getByRole('tooltip').waitFor();
+        await page.keyboard.press('Escape');
+        assert.ok(!(await layers.getByRole('tooltip').isVisible()));
+        await trigger('popover').click();
+        await layers.locator('[data-dismiss]').waitFor();
+        await page.keyboard.press('Escape');
+        assert.ok(await trigger('popover').evaluate(el => el === document.activeElement));
+        await trigger('menu').press('ArrowDown');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('Enter');
+        assert.strictEqual(await layers.locator('output').textContent(), '按时间');
+        assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'false');
+        await trigger('menu').click();
+        await layers.locator('output').click();
+        assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'false');
+
+        const split = await openRecipe('split-layout');
+        const handle = split.locator('v-divider');
+        await handle.press('ArrowRight');
+        assert.strictEqual(await handle.getAttribute('aria-valuenow'), '42');
+        await handle.press('End');
+        assert.strictEqual(await handle.getAttribute('aria-valuenow'), '85');
+        await handle.press('Enter');
+        const rect = await handle.boundingBox();
+        await page.mouse.move(rect.x + 6, rect.y + 10);
+        await page.mouse.down();
+        await page.mouse.move(rect.x + 40, rect.y + 10);
+        await page.mouse.up();
+        assert.ok(Number(await handle.getAttribute('aria-valuenow')) > 40);
+        await handle.dblclick();
+        assert.strictEqual(await handle.getAttribute('aria-valuenow'), '40');
+
+        const actions = await openRecipe('confirm-copy');
+        await actions.locator('[data-confirm]').click();
+        assert.strictEqual(await page.evaluate(() => document.activeElement.textContent), '取消');
+        await page.keyboard.press('Escape');
+        await actions.getByText('已取消').waitFor();
+        await actions.locator('[data-confirm]').click();
+        await actions.locator('[value=ok]').click();
+        await actions.getByText('已确认').waitFor();
+        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: { writeText: async () => { throw new Error('denied'); } },
+        }));
+        await actions.locator('[data-copy]').click();
+        await actions.getByText('复制失败', { exact: false }).waitFor();
+        await page.evaluate(() => {
+            navigator.clipboard.writeText = async text => { window.copied = text; };
+        });
+        await actions.locator('[data-copy]').click();
+        await actions.getByText('已复制').waitFor();
+        assert.strictEqual(await page.evaluate(() => window.copied), 'project/example');
+
+        // Restore light theme
         await page.click('#theme-light');
         assert.deepStrictEqual(pageErrors, [], `Unexpected pageerror in Blueprints E2E: ${pageErrors.join('; ')}`);
         assert.deepStrictEqual(consoleErrors, [], `Unexpected console.error in Blueprints E2E: ${consoleErrors.join('; ')}`);
         assert.deepStrictEqual(badResponses, [], `Failed HTTP responses in Blueprints E2E: ${badResponses.join('; ')}`);
 
         await page.close();
+    });
+
+    it('7. Standalone compositions run with local bundles and no preview shell', async () => {
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        const recipes = require('../blueprints.json').blueprints.filter(bp => bp.category === 'Composition');
+        for (const bp of recipes) {
+            const url = baseUrl + '/standalone/' + bp.id;
+            const body = bp.code.replace(/https:\/\/unpkg\.com\/@itharbors\/ui-(\w+)@[^/]+\/bundle\//g, baseUrl + '/$1/');
+            await page.route(url, route => route.fulfill({ contentType: 'text/html', body }));
+            await page.goto(url);
+            for (const tag of bp.elements) {
+                assert.ok(await page.evaluate(t => !!customElements.get(t), tag), bp.id + ' ' + tag);
+            }
+            if (bp.id === 'popup-controls') {
+                await page.locator('[data-kind=menu] v-button').click();
+                assert.ok(await page.getByRole('menu').isVisible());
+            }
+            if (bp.id === 'split-layout') assert.equal(await page.locator('v-divider').getAttribute('aria-valuenow'), '40');
+            if (bp.id === 'confirm-copy') {
+                await page.locator('[data-confirm]').click();
+                assert.ok(await page.locator('dialog').isVisible());
+            }
+        }
+        await page.close();
+        assert.deepStrictEqual(errors, []);
     });
 });

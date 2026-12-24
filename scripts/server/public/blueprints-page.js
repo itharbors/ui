@@ -1,6 +1,10 @@
 'use strict';
 
 import '/primitives/ui-primitives.esm.js';
+import { bindPopup } from '/behaviors/popup.mjs';
+import { bindSplit } from '/behaviors/split.mjs';
+import { mountLayers } from './recipe-layers.mjs';
+import { mountActions } from './recipe-actions.mjs';
 import '/tree/ui-tree.esm.js';
 import '/graph/ui-graph.esm.js';
 import { ensureGraphPresets } from './engine-graph.js';
@@ -42,7 +46,7 @@ export function renderBlueprintsOverview(container) {
     <div class="page-header">
         <div class="page-title-row">
             <div class="page-title-left">
-                <h1 class="page-title">IDE &amp; Editor Blueprints</h1>
+                <h1 class="page-title">UI Blueprints</h1>
                 <span class="tag-chip">${CEM_BLUEPRINTS.length} Compositions</span>
             </div>
             <div class="meta-badges">
@@ -51,7 +55,7 @@ export function renderBlueprintsOverview(container) {
                 <a class="badge badge-mono" href="/blueprints.json" target="_blank" rel="noopener">blueprints.json</a>
             </div>
         </div>
-        <p class="page-desc">面向 Web IDE、可视化节点编辑器与精细属性面板领域的 5 套生产级组合样板。全部基于当前已发布的 15 个真实 <code>&lt;v-*&gt;</code> 原生元素与 <code>@itharbors/ui-themes</code> 构建，随顶栏 <code>Light / Dark</code> 与 <code>Wireframe / Modern / Cyber / IDE</code> 四套皮肤实时联动响应。</p>
+        <p class="page-desc">通用控件与编辑器组合样板。全部基于当前已发布的 15 个真实 <code>&lt;v-*&gt;</code> 原生元素与 <code>@itharbors/ui-themes</code> 构建，随顶栏 <code>Light / Dark</code> 与 <code>Wireframe / Modern / Cyber / IDE</code> 四套皮肤实时联动响应。</p>
         <div class="bp-cli-strip">
             <code>npx @itharbors/ui-cli build "IDE inspector with tree and node graph"</code>
             <button id="bp-ov-copy-cli" class="hdr-btn" type="button">Copy CLI</button>
@@ -92,7 +96,7 @@ export function renderBlueprintsOverview(container) {
     return null;
 }
 
-// ---- 5 Live Interactive Blueprint Stage Mounters ----
+// ---- Live Interactive Blueprint Stage Mounters ----
 
 function mountIdeWorkbenchStage(stageEl) {
     ensureGraphPresets();
@@ -1020,6 +1024,15 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
     attachCopyAction(container.querySelector('#bp-copy-code-bot'), () => bp.code, 'Copy Full HTML + ESM');
 
     const $stage = container.querySelector('#bp-live-stage');
+    if (bp.category === 'Composition') {
+        const doc = new DOMParser().parseFromString(bp.code, 'text/html');
+        const root = doc.querySelector('.ui-recipe');
+        $stage.append(doc.querySelector('style[data-recipe]'), root);
+        if (bp.behavior === 'popup') return mountLayers(root, bindPopup);
+        if (bp.behavior === 'split') return bindSplit(root.querySelector('v-divider'));
+        if (bp.behavior === 'actions') return mountActions(root);
+        return null;
+    }
     const mounter = STAGE_MOUNTERS[bp.id];
     return typeof mounter === 'function' ? mounter($stage, shellControls) : null;
 }

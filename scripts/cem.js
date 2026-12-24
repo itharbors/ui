@@ -1966,6 +1966,8 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '',
         '## 2. Critical AI & Consumer Guardrails',
         '',
+        'Prefer native semantics, existing elements, CSS and blueprints. Reuse bindPopup and bindSplit from @itharbors/ui-primitives/behaviors/popup and /split. Dispose bindings before unmounting. Add tags only for independent semantics or lifecycles that composition cannot support.',
+        '',
         '1. **NEVER pierce Shadow DOM**: Selectors like `v-button div`, `v-input input`, or `/deep/` fail 100%. Use the **4-Layer Open Styling Contract**:',
         '   - **Layer 1 (`--ui-*` CSS Tokens)**: Override tokens on `:root`, `[data-ui-theme="dark"]`, or container/host elements; toggle dark mode via `setTheme("light" | "dark")` or pre-load `@itharbors/ui-core/theme.css`.',
         '   - **Layer 2 (`::part()` + `exportparts` + Host Reflected States)**: Style exposed parts (`v-button::part(base)`, `v-input[focused]::part(base)`, `v-select[open]::part(trigger)`, `v-switch[checked]::part(track)`). Or drop in `@itharbors/ui-themes/ide.css` (`modern.css` / `cyber.css`) or `@itharbors/ui-themes/skins.css` with `data-ui-skin="modern|cyber|ide"`.',
@@ -2065,7 +2067,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
     }
 
     if (blueprintsManifest && Array.isArray(blueprintsManifest.blueprints)) {
-        lines.push('## 5. IDE & Visual Editor Composition Blueprints (`blueprints.json`)');
+        lines.push('## 5. UI Composition Blueprints (`blueprints.json`)');
         lines.push('');
         lines.push('> Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.');
         lines.push('');

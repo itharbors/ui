@@ -10,6 +10,7 @@ const app = express();
 const ROOT = path.join(__dirname, '..');
 const HTMLPath = path.join(__dirname, './server/index.html');
 
+app.use('/behaviors', express.static(path.join(ROOT, 'element/primitives/behaviors')));
 app.use('/public', express.static(path.join(__dirname, './server/public')));
 
 // Mount element example, bundle & CEM files so direct links & ES module imports keep working

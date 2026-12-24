@@ -1,0 +1,53 @@
+# 元素准入与组合复用
+
+新增需求先写出用户动作、状态归属、键盘路径和可访问名称，再依序判断。能在前一层完整满足时就停止。
+
+1. **样式**。颜色、密度、徽标和装饰点使用令牌、类、伪元素或公开的 `::part()`。状态必须有文字等非颜色线索。
+2. **组合**。优先复用原生语义和现有元素。可跨应用复用的结构进入 [蓝图源](../../scripts/blueprints-source.js)。业务文案、导航、权限、网络请求和状态映射留在应用。
+3. **行为**。先验证原生控件。多个组合确实共享交互时，抽取无框架依赖的行为，说明挂载、键盘、事件、焦点恢复和销毁路径。禁止重复绑定或遗留全局监听。
+4. **增强元素**。仅扩展同一职责且兼容已有默认行为的能力。避免通过 mode 堆叠无关角色。
+5. **新增元素**。提交设计时列明独立语义、状态或生命周期，展示现有组合失效的具体案例，说明替代方案、焦点模型、公共契约、体积与测试。无法证明需要独立标签时保持组合。元素数量不设硬上限。
+
+## 首批可运行参考
+
+| 蓝图 | 复用方式 | 边界 |
+| --- | --- | --- |
+| [反馈与状态](http://localhost:4000/#/blueprints/status-feedback) | panel、text、伪元素、details | 徽标和状态点共享状态文案，折叠由 summary 触发 |
+| [分段筛选](http://localhost:4000/#/blueprints/segmented-filter) | fieldset、radio、text、panel | 同组单选，方向键切换，可显示空状态。标签页导航另行设计 |
+| [多行字段](http://localhost:4000/#/blueprints/textarea-field) | label、textarea、text | 保留原生必填、长度、表单关联和输入法。多实例使用不同 id |
+| [浮层控件](http://localhost:4000/#/blueprints/popup-controls) | popup、button、原生菜单按钮 | 只处理单层菜单、非模态面板和无交互提示 |
+| [可调分栏](http://localhost:4000/#/blueprints/split-layout) | divider、panel、CSS Grid | 百分比布局，应用自行管理偏好持久化 |
+| [复制与确认](http://localhost:4000/#/blueprints/confirm-copy) | button、Clipboard、dialog | 仅在用户明确确认后执行业务动作，示例不修改数据 |
+
+## 行为模块
+
+在元素已注册并挂载后调用。行为独立导入，主入口不加载。每个实例返回清理函数，在路由切换、React effect 清理或容器移除前调用。对同一节点重新绑定会先清理旧监听。
+
+```js
+import '@itharbors/ui-primitives/popup';
+import '@itharbors/ui-primitives/divider';
+import { bindPopup } from '@itharbors/ui-primitives/behaviors/popup';
+import { bindSplit } from '@itharbors/ui-primitives/behaviors/split';
+
+const releasePopup = bindPopup(document.querySelector('v-popup'), 'menu');
+const releaseSplit = bindSplit(document.querySelector('v-divider'), 40);
+// 卸载时调用
+function dispose() {
+    releasePopup();
+    releaseSplit();
+}
+```
+
+- `bindPopup(popup, kind)` 接受 `tooltip`、`popover` 或 `menu`。直接子节点依次为可聚焦的 `slot="anchor"` 触发器与内容容器。由行为管理 open，调用者负责唯一 ID 和 ARIA 关联。Esc 关闭最上层，点击外部或焦点移出关闭。提示由聚焦或悬停触发。面板支持 `data-initial-focus` 和 `data-dismiss`。菜单项使用原生 button 加 `role="menuitem" tabindex="-1"`，方向键循环，Home/End 跳转，选择或 Esc 后焦点回到触发器。避免在菜单内嵌套互动控件。
+- `bindSplit(handle, initial = 40)` 在父容器设置 `--split`，范围 15% 至 85%。手柄设置可访问名称、aria-controls 和 touch-action。竖线控制列宽，横线控制行高，方向键每次 2 个百分点，Shift 加速至 10，Home/End 到边界，双击或 Enter 复位。指针取消时释放捕获。
+- 独立 HTML 内嵌同源行为代码，预览站直接导入模块。蓝图体积估算只统计元素包，未包含示例脚本和样式。
+
+## Harbors 消费验证
+
+完成构建后执行 `node scripts/test-harbors.js ../harbors/frontend`。脚本从指定目录读取已安装的 React、React DOM 及设计系统 tokens.css，在内存构建独立页面。以容器变量映射 Graphite/Pearl，检查面板表面色、受控输入和清空按钮。通过 React 19 的自定义元素事件属性 `oninput` 读取 `event.detail.value`。生产接入应留在 Harbors 的 design-system 入口。此测试未覆盖应用路由、移动端返回栈、业务权限或 Radix 迁移。
+
+## 验收
+
+- 在变更说明中记录选用的层次和原因。蓝图列出实际使用的标签、导入、角色、适用边界与可复制代码。
+- 校验窄屏、主题、键盘与可访问名称。公共 API 变更同步组件文档和机器契约。
+- 运行 `npm run build`、`npm test`、`npm run test:browser`。核对预览、CLI 与生成物一致性。
