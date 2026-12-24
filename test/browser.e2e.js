@@ -944,6 +944,26 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         await handle.dblclick();
         assert.strictEqual(await handle.getAttribute('aria-valuenow'), '40');
 
+        const pixels = await handle.evaluate(async el => {
+            const { bindSplit } = await import('/behaviors/split.mjs');
+            const parent = el.parentElement;
+            const values = [];
+            parent.style.setProperty('--sidebar', '5px');
+            const dispose = bindSplit(el, 230, {
+                unit: 'px', property: '--sidebar', min: 196, max: 310, step: 12,
+                reset: 220, onChange: value => values.push(value),
+            });
+            const press = key => el.dispatchEvent(new KeyboardEvent('keydown', { key }));
+            press('ArrowRight');
+            press('End');
+            press('Enter');
+            const width = parent.style.getPropertyValue('--sidebar');
+            dispose();
+            press('ArrowLeft');
+            return { values, width, restored: parent.style.getPropertyValue('--sidebar') };
+        });
+        assert.deepStrictEqual(pixels, { values: [242, 310, 220], width: '220px', restored: '5px' });
+
         const actions = await openRecipe('confirm-copy');
         await actions.locator('[data-confirm]').click();
         assert.strictEqual(await page.evaluate(() => document.activeElement.textContent), '取消');

@@ -39,7 +39,8 @@ function dispose() {
 ```
 
 - `bindPopup(popup, kind)` 接受 `tooltip`、`popover` 或 `menu`。直接子节点依次为可聚焦的 `slot="anchor"` 触发器与内容容器。由行为管理 open，调用者负责唯一 ID 和 ARIA 关联。Esc 关闭最上层，点击外部或焦点移出关闭。提示由聚焦或悬停触发。面板支持 `data-initial-focus` 和 `data-dismiss`。菜单项使用原生 button 加 `role="menuitem" tabindex="-1"`，方向键循环，Home/End 跳转，选择或 Esc 后焦点回到触发器。避免在菜单内嵌套互动控件。
-- `bindSplit(handle, initial = 40)` 在父容器设置 `--split`，范围 15% 至 85%。手柄设置可访问名称、aria-controls 和 touch-action。竖线控制列宽，横线控制行高，方向键每次 2 个百分点，Shift 加速至 10，Home/End 到边界，双击或 Enter 复位。指针取消时释放捕获。
+- `bindSplit(handle, initial = 40, options = {})` 在父容器设置 `--split`，范围 15% 至 85%。手柄设置可访问名称、aria-controls 和 touch-action。竖线控制列宽，横线控制行高，方向键每次 2 个百分点，Shift 加速至 10，Home/End 到边界，双击或 Enter 复位。指针取消时释放捕获。仅在挂载期间写入父容器变量，卸载时恢复原值。原生分隔条通过 aria-orientation 指定方向。
+- 可选参数 `unit` 为 `%` 或 `px`，`property` 指定布局变量，`min/max` 设置同单位上下限，`step/fastStep` 控制普通与 Shift 步长，`reset` 指定独立复位值。百分比模式可通过 `precision` 设置小数位数。拖动中手柄带 `data-resizing`。仅当用户实际改变尺寸时调用 `onChange(value)`，由应用决定是否存储。
 - 独立 HTML 内嵌同源行为代码，预览站直接导入模块。蓝图体积估算只统计元素包，未包含示例脚本和样式。
 
 ## Harbors 消费验证
