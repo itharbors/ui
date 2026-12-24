@@ -3,6 +3,7 @@
 import { initAgentsFiles } from './init';
 import { getCliManifest } from './manifest';
 import { startMcpServer } from './mcp';
+import { assembleBlueprints } from './assemble';
 import { applyDensity, composeKit, searchAll } from './search';
 import {
     getBlueprint,
@@ -83,7 +84,7 @@ function formatHelp(version: string): string {
         '  component <tag-or-name> [--json]                Inspect a <v-*> element contract (alias: inspect)',
         '  tokens [--category <cat>] [--json]              Inspect --ui-* Light/Dark tokens & @layer cascade',
         '  themes [--json]                                 Inspect @itharbors/ui-themes skins & setSkin() usage',
-        '  blueprint [id] [--density <mode>] [--json]      List all blueprints or output runnable HTML + ESM code',
+        '  blueprint [id ...] [--layout stack|grid] [--density <mode>] [--json]      List all blueprints or output runnable HTML + ESM code',
         '  build "<intent>" [--skin <skin>] [--density <mode>] [--json]  Generate a natural-language Composition Kit (EN / ZH)',
         '  --density auto|compact|comfortable              Set spacing for Composition blueprints',
         '  init [--dir <dir>] [--files AGENTS.md] [--skin ide|modern|cyber|wireframe] [--json]',
@@ -334,6 +335,7 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
         case 'blueprints': {
             const bpId = (args[0] || '').trim();
             if (!bpId) {
+                if (flags.layout !== undefined) return writeError('Missing blueprint ID for --layout.');
                 if (flags.density !== undefined) return writeError('Missing blueprint ID for --density.');
                 const list = listBlueprints(store);
                 const payload = { totalBlueprints: list.length, blueprints: list };
@@ -359,6 +361,16 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
                 return writeError(`Unknown blueprint "${bpId}".`, {
                     availableBlueprints: store.blueprints.map((b) => b.id),
                 });
+            }
+            if (args.length > 1 || flags.layout !== undefined) {
+                try {
+                    const assembly = assembleBlueprints(store.blueprints, [bp.id, ...args.slice(1)], flags.layout, flags.density);
+                    if (asJson) writeJson(assembly);
+                    else out(assembly.code + '\n');
+                    return 0;
+                } catch (error) {
+                    return writeError((error as Error).message);
+                }
             }
             const configured = { ...bp };
             const densityError = applyDensity(configured, flags.density);

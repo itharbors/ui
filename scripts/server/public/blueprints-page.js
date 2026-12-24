@@ -12,6 +12,7 @@ import { mountActions } from './recipe-actions.mjs';
 import '/tree/ui-tree.esm.js';
 import '/graph/ui-graph.esm.js';
 import { ensureGraphPresets } from './engine-graph.js';
+import { assembleBlueprints } from './cem-data.js';
 import { BLUEPRINTS, CEM_BLUEPRINTS, CEM_ELEMENTS_BY_TAG } from './registry.js';
 
 function esc(str) {
@@ -70,6 +71,7 @@ export function renderBlueprintsOverview(container) {
         </div>
     </div>
 
+    <details id="bp-assembly" class="spec-block"></details>
     <div class="bp-grid">
         ${CEM_BLUEPRINTS.map(
             (bp) => `
@@ -101,7 +103,100 @@ export function renderBlueprintsOverview(container) {
         () => 'npx @itharbors/ui-cli build "IDE inspector with tree and node graph"',
         'Copy CLI',
     );
-    return null;
+    return mountAssembly(container.querySelector('#bp-assembly'));
+}
+
+function mountRecipe(root) {
+    switch (root.dataset.behavior) {
+        case 'controls': return mountControls(root, bindRovingFocus, bindToggle);
+        case 'popup': return mountLayers(root, bindPopup);
+        case 'split': return bindSplit(root.querySelector('v-divider'));
+        case 'textarea': return bindTextarea(root.querySelector('textarea')).dispose;
+        case 'actions': return mountActions(root, bindDialog);
+    }
+}
+
+function mountAssembly(panel) {
+    const recipes = CEM_BLUEPRINTS.filter(bp => bp.category === 'Composition');
+    panel.innerHTML = `
+        <summary>拼装蓝图</summary>
+        <p class="page-desc">按顺序添加，可重复使用。增删蓝图会重置示例内容。</p>
+        <div class="bp-cli-strip">
+            <select class="hdr-btn" aria-label="选择蓝图" id="assembly-id">
+                ${recipes.map(bp => `<option value="${esc(bp.id)}">${esc(bp.titleZh)}</option>`).join('')}
+            </select>
+            <button type="button" class="hdr-btn primary" id="assembly-add">添加</button>
+            <select class="hdr-btn" aria-label="布局" id="assembly-layout">
+                <option value="stack">纵向堆叠</option><option value="grid">响应式网格</option>
+            </select>
+            <select class="hdr-btn" aria-label="布局密度" id="assembly-density">
+                <option value="auto">跟随皮肤</option><option value="compact">紧凑</option><option value="comfortable">宽松</option>
+            </select>
+        </div>
+        <div id="assembly-result" hidden>
+            <div class="ui-row" id="assembly-items"></div>
+            <div class="bp-stage-frame" id="assembly-stage"></div>
+            <div class="bp-cli-strip">
+                <code></code>
+                <button class="hdr-btn" type="button" id="assembly-cli">复制命令</button>
+                <button class="hdr-btn primary" type="button" id="assembly-copy">复制 HTML</button>
+            </div>
+            <details><summary>完整代码</summary><pre class="bp-code-pre"><code></code></pre></details>
+        </div>`;
+    const find = selector => panel.querySelector(selector);
+    const stage = find('#assembly-stage');
+    const layout = find('#assembly-layout');
+    const density = find('#assembly-density');
+    const items = find('#assembly-items');
+    const command = find('.bp-cli-strip code');
+    const source = find('pre code');
+    const ids = [];
+    let disposers = [];
+    function cleanup() {
+        for (const dispose of disposers) dispose?.();
+        disposers = [];
+    }
+    function render(remount) {
+        if (remount) {
+            cleanup();
+            stage.replaceChildren();
+            items.replaceChildren();
+            find('#assembly-result').hidden = !ids.length;
+        }
+        if (!ids.length) return;
+        const page = assembleBlueprints(recipes, ids, layout.value, density.value);
+        source.textContent = page.code;
+        command.textContent = `npx @itharbors/ui-cli blueprint ${ids.join(' ')} --layout ${layout.value} --density ${density.value} --json`;
+        if (!remount) {
+            stage.querySelector('.ui-assembly').className = 'ui-assembly ui-' + layout.value;
+            for (const el of stage.querySelectorAll('[data-ui-density]')) el.dataset.uiDensity = density.value;
+            return;
+        }
+        ids.forEach((id, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'hdr-btn';
+            button.textContent = `${index + 1}. ${BLUEPRINTS[id].titleZh} ×`;
+            button.setAttribute('aria-label', '移除 ' + button.textContent);
+            button.onclick = () => {
+                ids.splice(index, 1);
+                render(true);
+                (items.children[index] || items.lastElementChild || find('#assembly-add')).focus();
+            };
+            items.append(button);
+        });
+        const doc = new DOMParser().parseFromString(page.code, 'text/html');
+        stage.append(doc.querySelector('style[data-recipe]'), doc.querySelector('.ui-assembly'));
+        disposers = Array.from(stage.querySelectorAll('.ui-recipe'), mountRecipe);
+    }
+    find('#assembly-add').onclick = () => {
+        ids.push(find('#assembly-id').value);
+        render(true);
+    };
+    layout.onchange = density.onchange = () => render(false);
+    attachCopyAction(find('#assembly-cli'), () => command.textContent, '复制命令');
+    attachCopyAction(find('#assembly-copy'), () => source.textContent, '复制 HTML');
+    return cleanup;
 }
 
 // ---- Live Interactive Blueprint Stage Mounters ----
@@ -1052,12 +1147,7 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
             cli.textContent = `npx @itharbors/ui-cli blueprint ${bp.id}` +
                 (value === 'auto' ? '' : ` --density ${value}`);
         });
-        if (bp.behavior === 'controls') return mountControls(root, bindRovingFocus, bindToggle);
-        if (bp.behavior === 'popup') return mountLayers(root, bindPopup);
-        if (bp.behavior === 'split') return bindSplit(root.querySelector('v-divider'));
-        if (bp.behavior === 'textarea') return bindTextarea(root.querySelector('textarea')).dispose;
-        if (bp.behavior === 'actions') return mountActions(root, bindDialog);
-        return null;
+        return mountRecipe(root);
     }
     const mounter = STAGE_MOUNTERS[bp.id];
     return typeof mounter === 'function' ? mounter($stage, shellControls) : null;

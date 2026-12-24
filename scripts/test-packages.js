@@ -50,6 +50,9 @@ try {
     const cli = path.join(cwd, 'node_modules/@itharbors/ui-cli/bin/itharbors-ui.js');
     const manifest = JSON.parse(run(process.execPath, [cli, 'manifest', '--json']));
     assert.deepEqual(manifest.inventory.blueprints, blueprints.map(bp => bp.id));
+    const combined = JSON.parse(run(process.execPath, [cli, 'blueprint', 'tab-panels', 'textarea-field', '--json']));
+    assert.deepEqual(combined.ids, ['tab-panels', 'textarea-field']);
+    assert.ok(combined.code.includes('bp1-note-body'));
     console.log('Offline package checks passed:', packages.map(p => p.id).join(', '));
 } catch (error) {
     if (error.stdout) console.error(error.stdout);

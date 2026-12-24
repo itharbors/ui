@@ -1960,3 +1960,8 @@ table.bp-table code {
     line-height: 1.5;
     color: var(--doc-ink);
 }
+
+#bp-assembly summary { cursor: pointer; font-weight: 600; }
+#assembly-items { margin-block: 12px; }
+#assembly-stage { min-height: 0; }
+#assembly-result details { margin-top: 12px; }

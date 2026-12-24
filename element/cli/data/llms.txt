@@ -227,6 +227,8 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 
 > Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.
 
+Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.
+
 ### `ide-workbench-shell` — Three-Column Web IDE Workbench (三栏 Web IDE 工作台)
 - **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.18 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-button>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-switch>`, `<v-tree>`, `<v-graph>`

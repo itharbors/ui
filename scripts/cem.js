@@ -2079,6 +2079,8 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         lines.push('');
         lines.push('> Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.');
         lines.push('');
+        lines.push('Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.');
+        lines.push('');
         for (const bp of blueprintsManifest.blueprints) {
             lines.push(`### \`${bp.id}\` — ${bp.title} (${bp.titleZh})`);
             lines.push(`- **Recommended Skin**: \`${bp.recommendedSkin}\` | **Combined Net Gzip**: \`~${bp.estimatedGzipKB} KB\` | **Packages**: ${bp.packages.map((p) => `\`${p}\``).join(', ')}`);
@@ -2116,6 +2118,9 @@ function buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes, bl
         '',
         `export const CEM_ELEMENTS = ${JSON.stringify(elementsById, null, 4)};`,
         '',
+        esbuild.transformSync(fs.readFileSync(path.join(ELEMENT_DIR, 'cli/source/assemble.ts'), 'utf8'), {
+            loader: 'ts', format: 'esm', target: 'es2022',
+        }).code,
         `export const CEM_BLUEPRINTS = ${JSON.stringify(blueprintsList, null, 4)};`,
         '',
     ].join('\n');

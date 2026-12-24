@@ -37,3 +37,4 @@ export {
     parseCliArgs,
     runCli,
 } from './cli';
+export { assembleBlueprints } from './assemble';

@@ -2,6 +2,7 @@
 
 import type { Readable, Writable } from 'stream';
 import { MCP_RESOURCE_DEFINITIONS, MCP_TOOL_DEFINITIONS } from './manifest';
+import { assembleBlueprints } from './assemble';
 import { applyDensity, composeKit, searchAll } from './search';
 import {
     getBlueprint,
@@ -195,6 +196,18 @@ export function handleMcpRequest(store: ContractStore, req: JsonRpcRequest): Jso
                                 true,
                             ),
                         );
+                    }
+                    if (args.additionalIds !== undefined || args.layout !== undefined) {
+                        const extra = args.additionalIds === undefined ? [] : args.additionalIds;
+                        if (!Array.isArray(extra) || extra.some(id => typeof id !== 'string')) {
+                            return makeResult(id, makeToolPayload({ error: 'Expected additionalIds to be a string array.' }, true));
+                        }
+                        try {
+                            const assembly = assembleBlueprints(store.blueprints, [bp.id, ...extra], args.layout, args.density);
+                            return makeResult(id, makeToolPayload(assembly));
+                        } catch (error) {
+                            return makeResult(id, makeToolPayload({ error: (error as Error).message }, true));
+                        }
                     }
                     const configured = { ...bp };
                     const densityError = applyDensity(configured, args.density);

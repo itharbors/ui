@@ -1330,25 +1330,25 @@ ${IMPORT_MAP_HEAD}
 // Inline local sources so copied examples can run before a package release.
 function recipeScript(kind) {
     const source = file => require('fs').readFileSync(require('path').join(__dirname, file), 'utf8');
-    const root = "document.querySelector('.ui-recipe')";
+    const root = `for (const root of document.querySelectorAll('[data-behavior="${kind}"]'))`;
     if (kind === 'controls') return [
         source('../element/primitives/behaviors/controls.mjs'),
         source('server/public/recipe-controls.mjs'),
-        `mountControls(${root}, bindRovingFocus, bindToggle);`,
+        `${root} mountControls(root, bindRovingFocus, bindToggle);`,
     ].join('\n');
     if (kind === 'popup') return [
         source('../element/primitives/behaviors/popup.mjs'),
         source('server/public/recipe-layers.mjs'),
-        `mountLayers(${root}, bindPopup);`,
+        `${root} mountLayers(root, bindPopup);`,
     ].join('\n');
     if (kind === 'split') return source('../element/primitives/behaviors/split.mjs') +
-        `\nbindSplit(${root}.querySelector('v-divider'));`;
+        `\n${root} bindSplit(root.querySelector('v-divider'));`;
     if (kind === 'textarea') return source('../element/primitives/behaviors/textarea.mjs') +
-        `\nbindTextarea(${root}.querySelector('textarea'));`;
+        `\n${root} bindTextarea(root.querySelector('textarea'));`;
     if (kind === 'actions') return [
         source('../element/primitives/behaviors/dialog.mjs'),
         source('server/public/recipe-actions.mjs'),
-        `mountActions(${root}, bindDialog);`,
+        `${root} mountActions(root, bindDialog);`,
     ].join('\n');
     return '';
 }
@@ -1375,15 +1375,17 @@ ${IMPORT_MAP_HEAD}
 <link rel="stylesheet" href="${asset('themes', 'layout.css')}" />
 <style data-recipe>
 .ui-recipe { margin: auto; padding: calc(2 * var(--ui-layout-gap)); max-width: 32rem; color: var(--ui-color-text); font: 1rem/1.6 system-ui; }
-${styles}
+${styles.replaceAll('.ui-recipe', `.ui-recipe[data-recipe-id="${meta.id}"]`)}
 </style>
 <script type="module">
 ${imports.join('\n')}
+</script>
+<script type="module" data-bind>
 ${recipeScript(meta.behavior)}
 </script>
 </head>
 <body>
-<div class="ui-recipe" data-ui-density="auto">${markup}</div>
+<div class="ui-recipe" data-recipe-id="${meta.id}" data-behavior="${meta.behavior || ''}" data-ui-density="auto">${markup}</div>
 </body>
 </html>`,
     };

@@ -75,6 +75,8 @@ export const MCP_TOOL_DEFINITIONS = [
             type: 'object',
             properties: {
                 density,
+                additionalIds: { type: 'array', items: { type: 'string' }, description: 'Append Composition IDs in order. Repeats allowed.' },
+                layout: { type: 'string', enum: ['stack', 'grid'], description: 'Composition layout. Defaults to stack.' },
                 id: {
                     type: 'string',
                     description:
@@ -177,9 +179,9 @@ export function getCliManifest(store: ContractStore) {
             {
                 name: 'blueprint',
                 aliases: ['blueprints'],
-                usage: 'itharbors-ui blueprint [id] [--density auto|compact|comfortable] [--json]',
+                usage: 'itharbors-ui blueprint [id ...] [--layout stack|grid] [--density auto|compact|comfortable] [--json]',
                 description: 'List all 13 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
-                returns: 'BlueprintSummary[] | BlueprintContract',
+                returns: 'BlueprintSummary[] | BlueprintContract | Assembly',
             },
             {
                 name: 'build',

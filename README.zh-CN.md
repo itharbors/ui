@@ -108,6 +108,8 @@ setSkin('ide');
 
 [布局与局部密度](./docs/architecture/composition.md#布局与局部密度)支持横排、堆叠和响应式网格。运行 `npx @itharbors/ui-cli blueprint tab-panels --density compact --json` 获取紧凑版标签页。
 
+在 `#/blueprints` 打开「拼装蓝图」，或运行 `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`。重复的蓝图会生成独立实例。
+
 ### 零依赖 CLI 与本地 `stdio` MCP Server
 
 ```bash

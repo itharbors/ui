@@ -104,3 +104,15 @@ React 19 通过开发依赖运行独立测试。注册元素后再渲染，使�
 - `.ui-stack` 单列，`.ui-row` 横排且允许换行，`.ui-grid` 按可用宽度自动分列，默认最小列宽 12rem，窄容器收为一列。局部 CSS 变量 `--ui-layout-gap` 可覆盖间距。
 - `data-ui-density` 在组合根设置。auto 跟随皮肤，间距为行高减 16px，限定为 4–12px。compact 使用 4px 间距，comfortable 使用 12px。密度仅改变组合留白，保留控件自身高度、命中区域与虚拟列表行高。
 - 八套 Composition 蓝图支持预览调节，切换时保留控件状态。复制 HTML、CLI 命令和代码区使用当前密度。CLI 示例为 `itharbors-ui blueprint tab-panels --density compact --json` 或 `itharbors-ui build "标签页" --density comfortable --json`。MCP 的 ui_get_blueprint、ui_compose_kit 同样接受 density。编辑器专用蓝图保留原有布局。
+
+## 拼装独立蓝图
+
+在预览站 `#/blueprints` 的「拼装蓝图」中按顺序添加通用组合，可重复添加，切换堆叠或响应式网格，复制完整 HTML 或 CLI 命令。添加、移除会重新挂载示例，调整布局和密度保留已有控件状态。业务数据同步由应用处理。
+
+```sh
+itharbors-ui blueprint tab-panels textarea-field textarea-field --layout grid --density compact --json
+```
+
+CLI 返回的 code 是单个 HTML 文档。MCP 的 ui_get_blueprint 接受首个 id 和有序的 additionalIds 数组，以及 layout 和 density。布局默认 stack，也可选 grid。只有 Composition 类别支持拼装，整页编辑器保留自己的启动逻辑。单个 ID 不指定布局时保持原契约。
+
+拼装器只读取仓库生成的模板。不同实例使用独立的 ID、标签关联、ARIA 引用和表单字段名，每类行为仅加载一次。新增组合须使用双引号属性，样式以 .ui-recipe 为根，交互在实例根内查询。不得依赖固定 ID 选择器或跨实例 DOM。独立页面使用同一份 import map，预览路由卸载时清理所有行为。

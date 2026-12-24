@@ -1248,4 +1248,69 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
     const { reactControls, mobileControls } = require('./p1-browser');
     it('9. React 19 controlled values, refs, keyboard and form cancellation', () => reactControls(context));
     it('10. Touch dialog, textarea autosize and simulated keyboard viewport', () => mobileControls(browser, baseUrl));
+
+    it('11. Assemble repeated recipes in preview and run the same page standalone', async () => {
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        const recipes = require('../blueprints.json').blueprints;
+        const ids = recipes.filter(b => b.category === 'Composition').flatMap(b => [b.id, b.id]);
+        const { assembleBlueprints } = require('../element/cli/dist');
+        const assembly = assembleBlueprints(recipes, ids, 'grid', 'compact');
+        await page.goto(baseUrl + '/#/blueprints');
+        await page.click('#bp-assembly > summary');
+        for (const id of ids) {
+            await page.selectOption('#assembly-id', id);
+            await page.click('#assembly-add');
+        }
+        const fields = page.locator('.ui-assembly textarea');
+        await fields.first().fill('保留输入');
+        await page.selectOption('#assembly-layout', 'grid');
+        await page.selectOption('#assembly-density', 'compact');
+        assert.equal(await fields.first().inputValue(), '保留输入');
+        assert.equal(await page.locator('#assembly-result pre code').textContent(), assembly.code);
+        async function checkInstances() {
+            const root = page.locator('.ui-assembly');
+            assert.equal(await root.locator('.ui-recipe').count(), ids.length);
+            assert.ok(await root.evaluate(el => {
+                const ids = Array.from(el.querySelectorAll('[id]'), node => node.id);
+                if (new Set(ids).size !== ids.length) return false;
+                for (const node of el.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby],label[for]')) {
+                    for (const key of ['aria-controls', 'aria-labelledby', 'aria-describedby', 'for']) {
+                        const ref = node.getAttribute(key);
+                        if (ref && !node.closest('.ui-recipe').contains(document.getElementById(ref))) return false;
+                    }
+                }
+                return true;
+            }));
+            await root.locator('label[for]').last().click();
+            assert.ok(await fields.last().evaluate(el => el === document.activeElement));
+            await root.getByRole('radio', { name: '全部' }).first().press('ArrowRight');
+            assert.equal(await root.locator('.empty:visible').count(), 1);
+            assert.equal(await root.locator('.results:visible').count(), 1);
+            await root.locator('[role=tab]').first().press('End');
+            assert.equal(await root.locator('[role=tab][aria-selected=true]').count(), 2);
+            assert.equal(await root.locator('[role=tabpanel]:visible').count(), 2);
+            await root.locator('[data-format=bold]').first().click();
+            assert.equal(await root.locator('p.bold').count(), 1);
+            await root.locator('[data-confirm]').last().click();
+            assert.ok(await root.locator('dialog').last().isVisible());
+            await page.keyboard.press('Escape');
+            await root.locator('v-divider').first().press('ArrowRight');
+            assert.equal(await root.locator('v-divider').last().getAttribute('aria-valuenow'), '40');
+        }
+        await checkInstances();
+        await page.locator('#assembly-items button').first().click();
+        assert.equal(await page.locator('.ui-assembly .ui-recipe').count(), ids.length - 1);
+        await page.goto(baseUrl + '/#/blueprints/status-feedback');
+        await page.waitForSelector('#bp-live-stage .ui-recipe');
+        const url = baseUrl + '/standalone/assembly';
+        const body = assembly.code.replace(/https:\/\/unpkg\.com\/@itharbors\/ui-(\w+)@[^/]+\/bundle\//g, baseUrl + '/$1/');
+        await page.route(url, route => route.fulfill({ contentType: 'text/html', body }));
+        await page.goto(url);
+        await checkInstances();
+        await page.close();
+        assert.deepEqual(errors, []);
+    });
+
 });

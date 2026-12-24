@@ -36,6 +36,23 @@ async function execCliJson(argv, cwd = REPO_ROOT) {
 describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
     this.timeout(15000);
 
+    it('assembles repeated recipes in order and rejects unsupported layouts or editors', async () => {
+        const ids = ['tab-panels', 'toggle-toolbar', 'textarea-field', 'textarea-field'];
+        const { parsed, code } = await execCliJson(['blueprint', ...ids, '--layout', 'grid', '--density', 'compact']);
+        assert.equal(code, 0);
+        assert.deepEqual(parsed.ids, ids);
+        assert.equal(parsed.imports.length, new Set(parsed.imports).size);
+        assert.equal(parsed.code.match(/function mountControls/g).length, 1);
+        assert.equal(parsed.code.match(/function bindTextarea/g).length, 1);
+        assert.equal(parsed.code.match(/<html /g).length, 1);
+        assert.ok(parsed.code.includes('class="ui-assembly ui-grid" data-ui-density="compact"'));
+        for (const args of [['unknown'], ['ide-workbench-shell'], ['--layout', 'float'], ['--density', 'bad']]) {
+            const result = await execCliJson(['blueprint', ...ids, ...args]);
+            assert.equal(result.code, 1);
+            assert.ok(result.parsed.error);
+        }
+    });
+
     it('applies local density to standalone HTML and rejects unsupported values', async () => {
         const compact = await execCliJson(['blueprint', 'tab-panels', '--density', 'compact']);
         assert.ok(compact.parsed.code.includes('data-ui-density="compact"'));
@@ -455,6 +472,14 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
                 const payload = JSON.parse(response.msg.result.content[0].text);
                 assert.ok(payload.code.includes(`data-ui-density="${mode || 'auto'}"`));
             }
+
+            sendNdjson({ jsonrpc: '2.0', id: 'assembly', method: 'tools/call', params: {
+                name: 'ui_get_blueprint', arguments: { id: 'segmented-filter', additionalIds: ['segmented-filter'], layout: 'grid' },
+            } });
+            const assemblyResponse = await nextResponse();
+            const assembly = JSON.parse(assemblyResponse.msg.result.content[0].text);
+            const cli = await execCliJson(['blueprint', 'segmented-filter', 'segmented-filter', '--layout', 'grid']);
+            assert.deepEqual(assembly, cli.parsed);
 
             // 6) resources/list & resources/read -> ui://contract/llms.txt
             sendNdjson({ jsonrpc: '2.0', id: 6, method: 'resources/list' });

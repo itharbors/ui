@@ -108,6 +108,8 @@ setSkin('ide');
 
 Use the optional [layout CSS](./docs/architecture/composition.md) for rows, stacks and responsive grids. Try `npx @itharbors/ui-cli blueprint tab-panels --density compact --json`.
 
+Combine recipes at `#/blueprints` or run `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`. Repeated IDs create independent instances.
+
 ### Zero-Dependency CLI & Local `stdio` MCP Server
 
 ```bash
