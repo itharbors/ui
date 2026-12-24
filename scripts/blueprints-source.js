@@ -1337,7 +1337,13 @@ function recipeScript(kind) {
     ].join('\n');
     if (kind === 'split') return source('../element/primitives/behaviors/split.mjs') +
         `\nbindSplit(${root}.querySelector('v-divider'));`;
-    if (kind === 'actions') return source('server/public/recipe-actions.mjs') + `\nmountActions(${root});`;
+    if (kind === 'textarea') return source('../element/primitives/behaviors/textarea.mjs') +
+        `\nbindTextarea(${root}.querySelector('textarea'));`;
+    if (kind === 'actions') return [
+        source('../element/primitives/behaviors/dialog.mjs'),
+        source('server/public/recipe-actions.mjs'),
+        `mountActions(${root}, bindDialog);`,
+    ].join('\n');
     return '';
 }
 
@@ -1436,10 +1442,11 @@ BLUEPRINTS_SOURCE.push(
     }),
     composition({
         id: 'textarea-field',
+        behavior: 'textarea',
         title: 'Multiline Form Field',
         titleZh: '多行表单字段',
-        summary: 'Accessible native textarea with a label, hint and constraint validation.',
-        summaryZh: '使用原生多行输入框，保留标签关联、必填校验和字符限制。',
+        summary: 'Auto-growing native textarea with a height limit, label, hint and constraint validation.',
+        summaryZh: '随内容自动调整高度，达到 240px 后滚动，保留原生校验。',
         keywords: ['textarea', 'field', 'multiline', '表单', '多行输入', '字段'],
         synonyms: { en: ['text area'], zh: ['文本域'] },
         elementRoles: { 'v-text': 'Styles label and persistent hint' },
@@ -1463,7 +1470,7 @@ BLUEPRINTS_SOURCE.push(
         guardrails: ['Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.'],
         behavior: 'popup',
         styles: `.ui-recipe .layers { display:flex; gap:.75rem; flex-wrap:wrap; }
-.ui-recipe .surface { display:grid; gap:.4rem; max-width:min(16rem,80vw); padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
+.ui-recipe .surface { display:grid; gap:.4rem; max-width:min(16rem,80vw); max-height:60dvh; overflow:auto; padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
 .ui-recipe .surface button { color:inherit; font:inherit; text-align:start; background:transparent; border:0; padding:.3rem; cursor:pointer; }
 .ui-recipe .surface button:focus { outline:2px solid var(--ui-color-primary); }`,
         markup: `

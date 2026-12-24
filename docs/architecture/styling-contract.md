@@ -148,7 +148,7 @@ v-button[active]::part(base) {
 | 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射（其中 `text <= 0.6 KB`） |
 | 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义（其中 `checkbox <= 1.2 KB`、`switch <= 1.0 KB`） |
 | 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法（其中 `number <= 2.0 KB`、`popup <= 2.0 KB`） |
-| `@itharbors/ui-primitives`（Batch 1 全量 10 个组件合计） | **<= 10.0 KB**（不含 `core`） | 即使全量引入也保持超轻量级别（实测 `8.53 KB`；含 `core` 独立包 `11.33 KB`） |
+| `@itharbors/ui-primitives`（Batch 1 全量 10 个组件合计） | **<= 10.0 KB**（不含 `core`） | 即使全量引入也保持超轻量级别（实测 `8.65 KB`；含 `core` 独立包 `11.44 KB`） |
 | `@itharbors/ui-tree`（十万级虚拟滚动树引擎） | **<= 7.0 KB**（不含 `core`） | 含扁平化缓存、百万像素高度归一化、四向键盘漫游、过滤与受控拖拽（实测 `6.06 KB`；含 `core` 独立包 `8.93 KB`） |
 | `@itharbors/ui-graph`（三层混合节点图核心引擎） | **<= 16.5 KB**（不含 `core`） | 含 Canvas 网格、SVG 正交/曲线/直线连线、几何缓存、邻接边增量更新与 JSON 序列化（实测 `15.24 KB`；含 `core` 独立包 `18.07 KB`） |
 | `@itharbors/ui-graph` 内置领域主题包（`flow-chart` / `class-diagram`） | **<= 17.5 KB / <= 18.0 KB**（不含 `core`） | 核心引擎 + 流程图预设（实测 `15.67 KB`）/ UML 类图预设（实测 `16.42 KB`） |

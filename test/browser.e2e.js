@@ -1108,4 +1108,8 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
             label: '地址', escaped: true, selected: '2', placement: 'top-end',
         });
     });
+
+    const { reactControls, mobileControls } = require('./p1-browser');
+    it('9. React 19 controlled values, refs, keyboard and form cancellation', () => reactControls(context));
+    it('10. Touch dialog, textarea autosize and simulated keyboard viewport', () => mobileControls(browser, baseUrl));
 });

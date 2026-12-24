@@ -11,9 +11,9 @@
     },
     "primitives": {
       "package": "@itharbors/ui-primitives",
-      "ownGzipKB": "8.53",
-      "ownMinKB": "32.91",
-      "standaloneGzipKB": "11.33",
+      "ownGzipKB": "8.65",
+      "ownMinKB": "33.34",
+      "standaloneGzipKB": "11.44",
       "budgetGzipKB": "10.00"
     },
     "tree": {
@@ -968,7 +968,14 @@
                 "text": "'button' | 'submit' | 'reset'"
               },
               "default": "'button'",
-              "description": "Drives ancestor <form> submit/reset"
+              "description": "Cancel-aware submit/reset for ancestor or associated form"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -1084,11 +1091,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3850,
-              "ownGzipBytes": 1460,
-              "ownMinKB": "3.76",
-              "ownGzipKB": "1.43",
-              "standaloneGzipKB": "4.49",
+              "ownMinBytes": 3951,
+              "ownGzipBytes": 1536,
+              "ownMinKB": "3.86",
+              "ownGzipKB": "1.50",
+              "standaloneGzipKB": "4.54",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1258,6 +1265,13 @@
                 "text": "string"
               },
               "description": "Accessible input name"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -2298,8 +2312,8 @@
           "name": "PopupElement",
           "tagName": "v-popup",
           "customElement": true,
-          "summary": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
-          "description": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
+          "summary": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.",
+          "description": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.",
           "superclass": {
             "name": "BaseElement",
             "package": "@itharbors/ui-core"
@@ -2448,11 +2462,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4325,
-              "ownGzipBytes": 1809,
-              "ownMinKB": "4.22",
-              "ownGzipKB": "1.77",
-              "standaloneGzipKB": "4.83",
+              "ownMinBytes": 4664,
+              "ownGzipBytes": 1897,
+              "ownMinKB": "4.55",
+              "ownGzipKB": "1.85",
+              "standaloneGzipKB": "4.91",
               "budgetGzipKB": "2.00"
             },
             "observedAttributes": [
@@ -2767,7 +2781,7 @@
               "ownGzipBytes": 2545,
               "ownMinKB": "6.06",
               "ownGzipKB": "2.49",
-              "standaloneGzipKB": "6.81",
+              "standaloneGzipKB": "6.90",
               "budgetGzipKB": "2.50"
             },
             "observedAttributes": [

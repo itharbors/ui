@@ -69,8 +69,10 @@ export interface ButtonElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     disabled?: boolean | 'true' | 'false' | '';
     /** Shows spinner, sets aria-busy, blocks click */
     loading?: boolean | 'true' | 'false' | '';
-    /** Drives ancestor <form> submit/reset */
+    /** Cancel-aware submit/reset for ancestor or associated form */
     type?: 'button' | 'submit' | 'reset' | (string & {});
+    /** ID of the associated form */
+    form?: string;
 }
 
 export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttributes<InputElement>, never> {
@@ -98,6 +100,8 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     autocomplete?: string;
     /** Accessible input name */
     'aria-label'?: string;
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<InputValueDetail>) => void;
     onChange?: (event: CustomEvent<InputValueDetail>) => void;
     oninput?: (event: CustomEvent<InputValueDetail>) => void;

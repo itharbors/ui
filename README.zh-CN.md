@@ -18,7 +18,7 @@
 | npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 及防 SSR FOUC 静态 `./theme.css`（`0.43 KB`，`@layer ui-base`） | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.53 KB`（`11.33 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.65 KB`（`11.44 KB`） | `<= 10.00 KB` |
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
@@ -33,12 +33,12 @@
 | `./text` | `<v-text>` | 排版与展示 | `Non-Focusable` | `0.60 KB` | 语义色阶映射、字号/字重梯度、内联等宽 `code`、单行省略 `truncate` |
 | `./panel` | `<v-panel>` | 布局与容器 | `Non-Focusable` | `0.78 KB` | `header / body / footer` 三段式容器框，空插槽自动隐藏，支持 `padding="none"` 纯弹性盒 |
 | `./divider` | `<v-divider>` | 布局与容器 | `Non-Focusable` | `0.69 KB` | 水平/垂直分割线（`role="separator"`）、`dashed` 虚线及居中嵌字标签 |
-| `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.43 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
+| `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
 | `./input` | `<v-input>` | 表单录入 4A | `Delegated-Focus` | `1.49 KB` | 受控/非受控值同步、`prefix`/`suffix` 插槽、一键清空 `clearable` 与焦点/校验状态反射 |
 | `./number` | `<v-number>` | 表单录入 4A | `Delegated-Focus` | `2.00 KB` | 浮点精度安全 `min/max/step/precision`、键盘/按钮步进及 `prefix` 横向拖拽微调（`scrub`） |
 | `./checkbox` | `<v-checkbox>` | 表单选择 4B | `Host-Focusable` | `1.10 KB` | 勾选与半选（`indeterminate`）三态切换、`Space` 键响应及 `aria-checked="mixed"` 同步 |
 | `./switch` | `<v-switch>` | 表单选择 4B | `Host-Focusable` | `0.99 KB` | 轨道/滑块二元开关（`role="switch"`），支持 `Space` 与 `Enter` 切换 |
-| `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.77 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
+| `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.85 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
 | `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
 
 ### 三种按需导入方式

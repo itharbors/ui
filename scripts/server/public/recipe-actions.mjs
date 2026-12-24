@@ -1,4 +1,4 @@
-export function mountActions(root) {
+export function mountActions(root, bindDialog) {
     const dialog = root.querySelector('dialog');
     const result = root.querySelector('[role="status"]');
     const controller = new AbortController();
@@ -12,15 +12,14 @@ export function mountActions(root) {
             if (!signal.aborted) result.textContent = '复制失败，请手动选择文本';
         }
     });
-    on('[data-confirm]', () => {
-        dialog.returnValue = '';
-        dialog.showModal();
+    const modal = bindDialog(dialog, {
+        trigger: root.querySelector('[data-confirm]'),
+        onClose(value) {
+            result.textContent = value === 'ok' ? '已确认' : '已取消';
+        },
     });
-    dialog.addEventListener('close', () => {
-        result.textContent = dialog.returnValue === 'ok' ? '已确认' : '已取消';
-    }, { signal });
     return () => {
         controller.abort();
-        dialog.close();
+        modal.dispose();
     };
 }

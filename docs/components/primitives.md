@@ -44,15 +44,15 @@ element/primitives/source/
 | `./text` | `<v-text>` | 排版原语 | `<= 0.8 KB` | `0.60 KB` | 语义文本色阶、字号层级、等宽代码体、单行/多行截断骨架 |
 | `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.78 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
 | `./divider` | `<v-divider>` | 布局原语 | `<= 0.8 KB` | `0.69 KB` | 水平/垂直分割线与嵌字分割线 |
-| `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.43 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
+| `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.50 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
 | `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.49 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
 | `./number` | `<v-number>` | 录入原语 | `<= 2.0 KB` | `2.00 KB` | 数值解析、`min/max/step/precision` 约束、上下键/按钮步进与横向拖拽微调（Scrub） |
 | `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `1.10 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
 | `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.99 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
-| `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.77 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
+| `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.53 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` `3.50 KB gzip` 全量独立包共 `11.33 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.65 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` `3.50 KB gzip` 全量独立包共 `11.44 KB gzip`）。
 
 ---
 
@@ -90,7 +90,7 @@ element/primitives/source/
   - `variant`: `'solid' | 'hollow' | 'ghost'`（默认 `'hollow'` 线框态，契合极简骨架风格）
   - `size`: `'sm' | 'md' | 'lg'`
   - `disabled` / `loading`: 布尔属性（处于任一状态时拦截点击与键盘激活事件）
-  - `type`: `'button' | 'submit' | 'reset'`（默认 `'button'`；当位于宿主轻 DOM `<form>` 内且为 `submit/reset` 时，触发宿主表单对应动作）
+  - `type`: `'button' | 'submit' | 'reset'`（默认 `'button'`；支持祖先表单及 form 属性指定的表单。提交与重置延迟至下一任务，点击被取消时不执行。禁用 fieldset 同步阻止激活，组字与长按重复键不触发点击）
 - **状态反射**：`[disabled]`、`[loading]`、`[focused]`、`[active]`
 - **Parts**：`base`、`prefix`、`label`、`suffix`、`spinner`
 - **Slots**：`prefix`、默认 `<slot>`、`suffix`
@@ -100,7 +100,7 @@ element/primitives/source/
 - **Observed Attributes & Properties**：
   - `value`: `string`（同时提供 JS getter/setter `$input.value` 与 Attribute 初始值）
   - `placeholder`、`name`、`maxlength`、`autocomplete`、`aria-label`、`required`（布尔）
-- 支持 ElementInternals 的浏览器使用表单关联。宿主 name 参与 FormData，原生校验传递到表单，reset 恢复 value 属性，禁用 fieldset 也禁用编辑。invalid 保留为业务样式标记。输入法组字中的 Enter 不提交 change。
+- 支持 ElementInternals 的浏览器使用表单关联。可用 form 属性指定外部表单 ID。宿主 name 参与 FormData，原生校验传递到表单，reset 恢复 value 属性，禁用 fieldset 也禁用编辑。invalid 保留为业务样式标记。输入法组字中的 Enter 不提交 change。
   - `type`: `'text' | 'password' | 'search' | 'url' | 'email'`（默认 `'text'`）
   - `disabled`、`readonly`、`clearable`、`invalid`: 布尔属性
 - **状态反射**：`[disabled]`、`[readonly]`、`[focused]`、`[invalid]`、`[filled]` / `[empty]`
@@ -136,6 +136,7 @@ element/primitives/source/
 - **无障碍与键盘**：分别声明 `role="checkbox"` / `role="switch"` 与 `aria-checked`；聚焦按 `Space`（`<v-switch>` 额外支持 `Enter`）切换并派发 `change`（`{ checked: boolean }`）。
 
 ### 3.8 `<v-popup>` —— 零依赖浮层定位底座
+移动端有 visualViewport 时按可视范围和偏移定位，监听缩放、滚动与软键盘引发的可视区域变化。
 专为下拉框、菜单、气泡提示设计的纯定位骨架（无默认装饰框，视觉框交由消费方或上层定义）：
 - **Observed Attributes & Properties**：
   - `open`: `boolean`（控制显示/隐藏并反射 `[open]`）

@@ -4,6 +4,8 @@ import '/primitives/ui-primitives.esm.js';
 import { bindPopup } from '/behaviors/popup.mjs';
 import { bindSplit } from '/behaviors/split.mjs';
 import { mountLayers } from './recipe-layers.mjs';
+import { bindDialog } from '/behaviors/dialog.mjs';
+import { bindTextarea } from '/behaviors/textarea.mjs';
 import { mountActions } from './recipe-actions.mjs';
 import '/tree/ui-tree.esm.js';
 import '/graph/ui-graph.esm.js';
@@ -1030,7 +1032,8 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
         $stage.append(doc.querySelector('style[data-recipe]'), root);
         if (bp.behavior === 'popup') return mountLayers(root, bindPopup);
         if (bp.behavior === 'split') return bindSplit(root.querySelector('v-divider'));
-        if (bp.behavior === 'actions') return mountActions(root);
+        if (bp.behavior === 'textarea') return bindTextarea(root.querySelector('textarea')).dispose;
+        if (bp.behavior === 'actions') return mountActions(root, bindDialog);
         return null;
     }
     const mounter = STAGE_MOUNTERS[bp.id];

@@ -29,6 +29,8 @@
     "./bundle/select.esm.js"
   ],
   "exports": {
+    "./behaviors/textarea": { "types": "./behaviors/textarea.d.mts", "import": "./behaviors/textarea.mjs" },
+    "./behaviors/dialog": { "types": "./behaviors/dialog.d.mts", "import": "./behaviors/dialog.mjs" },
     "./behaviors/popup": { "types": "./behaviors/popup.d.mts", "import": "./behaviors/popup.mjs" },
     "./behaviors/split": { "types": "./behaviors/split.d.mts", "import": "./behaviors/split.mjs" },
     ".": {

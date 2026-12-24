@@ -52,3 +52,16 @@ function dispose() {
 - 在变更说明中记录选用的层次和原因。蓝图列出实际使用的标签、导入、角色、适用边界与可复制代码。
 - 校验窄屏、主题、键盘与可访问名称。公共 API 变更同步组件文档和机器契约。
 - 运行 `npm run build`、`npm test`、`npm run test:browser`。核对预览、CLI 与生成物一致性。
+
+## 多行输入与原生对话框
+
+原生 textarea 保留多行编辑、标签与表单语义，dialog 负责模态隔离与焦点范围。两个行为通过 primitives 的独立子路径导入，不注册标签。重复绑定会释放旧实例。
+
+- `@itharbors/ui-primitives/behaviors/textarea` 导出 `bindTextarea(field, { maxHeight: 240 })`。以原生 rows 高度为下限，按内容和宽度更新，达到像素上限后内部滚动。输入和表单重置自动更新。程序赋值后调用返回对象的 refresh()，卸载调用 dispose() 恢复内联样式。
+- `@itharbors/ui-primitives/behaviors/dialog` 导出 `bindDialog(dialog, options)`。可指定 trigger、closeOnEscape（默认开启）、closeOnBackdrop（默认关闭）和 onClose(value)。返回 open()、close(value) 与 dispose()。每次打开清空旧返回值，原生 autofocus 控制初始焦点，关闭回到打开前的元素。遮罩仅在按下与释放均在内容外时关闭。销毁不会触发业务确认。使用明确的确认值，取消和 Esc 均不执行业务动作。
+
+## React 与移动端验证范围
+
+React 19 通过开发依赖运行独立测试。注册元素后再渲染，使用 ref 调用 focus()，将对象数组直接交给 options 属性，自定义事件通过小写 oninput、onchange 读取 detail.value。表单取消用 onClick 中的 preventDefault()。测试包含 StrictMode 挂载、受控值更新和卸载。
+
+浏览器测试使用 Chromium 触摸模拟和合成 visualViewport 变化。真实设备的键盘、缩放和浏览器焦点策略需另行验证。
