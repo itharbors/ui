@@ -1,25 +1,34 @@
 // Bind one trigger and one content region. The last opened layer owns Escape.
-const layers = [];
+const stacks = new WeakMap();
 const bindings = new WeakMap();
-export function bindPopup(popup, kind) {
-    bindings.get(popup)?.();
+export function bindPopup(popup, kind, options = {}) {
+    bindings.get(popup)?.dispose();
     const trigger = popup.querySelector(':scope > [slot="anchor"]');
     const content = popup.querySelector(':scope > :not([slot])');
     const doc = popup.ownerDocument;
+    const layers = stacks.get(doc) ?? [];
+    stacks.set(doc, layers);
+    const { closeOnEscape = true, closeOnOutside = true, closeOnFocusOut = true, restoreFocus = true } = options;
     const controller = new AbortController();
     const { signal } = controller;
     const tip = kind === 'tooltip';
     const menu = kind === 'menu';
-    const items = () => [...content.querySelectorAll('[role="menuitem"]:not([disabled])')];
+    const parent = () => bindings.get(popup.parentElement?.closest('v-popup'));
+    const items = () => [...content.querySelectorAll('[role="menuitem"]')].filter(item =>
+        item.closest('[role="menu"]') === content && !item.matches('[disabled],[aria-disabled="true"]'));
     const listen = (el, event, fn) => el.addEventListener(event, fn, { signal });
     let timer;
     function close(restore = false) {
         clearTimeout(timer);
+        if (!popup.open && !layers.includes(popup)) return;
+        for (const child of [...layers].reverse()) {
+            if (child !== popup && popup.contains(child)) bindings.get(child)?.close();
+        }
         const index = layers.indexOf(popup);
         if (index >= 0) layers.splice(index, 1);
         popup.open = false;
         if (!tip) trigger.setAttribute('aria-expanded', 'false');
-        if (restore && !tip) trigger.focus();
+        if (restore && restoreFocus && !tip) trigger.focus();
     }
     function open(last = false) {
         clearTimeout(timer);
@@ -33,16 +42,17 @@ export function bindPopup(popup, kind) {
         else content.querySelector('[data-initial-focus]')?.focus();
     }
     close();
+    if (!tip) trigger.setAttribute('aria-expanded', 'false');
     listen(doc, 'keydown', e => {
-        if (e.key !== 'Escape' || e.defaultPrevented || layers.at(-1) !== popup) return;
+        if (!closeOnEscape || e.key !== 'Escape' || e.defaultPrevented || layers.at(-1) !== popup) return;
         e.preventDefault();
         close(true);
     });
     listen(doc, 'pointerdown', e => {
-        if (!e.composedPath().includes(popup)) close();
+        if (closeOnOutside && !e.composedPath().includes(popup)) close();
     });
     listen(popup, 'focusout', e => {
-        if (!popup.contains(e.relatedTarget) && (!tip || !popup.matches(':hover'))) close();
+        if (closeOnFocusOut && !popup.contains(e.relatedTarget) && (!tip || !popup.matches(':hover'))) close();
     });
     if (tip) {
         listen(trigger, 'focus', () => open());
@@ -57,16 +67,27 @@ export function bindPopup(popup, kind) {
     } else {
         listen(trigger, 'click', () => popup.open ? close(true) : open());
         listen(content, 'click', e => {
-            if (e.target.closest('[data-dismiss], [role="menuitem"]')) close(true);
+            if (e.target.closest('v-popup') !== popup) return;
+            const item = e.target.closest('[data-dismiss], [role="menuitem"]');
+            if (!item || item.matches('[aria-disabled="true"]')) return;
+            let owner = bindings.get(popup);
+            while (owner.menu && owner.parent()?.menu) owner = owner.parent();
+            owner.close(true);
         });
     }
     if (menu) {
         listen(trigger, 'keydown', e => {
-            if (!['ArrowDown', 'ArrowUp'].includes(e.key)) return;
+            if (parent()?.menu ? e.key !== 'ArrowRight' : !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
             e.preventDefault();
             open(e.key === 'ArrowUp');
         });
         listen(content, 'keydown', e => {
+            if (e.defaultPrevented || e.target.closest('[role="menu"]') !== content) return;
+            if (e.key === 'ArrowLeft' && parent()?.menu) {
+                e.preventDefault();
+                close(true);
+                return;
+            }
             const list = items();
             const index = list.indexOf(e.target);
             const next = { Home: 0, End: -1, ArrowDown: index + 1, ArrowUp: index - 1 }[e.key];
@@ -76,10 +97,11 @@ export function bindPopup(popup, kind) {
         });
     }
     function dispose() {
+        if (bindings.get(popup)?.dispose !== dispose) return;
         controller.abort();
         close();
-        if (bindings.get(popup) === dispose) bindings.delete(popup);
+        bindings.delete(popup);
     }
-    bindings.set(popup, dispose);
+    bindings.set(popup, { dispose, close, parent, menu });
     return dispose;
 }

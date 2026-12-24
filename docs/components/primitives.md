@@ -45,14 +45,14 @@ element/primitives/source/
 | `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.78 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
 | `./divider` | `<v-divider>` | 布局原语 | `<= 0.8 KB` | `0.69 KB` | 水平/垂直分割线与嵌字分割线 |
 | `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.43 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
-| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.46 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
+| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.49 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
 | `./number` | `<v-number>` | 录入原语 | `<= 2.0 KB` | `2.00 KB` | 数值解析、`min/max/step/precision` 约束、上下键/按钮步进与横向拖拽微调（Scrub） |
 | `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `1.10 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
 | `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.99 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.77 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
-| `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.50 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
+| `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.46 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` `3.50 KB gzip` 全量独立包共 `12.24 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.53 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` `3.50 KB gzip` 全量独立包共 `11.33 KB gzip`）。
 
 ---
 
@@ -99,7 +99,8 @@ element/primitives/source/
 ### 3.5 `<v-input>` —— 单行文本输入框
 - **Observed Attributes & Properties**：
   - `value`: `string`（同时提供 JS getter/setter `$input.value` 与 Attribute 初始值）
-  - `placeholder`、`name`、`maxlength`
+  - `placeholder`、`name`、`maxlength`、`autocomplete`、`aria-label`、`required`（布尔）
+- 支持 ElementInternals 的浏览器使用表单关联。宿主 name 参与 FormData，原生校验传递到表单，reset 恢复 value 属性，禁用 fieldset 也禁用编辑。invalid 保留为业务样式标记。输入法组字中的 Enter 不提交 change。
   - `type`: `'text' | 'password' | 'search' | 'url' | 'email'`（默认 `'text'`）
   - `disabled`、`readonly`、`clearable`、`invalid`: 布尔属性
 - **状态反射**：`[disabled]`、`[readonly]`、`[focused]`、`[invalid]`、`[filled]` / `[empty]`
@@ -157,6 +158,8 @@ element/primitives/source/
 - **Observed Attributes & Properties**：
   - `value`: `string`（JS `$select.value` 读写当前选中值）
   - `placeholder`、`disabled`、`clearable`、`invalid`、`open`
+  - `placement` 沿用 v-popup 的方向与对齐，默认 bottom-start。
+  - JS 选项支持 `description?: string` 或 `render?: () => Node`。描述作为文本显示。render 返回新建的无交互节点，替代列表项内容，触发器与键盘匹配仍使用 label。声明式 option 使用 data-description。
   - `options`: `SelectOption[]`（可通过 `$select.setOptions(list)` 或 `$select.options = list` 传入 `{ value: string, label: string, disabled?: boolean }[]`；若未传 `options` 数组，也支持在轻 DOM 中书写 `<option value="a">A</option>` 在挂载时自动解析）
 - **状态反射**：`[disabled]`、`[focused]`、`[open]`、`[invalid]`、`[filled]` / `[empty]`
 - **键盘无障碍（WAI-ARIA Combobox / Listbox）**：

@@ -1460,7 +1460,7 @@ BLUEPRINTS_SOURCE.push(
         keywords: ['tooltip', 'popover', 'dropdown', 'menu', 'dropdownmenu', '悬浮提示', '下拉菜单', '弹出面板'],
         synonyms: { en: ['dropdown menu'], zh: ['工具提示'] },
         elementRoles: { 'v-popup': 'Positions each layer', 'v-button': 'Opens or dismisses a layer' },
-        guardrails: ['Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Only single-level menus are supported.'],
+        guardrails: ['Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.'],
         behavior: 'popup',
         styles: `.ui-recipe .layers { display:flex; gap:.75rem; flex-wrap:wrap; }
 .ui-recipe .surface { display:grid; gap:.4rem; max-width:min(16rem,80vw); padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
@@ -1480,6 +1480,13 @@ BLUEPRINTS_SOURCE.push(
       <v-button slot="anchor" aria-haspopup="menu" aria-controls="sort-menu">排序</v-button>
       <div class="surface" id="sort-menu" role="menu" aria-label="排序">
         <button type="button" role="menuitem" tabindex="-1">按名称</button>
+        <v-popup data-kind="menu" placement="right">
+          <button slot="anchor" type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-controls="sort-order">顺序 ›</button>
+          <div class="surface" role="menu" id="sort-order" aria-label="顺序">
+            <button type="button" role="menuitem" tabindex="-1">升序</button>
+            <button type="button" role="menuitem" tabindex="-1">降序</button>
+          </div>
+        </v-popup>
         <button type="button" role="menuitem" tabindex="-1">按时间</button>
       </div>
     </v-popup>

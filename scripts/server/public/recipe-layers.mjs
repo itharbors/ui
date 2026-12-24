@@ -3,7 +3,7 @@ export function mountLayers(root, bindPopup) {
     const menu = root.querySelector('[role="menu"]');
     function select(e) {
         const item = e.target.closest('[role="menuitem"]');
-        if (item) root.querySelector('output').textContent = item.textContent;
+        if (item && !item.hasAttribute('aria-haspopup')) root.querySelector('output').textContent = item.textContent;
     }
     menu.addEventListener('click', select);
     return () => {

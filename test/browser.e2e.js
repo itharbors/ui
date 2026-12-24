@@ -910,7 +910,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         assert.ok(await note.evaluate(el => el.checkValidity() && el.maxLength === 200));
 
         const layers = await openRecipe('popup-controls');
-        const trigger = kind => layers.locator(`[data-kind="${kind}"] [slot=anchor]`);
+        const trigger = kind => layers.locator(`.layers > [data-kind="${kind}"] > [slot=anchor]`);
         await trigger('tooltip').focus();
         await layers.getByRole('tooltip').waitFor();
         await page.keyboard.press('Escape');
@@ -924,9 +924,43 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         await page.keyboard.press('Enter');
         assert.strictEqual(await layers.locator('output').textContent(), '按时间');
         assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'false');
+        await trigger('menu').press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowRight');
+        const activeText = () => page.evaluate(() => document.activeElement.textContent.trim());
+        assert.strictEqual(await activeText(), '升序');
+        await page.keyboard.press('Escape');
+        assert.strictEqual(await activeText(), '顺序 ›');
+        assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'true');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowLeft');
+        assert.strictEqual(await activeText(), '顺序 ›');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('End');
+        await page.keyboard.press('Enter');
+        assert.strictEqual(await layers.locator('output').textContent(), '降序');
+        assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'false');
         await trigger('menu').click();
         await layers.locator('output').click();
         assert.strictEqual(await trigger('menu').getAttribute('aria-expanded'), 'false');
+
+        const policy = await layers.evaluate(async root => {
+            const { bindPopup } = await import('/behaviors/popup.mjs');
+            const popup = root.querySelector('[data-kind="popover"]');
+            const anchor = popup.querySelector('[slot="anchor"]');
+            const dispose = bindPopup(popup, 'popover', {
+                closeOnEscape: false, closeOnOutside: false, closeOnFocusOut: false,
+            });
+            anchor.click();
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            root.querySelector('v-button').focus();
+            const kept = popup.open;
+            dispose();
+            anchor.click();
+            return [kept, popup.open];
+        });
+        assert.deepStrictEqual(policy, [true, false]);
 
         const split = await openRecipe('split-layout');
         const handle = split.locator('v-divider');
@@ -1007,7 +1041,7 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
                 assert.ok(await page.evaluate(t => !!customElements.get(t), tag), bp.id + ' ' + tag);
             }
             if (bp.id === 'popup-controls') {
-                await page.locator('[data-kind=menu] v-button').click();
+                await page.locator('.layers > [data-kind=menu] > v-button').click();
                 assert.ok(await page.getByRole('menu').isVisible());
             }
             if (bp.id === 'split-layout') assert.equal(await page.locator('v-divider').getAttribute('aria-valuenow'), '40');
@@ -1018,5 +1052,60 @@ describe('Real Headless Chromium E2E, 4-Layer Styling Contract & Accessibility (
         }
         await page.close();
         assert.deepStrictEqual(errors, []);
+    });
+    it('8. Native form association, composing Enter and rich select content', async () => {
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.goto(baseUrl);
+        const result = await page.evaluate(async () => {
+            await Promise.all(['v-input', 'v-select'].map(tag => customElements.whenDefined(tag)));
+            const form = document.createElement('form');
+            form.innerHTML = '<fieldset><v-input required name="email" type="email" autocomplete="email" aria-label="地址"></v-input></fieldset><v-select placement="top-end"></v-select>';
+            document.body.prepend(form);
+            const host = form.querySelector('v-input');
+            const field = host.shadowRoot.querySelector('input');
+            const box = form.querySelector('fieldset');
+            const changes = [];
+            host.addEventListener('change', e => changes.push(e.detail.value));
+            const empty = form.checkValidity();
+            host.value = 'bad';
+            const invalid = form.checkValidity();
+            field.focus();
+            field.value = 'test@example.org';
+            field.dispatchEvent(new InputEvent('input'));
+            const enter = isComposing => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing }));
+            enter(true);
+            const composing = changes.length;
+            enter(false);
+            const valid = form.checkValidity();
+            const data = new FormData(form).get('email');
+            box.disabled = true;
+            const disabled = field.disabled && !new FormData(form).has('email');
+            box.disabled = false;
+            form.reset();
+            const reset = host.value;
+            const select = form.querySelector('v-select');
+            select.options = [
+                { value: '1', label: 'One', description: '<i>text</i>' },
+                { value: '2', label: 'Two', render: () => document.createElement('strong') },
+            ];
+            select.open = true;
+            const root = select.shadowRoot;
+            const first = root.querySelector('[role=option]');
+            const placement = root.querySelector('v-popup').getAttribute('placement');
+            root.querySelector('strong').click();
+            return { empty, invalid, valid, data, disabled, reset, changes, composing,
+                autocomplete: field.autocomplete, label: field.getAttribute('aria-label'),
+                escaped: first.textContent.includes('<i>text</i>') && !first.querySelector('i'),
+                selected: select.value, placement };
+        });
+        await page.close();
+        assert.deepStrictEqual(errors, []);
+        assert.deepStrictEqual(result, {
+            empty: false, invalid: false, valid: true, data: 'test@example.org', disabled: true,
+            reset: '', changes: ['test@example.org'], composing: 0, autocomplete: 'email',
+            label: '地址', escaped: true, selected: '2', placement: 'top-end',
+        });
     });
 });

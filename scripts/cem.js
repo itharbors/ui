@@ -151,7 +151,10 @@ const ELEMENT_TAXONOMY_META = {
         attrMeta: {
             value: { type: 'string', values: 'string', default: "''", description: 'Controlled or uncontrolled text value' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Placeholder text forwarded to inner input' },
-            name: { type: 'string', values: 'string', default: "''", description: 'Form field name forwarded to inner input' },
+            name: { type: 'string', values: 'string', default: "''", description: 'Form data key' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Enables native required validation' },
+            autocomplete: { type: 'string', values: 'string', default: '—', description: 'Native autocomplete hint' },
+            'aria-label': { type: 'string', values: 'string', default: '—', description: 'Accessible input name' },
             maxlength: { type: 'number', values: 'integer', default: '—', description: 'Maximum character length forwarded to inner input' },
             type: { type: 'InputType', values: "'text' | 'password' | 'search' | 'url' | 'email'", default: "'text'", description: 'Native input type' },
             clearable: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows clear button when filled and editable' },
@@ -329,8 +332,9 @@ const ELEMENT_TAXONOMY_META = {
         peerMatch: '/popup/',
         bundleEntry: 'element/primitives/source/select/index.ts',
         bundleFile: 'element/primitives/bundle/select.esm.js',
-        summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with declarative <option> parsing and full keyboard navigation.',
+        summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with keyboard navigation, option descriptions and render callbacks.',
         attrMeta: {
+            placement: { type: 'string', values: 'string', default: "'bottom-start'", description: 'Popup side and alignment' },
             value: { type: 'string', values: 'string', default: "''", description: 'Currently selected option value' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Shown when value is empty' },
             clearable: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows clear trigger when filled' },

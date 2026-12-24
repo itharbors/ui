@@ -155,9 +155,9 @@ npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（�
 | `@itharbors/ui-core`（`ui-core.esm.js` / 静态 `theme.css`） | **<= 3.50 KB** | `3.49 KB`（静态 `theme.css`: `0.43 KB`） |
 | `@itharbors/ui-themes`（`ui-themes.esm.js` / 纯 CSS 皮肤包） | **<= 1.50 KB** | `0.59 KB`（CSS: `modern` `1.06 KB` / `cyber` `0.93 KB` / `ide` `1.27 KB` / `skins` `2.32 KB`） |
 | `@itharbors/ui-primitives` 单组件（`text` / `panel` / `divider`） | **<= 0.60 / 0.80 / 0.80 KB** | `0.60 / 0.78 / 0.69 KB`（`+core`: `3.74 ~ 3.88 KB`） |
-| `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.43 / 1.46 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.50 KB`） |
-| `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.77 / 2.50 KB`（`+core`: `4.83 ~ 6.83 KB`） |
-| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.46 KB`（`+core`: `11.30 KB`） |
+| `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.43 / 1.49 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.50 KB`） |
+| `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.77 / 2.49 KB`（`+core`: `4.83 ~ 6.81 KB`） |
+| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.53 KB`（`+core`: `11.33 KB`） |
 | `@itharbors/ui-tree`（`ui-tree.esm.js`） | **<= 7.00 KB** | `6.06 KB`（`+core`: `8.93 KB`） |
 | `@itharbors/ui-graph` 核心引擎（`ui-graph.esm.js`） | **<= 16.50 KB** | `15.24 KB`（`+core`: `18.07 KB`） |
 | `@itharbors/ui-graph` 主题包（`flow-chart` / `class-diagram`） | **<= 17.50 / 18.00 KB** | `15.67 / 16.42 KB`（`+core`: `18.49 / 19.25 KB`） |
