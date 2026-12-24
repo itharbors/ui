@@ -114,13 +114,15 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/button/index.ts',
         bundleFile: 'element/primitives/bundle/button.esm.js',
         summary: 'Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.',
+        implicitAttributes: ['form'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
             variant: { type: 'ButtonVariant', values: "'hollow' | 'solid' | 'ghost'", default: "'hollow'", description: 'Visual style variant' },
             color: { type: 'ButtonColor', values: "'default' | 'primary' | 'success' | 'warn' | 'danger'", default: "'default'", description: 'Semantic theme palette color' },
             size: { type: 'ButtonSize', values: "'sm' | 'md' | 'lg'", default: "'md'", description: 'Height and padding scale' },
             disabled: { type: 'boolean', values: 'true | false', default: 'false', description: 'Removes from Tab flow and blocks activation' },
             loading: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows spinner, sets aria-busy, blocks click' },
-            type: { type: 'ButtonType', values: "'button' | 'submit' | 'reset'", default: "'button'", description: 'Drives ancestor <form> submit/reset' },
+            type: { type: 'ButtonType', values: "'button' | 'submit' | 'reset'", default: "'button'", description: 'Cancel-aware submit/reset for ancestor or associated form' },
         },
         partDescriptions: {
             base: 'Primary button surface <div> element for styling',
@@ -148,10 +150,15 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/input/index.ts',
         bundleFile: 'element/primitives/bundle/input.esm.js',
         summary: 'Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.',
+        implicitAttributes: ['form'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
             value: { type: 'string', values: 'string', default: "''", description: 'Controlled or uncontrolled text value' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Placeholder text forwarded to inner input' },
-            name: { type: 'string', values: 'string', default: "''", description: 'Form field name forwarded to inner input' },
+            name: { type: 'string', values: 'string', default: "''", description: 'Form data key' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Enables native required validation' },
+            autocomplete: { type: 'string', values: 'string', default: '—', description: 'Native autocomplete hint' },
+            'aria-label': { type: 'string', values: 'string', default: '—', description: 'Accessible input name' },
             maxlength: { type: 'number', values: 'integer', default: '—', description: 'Maximum character length forwarded to inner input' },
             type: { type: 'InputType', values: "'text' | 'password' | 'search' | 'url' | 'email'", default: "'text'", description: 'Native input type' },
             clearable: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows clear button when filled and editable' },
@@ -297,7 +304,7 @@ const ELEMENT_TAXONOMY_META = {
         budgetKB: 2.0,
         bundleEntry: 'element/primitives/source/popup/index.ts',
         bundleFile: 'element/primitives/bundle/popup.esm.js',
-        summary: 'Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.',
+        summary: 'Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.',
         attrMeta: {
             open: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows/hides positioned floating layer' },
             placement: { type: 'PopupPlacement', values: "'bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end' | 'left' | 'right'", default: "'bottom-start'", description: 'Preferred anchor side and alignment' },
@@ -329,8 +336,9 @@ const ELEMENT_TAXONOMY_META = {
         peerMatch: '/popup/',
         bundleEntry: 'element/primitives/source/select/index.ts',
         bundleFile: 'element/primitives/bundle/select.esm.js',
-        summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with declarative <option> parsing and full keyboard navigation.',
+        summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with keyboard navigation, option descriptions and render callbacks.',
         attrMeta: {
+            placement: { type: 'string', values: 'string', default: "'bottom-start'", description: 'Popup side and alignment' },
             value: { type: 'string', values: 'string', default: "''", description: 'Currently selected option value' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Shown when value is empty' },
             clearable: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows clear trigger when filled' },
@@ -1966,6 +1974,8 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '',
         '## 2. Critical AI & Consumer Guardrails',
         '',
+        'Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup, bindSplit, bindTextarea and bindDialog from @itharbors/ui-primitives/behaviors/{popup,split,textarea,dialog} respectively. Share bindRovingFocus and bindToggle via @itharbors/ui-primitives/behaviors/controls for toolbars and tabs. Dispose bindings before unmounting. Add tags only for independent semantics or lifecycles that composition cannot support.',
+        '',
         '1. **NEVER pierce Shadow DOM**: Selectors like `v-button div`, `v-input input`, or `/deep/` fail 100%. Use the **4-Layer Open Styling Contract**:',
         '   - **Layer 1 (`--ui-*` CSS Tokens)**: Override tokens on `:root`, `[data-ui-theme="dark"]`, or container/host elements; toggle dark mode via `setTheme("light" | "dark")` or pre-load `@itharbors/ui-core/theme.css`.',
         '   - **Layer 2 (`::part()` + `exportparts` + Host Reflected States)**: Style exposed parts (`v-button::part(base)`, `v-input[focused]::part(base)`, `v-select[open]::part(trigger)`, `v-switch[checked]::part(track)`). Or drop in `@itharbors/ui-themes/ide.css` (`modern.css` / `cyber.css`) or `@itharbors/ui-themes/skins.css` with `data-ui-skin="modern|cyber|ide"`.',
@@ -2065,14 +2075,17 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
     }
 
     if (blueprintsManifest && Array.isArray(blueprintsManifest.blueprints)) {
-        lines.push('## 5. IDE & Visual Editor Composition Blueprints (`blueprints.json`)');
+        lines.push('## 5. UI Composition Blueprints (`blueprints.json`)');
         lines.push('');
         lines.push('> Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.');
+        lines.push('');
+        lines.push('Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.');
         lines.push('');
         for (const bp of blueprintsManifest.blueprints) {
             lines.push(`### \`${bp.id}\` — ${bp.title} (${bp.titleZh})`);
             lines.push(`- **Recommended Skin**: \`${bp.recommendedSkin}\` | **Combined Net Gzip**: \`~${bp.estimatedGzipKB} KB\` | **Packages**: ${bp.packages.map((p) => `\`${p}\``).join(', ')}`);
             lines.push(`- **Elements**: ${bp.elements.map((e) => `\`<${e}>\``).join(', ')}`);
+            if (bp.densities) lines.push(`- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density ${bp.densities.join('|')} or MCP density.`);
             lines.push(`- **Summary**: ${bp.summary}`);
             lines.push(`- **Key Guardrails**: ${bp.guardrails.join(' ')}`);
             lines.push('');
@@ -2105,6 +2118,9 @@ function buildPreviewCemDataModule(elementsByTag, designTokens, packageSizes, bl
         '',
         `export const CEM_ELEMENTS = ${JSON.stringify(elementsById, null, 4)};`,
         '',
+        esbuild.transformSync(fs.readFileSync(path.join(ELEMENT_DIR, 'cli/source/assemble.ts'), 'utf8'), {
+            loader: 'ts', format: 'esm', target: 'es2022',
+        }).code,
         `export const CEM_BLUEPRINTS = ${JSON.stringify(blueprintsList, null, 4)};`,
         '',
     ].join('\n');

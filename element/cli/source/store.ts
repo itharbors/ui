@@ -510,6 +510,7 @@ export function listBlueprints(store: ContractStore) {
         title: bp.title,
         titleZh: bp.titleZh,
         category: bp.category,
+        densities: bp.densities,
         recommendedSkin: bp.recommendedSkin,
         estimatedGzipKB: bp.estimatedGzipKB,
         summary: bp.summary,

@@ -3,11 +3,17 @@
 import { AGENTS_MARKER_END, AGENTS_MARKER_START } from './init';
 import type { ContractStore } from './types';
 
+const density = {
+    type: 'string',
+    enum: ['auto', 'compact', 'comfortable'],
+    description: 'Optional local spacing for Composition blueprints only.',
+};
+
 export const MCP_TOOL_DEFINITIONS = [
     {
         name: 'ui_search',
         description:
-            'Weighted bilingual (English & Chinese) keyword + synonym search across all 15 @itharbors/ui <v-*> custom elements, 30 --ui-* CSS tokens, 4 skin presets, and 5 IDE/editor domain blueprints.',
+            'Weighted bilingual (English & Chinese) keyword + synonym search across all 15 @itharbors/ui <v-*> custom elements, 30 --ui-* CSS tokens, 4 skin presets, and 13 UI blueprints.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -55,7 +61,7 @@ export const MCP_TOOL_DEFINITIONS = [
     {
         name: 'ui_list_blueprints',
         description:
-            'List all 5 domain composition blueprints for Web IDEs, property inspectors, tree-graph synchronization, floating Top-Layer command toolbars, and flowchart/UML JSON modelers.',
+            'List all 13 domain composition blueprints for Web IDEs, property inspectors, tree-graph synchronization, floating Top-Layer command toolbars, flowchart/UML JSON modelers, feedback, filters, fields, popups, split panes, confirmation, toggle toolbars and tabs.',
         inputSchema: {
             type: 'object',
             properties: {},
@@ -68,10 +74,13 @@ export const MCP_TOOL_DEFINITIONS = [
         inputSchema: {
             type: 'object',
             properties: {
+                density,
+                additionalIds: { type: 'array', items: { type: 'string' }, description: 'Append Composition IDs in order. Repeats allowed.' },
+                layout: { type: 'string', enum: ['stack', 'grid'], description: 'Composition layout. Defaults to stack.' },
                 id: {
                     type: 'string',
                     description:
-                        'Blueprint ID: "ide-workbench-shell", "property-inspector", "tree-graph-sync", "floating-command-toolbar", or "schema-flow-builder".',
+                        'Blueprint ID: "ide-workbench-shell", "property-inspector", "tree-graph-sync", "floating-command-toolbar", "schema-flow-builder", "status-feedback", "segmented-filter", "textarea-field", "popup-controls", "split-layout", "confirm-copy", "toggle-toolbar", or "tab-panels".',
                 },
             },
             required: ['id'],
@@ -84,6 +93,7 @@ export const MCP_TOOL_DEFINITIONS = [
         inputSchema: {
             type: 'object',
             properties: {
+                density,
                 intent: {
                     type: 'string',
                     description:
@@ -104,7 +114,7 @@ export const MCP_RESOURCE_DEFINITIONS = [
     {
         uri: 'ui://contract/llms.txt',
         name: '@itharbors/ui LLM Reference (llms.txt)',
-        description: 'Single-file high signal-to-noise AI Coding Agent contract covering all 15 <v-*> elements, tokens, guardrails, and 5 blueprints.',
+        description: 'Single-file high signal-to-noise AI Coding Agent contract covering all 15 <v-*> elements, tokens, guardrails, and 13 blueprints.',
         mimeType: 'text/plain',
     },
     {
@@ -116,7 +126,7 @@ export const MCP_RESOURCE_DEFINITIONS = [
     {
         uri: 'ui://contract/blueprints.json',
         name: '@itharbors/ui IDE & Visual Editor Blueprints',
-        description: 'Complete metadata, guardrails, and runnable HTML + ESM code for all 5 domain blueprints.',
+        description: 'Complete metadata, guardrails, and runnable HTML + ESM code for all 13 domain blueprints.',
         mimeType: 'application/json',
     },
 ];
@@ -169,14 +179,14 @@ export function getCliManifest(store: ContractStore) {
             {
                 name: 'blueprint',
                 aliases: ['blueprints'],
-                usage: 'itharbors-ui blueprint [id] [--json]',
-                description: 'List all 5 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
-                returns: 'BlueprintSummary[] | BlueprintContract',
+                usage: 'itharbors-ui blueprint [id ...] [--layout stack|grid] [--density auto|compact|comfortable] [--json]',
+                description: 'List all 13 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
+                returns: 'BlueprintSummary[] | BlueprintContract | Assembly',
             },
             {
                 name: 'build',
                 aliases: ['compose'],
-                usage: 'itharbors-ui build "<intent>" [--skin ide|modern|cyber|wireframe] [--json]',
+                usage: 'itharbors-ui build "<intent>" [--skin ide|modern|cyber|wireframe] [--density auto|compact|comfortable] [--json]',
                 description: 'Generate a structured Composition Kit from natural-language English or Chinese requirements.',
                 returns: 'CompositionKit (primaryBlueprint, recommendedSkin, packages, imports, elements[], guardrails[], starterCode)',
             },

@@ -164,13 +164,16 @@ export class PopupElement extends BaseElement {
 
         const pr = typeof $p.getBoundingClientRect === 'function' ? $p.getBoundingClientRect() : { width: 0, height: 0 };
         const win: any = typeof window !== 'undefined' ? window : {};
+        const viewport = win.visualViewport;
+        const x = viewport?.offsetLeft || 0;
+        const y = viewport?.offsetTop || 0;
         const d = this.getAttribute('distance');
         const sk = this.getAttribute('skidding');
 
         const res = computePopupPosition(
-            ar,
+            { left: ar.left - x, top: ar.top - y, width: ar.width, height: ar.height },
             pr,
-            { width: win.innerWidth || 1024, height: win.innerHeight || 768 },
+            { width: viewport?.width || win.innerWidth, height: viewport?.height || win.innerHeight },
             {
                 placement: (this.getAttribute('placement') as PopupPlacement) || 'bottom-start',
                 distance: d !== null ? Number(d) : 4,
@@ -180,6 +183,8 @@ export class PopupElement extends BaseElement {
                 syncWidth: sw,
             },
         );
+        res.left += x;
+        res.top += y;
         $p.style.setProperty('top', `${res.top}px`);
         $p.style.setProperty('left', `${res.left}px`);
         $p.setAttribute('data-placement', res.placement);
@@ -208,6 +213,8 @@ export class PopupElement extends BaseElement {
                 const w = typeof window !== 'undefined' ? window : undefined;
                 w?.addEventListener?.('scroll', fn, true);
                 w?.addEventListener?.('resize', fn);
+                w?.visualViewport?.addEventListener('resize', fn);
+                w?.visualViewport?.addEventListener('scroll', fn);
                 let ro: ResizeObserver | null = null;
                 const a = this.getAnchor() as any;
                 if (typeof ResizeObserver !== 'undefined' && a?.tagName) {
@@ -217,6 +224,8 @@ export class PopupElement extends BaseElement {
                 this.clean = () => {
                     w?.removeEventListener?.('scroll', fn, true);
                     w?.removeEventListener?.('resize', fn);
+                    w?.visualViewport?.removeEventListener('resize', fn);
+                    w?.visualViewport?.removeEventListener('scroll', fn);
                     ro?.disconnect();
                 };
             }

@@ -18,7 +18,7 @@
 | npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 及防 SSR FOUC 静态 `./theme.css`（`0.43 KB`，`@layer ui-base`） | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.46 KB`（`11.30 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.65 KB`（`11.44 KB`） | `<= 10.00 KB` |
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
@@ -33,13 +33,13 @@
 | `./text` | `<v-text>` | 排版与展示 | `Non-Focusable` | `0.60 KB` | 语义色阶映射、字号/字重梯度、内联等宽 `code`、单行省略 `truncate` |
 | `./panel` | `<v-panel>` | 布局与容器 | `Non-Focusable` | `0.78 KB` | `header / body / footer` 三段式容器框，空插槽自动隐藏，支持 `padding="none"` 纯弹性盒 |
 | `./divider` | `<v-divider>` | 布局与容器 | `Non-Focusable` | `0.69 KB` | 水平/垂直分割线（`role="separator"`）、`dashed` 虚线及居中嵌字标签 |
-| `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.43 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
-| `./input` | `<v-input>` | 表单录入 4A | `Delegated-Focus` | `1.46 KB` | 受控/非受控值同步、`prefix`/`suffix` 插槽、一键清空 `clearable` 与焦点/校验状态反射 |
+| `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
+| `./input` | `<v-input>` | 表单录入 4A | `Delegated-Focus` | `1.49 KB` | 受控/非受控值同步、`prefix`/`suffix` 插槽、一键清空 `clearable` 与焦点/校验状态反射 |
 | `./number` | `<v-number>` | 表单录入 4A | `Delegated-Focus` | `2.00 KB` | 浮点精度安全 `min/max/step/precision`、键盘/按钮步进及 `prefix` 横向拖拽微调（`scrub`） |
 | `./checkbox` | `<v-checkbox>` | 表单选择 4B | `Host-Focusable` | `1.10 KB` | 勾选与半选（`indeterminate`）三态切换、`Space` 键响应及 `aria-checked="mixed"` 同步 |
 | `./switch` | `<v-switch>` | 表单选择 4B | `Host-Focusable` | `0.99 KB` | 轨道/滑块二元开关（`role="switch"`），支持 `Space` 与 `Enter` 切换 |
-| `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.77 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
-| `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable` | `2.50 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
+| `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.85 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
+| `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
 
 ### 三种按需导入方式
 
@@ -95,18 +95,25 @@ setSkin('ide');
 
 ## IDE / 编辑器领域组合蓝图与零依赖 Agent CLI / MCP Server（`@itharbors/ui-cli`）
 
-[`blueprints.json`](./blueprints.json) 提供 **5 套生产级可独立运行的 IDE / 可视化编辑器组合样板**，100% 基于当前已发布的 15 个真实 `<v-*>` 元素与 `@itharbors/ui-themes` 构建（预览站 `http://localhost:4000/#/blueprints` 内置真实挂载的 Live Stage）：
+[`blueprints.json`](./blueprints.json) 提供 **13 套可独立运行的通用与编辑器组合样板**，100% 基于当前已发布的 15 个真实 `<v-*>` 元素与 `@itharbors/ui-themes` 构建（预览站 `http://localhost:4000/#/blueprints` 内置真实挂载的 Live Stage）：
 
 - **`ide-workbench-shell`**：三栏 Web IDE 工作台（左侧 `<v-tree>` 资源大纲 + 中央 `<v-graph>` 节点画布与工具栏 + 右侧 `<v-panel>` 属性检查器选中同步联动）。
 - **`property-inspector`**：高精度属性检查器面板（`<v-panel>` + `<v-divider>` 分组、`<v-number scrub>` 坐标/尺寸横向拖拽微调、`<v-input clearable>` `[invalid]` 校验反馈、`<v-select>` 与 `<v-switch>` / `<v-checkbox>` 状态开关）。
 - **`tree-graph-sync`**：大纲树与节点画布双向联动工作台（`<v-tree selection-mode="multiple" draggable-items>` 过滤/拖拽重排/选中定位与 `<v-graph auto-delete>` 受控 `node-connected` 连线落盘双向同步）。
 - **`floating-command-toolbar`**：Top-Layer 悬浮快捷命令面板（`<v-popup>` `popover="manual"` 突破 `overflow: hidden` 裁切 + `<v-input type="search" clearable>` 检索过滤 + `<v-button>` 快捷动作派发）。
 - **`schema-flow-builder`**：可视化流程图 / 类图建模与 JSON 序列化工作台（`flow-chart` / `class-diagram` 预设切换、`exportGraph()` / `importGraph()` 闭环及 `setTheme` + `setSkin` 切换）。
+- **`status-feedback` · `segmented-filter` · `textarea-field`** — 状态反馈、分段筛选与多行字段。参见[元素准入准则](docs/architecture/composition.md)。
+- **`toggle-toolbar` · `tab-panels`** — 标签页与工具栏共享方向键导航。
+- **`popup-controls` · `split-layout` · `confirm-copy`** — 浮层与菜单、可调分栏、确认框与复制反馈。
+
+[布局与局部密度](./docs/architecture/composition.md#布局与局部密度)支持横排、堆叠和响应式网格。运行 `npx @itharbors/ui-cli blueprint tab-panels --density compact --json` 获取紧凑版标签页。
+
+在 `#/blueprints` 打开「拼装蓝图」，或运行 `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`。重复的蓝图会生成独立实例。
 
 ### 零依赖 CLI 与本地 `stdio` MCP Server
 
 ```bash
-# 中英双语跨 15 个组件、30 个令牌、4 套皮肤与 5 套蓝图加权搜索
+# 中英双语跨 15 个组件、30 个令牌、4 套皮肤与 13 套蓝图加权搜索
 npx @itharbors/ui-cli search "拖拽微调" --json
 npx @itharbors/ui-cli component v-graph --json
 npx @itharbors/ui-cli blueprint ide-workbench-shell
@@ -150,7 +157,7 @@ npm start
 ```
 
 本地预览服务（`scripts/server.js`）包含：
-- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：由构建期生成的 CEM（`custom-elements.json`）与 [`blueprints.json`](./blueprints.json) 同源驱动，支持全局 `Light / Dark` 明暗切换与 `@itharbors/ui-themes` 四套皮肤（`Wireframe / Modern / Cyber / IDE`）实时对比、**5 套 `#/blueprints/<id>` 实时可交互 IDE 组合蓝图舞台**、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
+- **瑞士极简蓝图风设计系统与交互沙盒（`http://localhost:4000/`）**：由构建期生成的 CEM（`custom-elements.json`）与 [`blueprints.json`](./blueprints.json) 同源驱动，支持全局 `Light / Dark` 明暗切换与 `@itharbors/ui-themes` 四套皮肤（`Wireframe / Modern / Cyber / IDE`）实时对比、**13 套 `#/blueprints/<id>` 实时可交互组合蓝图舞台**、Tab 焦点序列追踪条、10 个原子组件的独立属性拨杆与实时事件控制台、**3 场景 `<v-tree>` 工作台（含 10 万节点虚拟滚动压测）**，以及 **5 场景 `<v-graph>` 工作台（含千节点压测与 JSON 实时导入导出）**。
 - **机器可读契约路由**：`/llms.txt`、`/custom-elements.json`、`/blueprints.json`、`/primitives/custom-elements.json`、`/tree/custom-elements.json`、`/graph/custom-elements.json`。
 - **独立示例页直连路由**：`/primitives/gallery.html`、`/primitives/wireframe-graph.html`、`/tree/tree.html`、`/tree/custom.html`、`/graph/flow.html`、`/graph/class.html`、`/graph/custom.html`。
 
@@ -207,6 +214,9 @@ npm start
 ```bash
 npm test             # 自动发现并执行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测与契约校验
 npm run test:browser # 启动本地服务并在真实无头 Chromium 中运行四层样式计算值、键盘无障碍 (a11y) 与重引擎 E2E 门禁
+npm run test:packages # 离线安装六个本地包并检查导出
+npx playwright-core install firefox webkit
+npm run test:browsers # 构建后依次运行 Chromium、Firefox、WebKit
 npm run ci           # 完整依赖安装 + 拓扑构建（含 CEM 生成与 Gzip 体积门禁） + 全量单测 + 真机浏览器测试
 ```
 

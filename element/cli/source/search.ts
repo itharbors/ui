@@ -63,13 +63,14 @@ for (const group of SYNONYM_GROUPS) {
 CHINESE_PHRASES.sort((a, b) => b.length - a.length);
 
 export interface TokenizedQuery {
+    text: string;
     direct: string[];
     expanded: string[];
 }
 
 export function tokenizeQuery(rawQuery: string): TokenizedQuery {
     const text = String(rawQuery || '').trim().toLowerCase();
-    if (!text) return { direct: [], expanded: [] };
+    if (!text) return { text, direct: [], expanded: [] };
 
     const directSet = new Set<string>();
 
@@ -126,6 +127,7 @@ export function tokenizeQuery(rawQuery: string): TokenizedQuery {
     }
 
     return {
+        text,
         direct,
         expanded: Array.from(expandedSet),
     };
@@ -200,19 +202,24 @@ function scoreComponent(el: ComponentContract, tokenized: TokenizedQuery) {
 }
 
 function scoreBlueprint(bp: BlueprintContract, tokenized: TokenizedQuery) {
-    return scoreCorpusFields(
-        [
-            { text: bp.id, weight: 11 },
-            { text: bp.title, weight: 9 },
-            { text: bp.titleZh, weight: 9 },
-            { text: bp.keywords.join(' '), weight: 8 },
-            { text: [...(bp.synonyms?.en || []), ...(bp.synonyms?.zh || [])].join(' '), weight: 8 },
-            { text: bp.summary, weight: 6 },
-            { text: bp.summaryZh, weight: 6 },
-            { text: bp.elements.join(' '), weight: 5 },
-        ],
-        tokenized,
-    );
+    // Prevent many related terms from outweighing a direct match on the requested control.
+    const fields = [
+        { text: bp.id, weight: 11 },
+        { text: bp.title, weight: 9 },
+        { text: bp.titleZh, weight: 9 },
+        { text: bp.keywords.join(' '), weight: 8 },
+        { text: [...(bp.synonyms?.en || []), ...(bp.synonyms?.zh || [])].join(' '), weight: 8 },
+        { text: bp.summary, weight: 6 },
+        { text: bp.summaryZh, weight: 6 },
+        { text: bp.elements.join(' '), weight: 5 },
+    ];
+    const result = scoreCorpusFields(fields, tokenized);
+    const names = [bp.id, bp.title, bp.titleZh, ...bp.keywords, ...bp.synonyms.en, ...bp.synonyms.zh];
+    if (names.some(name => name.toLowerCase() === tokenized.text)) {
+        // Exact names outrank the maximum contribution of all expanded synonyms.
+        result.score += 11 * (1 + tokenized.expanded.length);
+    }
+    return result;
 }
 
 const KIND_PRIORITY: Record<SearchHitKind, number> = {
@@ -368,6 +375,17 @@ function resolveSkinForIntent(
     };
 }
 
+export function applyDensity(result: BlueprintContract | CompositionKit, density: unknown): string | undefined {
+    if (density === undefined) return;
+    if (!result.densities) return 'This blueprint does not support --density.';
+    if (typeof density !== 'string' || !result.densities.includes(density)) {
+        return `Invalid --density. Expected ${result.densities.join(', ')}.`;
+    }
+    const render = (code: string) => code.replace('data-ui-density="auto"', `data-ui-density="${density}"`);
+    if ('starterCode' in result) result.starterCode = render(result.starterCode);
+    else result.code = render(result.code);
+}
+
 export function composeKit(
     store: ContractStore,
     intent: string,
@@ -416,6 +434,11 @@ export function composeKit(
     if (skinChoice.id !== 'wireframe') {
         packagesSet.add('@itharbors/ui-themes');
         importsSet.add(`import '@itharbors/ui-themes/${skinChoice.id}.css';`);
+    }
+
+    if (primaryBp.densities) {
+        packagesSet.add('@itharbors/ui-themes');
+        importsSet.add("import '@itharbors/ui-themes/layout.css';");
     }
 
     for (const tagName of Array.from(selectedTagSet)) {
@@ -504,6 +527,9 @@ export function composeKit(
         imports: Array.from(importsSet),
         elements: composedElements,
         guardrails: Array.from(guardrailsSet),
-        starterCode: primaryBp.code,
+        densities: primaryBp.densities,
+        starterCode: primaryBp.densities
+            ? primaryBp.code.replace('data-ui-skin="modern"', `data-ui-skin="${skinChoice.id}"`)
+            : primaryBp.code,
     };
 }

@@ -6,6 +6,8 @@
 
 ## 1. 项目核心定位与技术底线
 
+新增 UI 需求先按[元素准入与组合复用](./docs/architecture/composition.md)评估并记录选型依据。
+
 - **核心定位**：**零第三方运行时依赖（Zero Runtime Dependencies）**、**框架无关（Framework-Agnostic）**、**Skeleton-first（极简线框基态，“给 UI 的框，把视觉样式权交给上层”）** 的原生 Web Components（`<v-*>`）通用原语库与重交互引擎（十万级虚拟滚动树 `<v-tree>`、三层混合渲染节点图 `<v-graph>`）。
 - **原生标准技术栈**：100% 基于浏览器标准 Custom Elements v1、Shadow DOM（`mode: 'open'`）、Constructable Stylesheets（`adoptedStyleSheets`）、Popover Top Layer 与 TypeScript 构建；无缝运行于原生 HTML、React、Vue、Svelte、Electron 及各类 IDE Webview。
 - **零外部运行时依赖红线**：严禁在任何子包 `dependencies` 中引入第三方运行时库（如 Lit、`@floating-ui/dom`、d3 等）；所有跨组件基础设施统一沉淀至 `@itharbors/ui-core`。
@@ -34,8 +36,8 @@
 
 - **机器可读契约（`npm run build` 自动同源生成，严禁手改漂移）**：
   - [`custom-elements.json`](./custom-elements.json) & `element/{primitives,tree,graph}/custom-elements.json`：标准 **Custom Elements Manifest v2.1.0**（15 个 `<v-*>` 元素完整属性/方法/部件/插槽/反射状态/事件与 30 个 `--ui-*` 令牌）。
-  - [`blueprints.json`](./blueprints.json)：5 套 Web IDE / 可视化编辑器领域组合蓝图事实源（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`，仅引用真实 `<v-*>` 元素并附完整可运行 HTML + ESM 代码模板）。
-  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（含 15 个元素、30 个令牌、护栏及 5 套 Blueprints 索引；预览站同步暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json`）。
+  - [`blueprints.json`](./blueprints.json)：13 套通用控件与编辑器组合蓝图事实源（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`、`status-feedback`、`segmented-filter`、`textarea-field`、`popup-controls`、`split-layout`、`confirm-copy`、`toggle-toolbar`、`tab-panels`，仅引用真实 `<v-*>` 元素并附完整可运行 HTML + ESM 代码模板）。
+  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（含 15 个元素、30 个令牌、护栏及 13 套 Blueprints 索引；预览站同步暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json`）。
   - [`custom-elements-jsx.d.ts`](./custom-elements-jsx.d.ts) & `element/{primitives,tree,graph}/custom-elements-jsx.d.ts`（子路径 `./jsx`）：`HTMLElementTagNameMap` 与 TypeScript / React 19 `JSX.IntrinsicElements` 强类型声明。
   - `element/cli/data/{custom-elements.json,blueprints.json,llms.txt}`：`npm run build` / `npm run cem` 自动字节级同步的自包含契约快照，保障 `@itharbors/ui-cli` 独立发布打包完整且零陈旧。
 
@@ -128,8 +130,8 @@ npm install                  # 安装根工作区并链接 element/* 本地子�
 npm run build                # 按拓扑序构建全部子包 + Gzip 红线门禁 + 生成 CEM / blueprints.json / llms.txt / JSX .d.ts / CLI data 快照
 npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、blueprints.json、llms.txt 与 CLI 快照同步器
 npm test                     # 运行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测及契约同步校验
-npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 5 套 Blueprints 门禁
-npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:browser）
+npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 13 套 Blueprints 门禁
+npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:packages && npm run test:browser）
 npm start                    # 启动本地设计系统与交互预览站（同 npm run server，默认 http://localhost:4000）
 NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/blueprints.json、#/blueprints/* 等）
 
@@ -142,7 +144,7 @@ npx itharbors-ui init --dir <targetAppDir> --skin ide
 npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（兼容 NDJSON 与 Content-Length 帧）
 ```
 
-> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`，含 `#/blueprints` 5 套实时交互蓝图舞台）、机器可读契约（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
+> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`，含 `#/blueprints` 13 套实时交互蓝图舞台）、机器可读契约（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
 
 ### 5.2 Gzip 体积预算红线（SSOT: `docs/architecture/styling-contract.md`）
 
@@ -153,9 +155,9 @@ npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（�
 | `@itharbors/ui-core`（`ui-core.esm.js` / 静态 `theme.css`） | **<= 3.50 KB** | `3.49 KB`（静态 `theme.css`: `0.43 KB`） |
 | `@itharbors/ui-themes`（`ui-themes.esm.js` / 纯 CSS 皮肤包） | **<= 1.50 KB** | `0.59 KB`（CSS: `modern` `1.06 KB` / `cyber` `0.93 KB` / `ide` `1.27 KB` / `skins` `2.32 KB`） |
 | `@itharbors/ui-primitives` 单组件（`text` / `panel` / `divider`） | **<= 0.60 / 0.80 / 0.80 KB** | `0.60 / 0.78 / 0.69 KB`（`+core`: `3.74 ~ 3.88 KB`） |
-| `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.43 / 1.46 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.50 KB`） |
-| `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.77 / 2.50 KB`（`+core`: `4.83 ~ 6.83 KB`） |
-| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.46 KB`（`+core`: `11.30 KB`） |
+| `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.50 / 1.49 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.54 KB`） |
+| `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.85 / 2.49 KB`（`+core`: `4.91 ~ 6.90 KB`） |
+| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.65 KB`（`+core`: `11.44 KB`） |
 | `@itharbors/ui-tree`（`ui-tree.esm.js`） | **<= 7.00 KB** | `6.06 KB`（`+core`: `8.93 KB`） |
 | `@itharbors/ui-graph` 核心引擎（`ui-graph.esm.js`） | **<= 16.50 KB** | `15.24 KB`（`+core`: `18.07 KB`） |
 | `@itharbors/ui-graph` 主题包（`flow-chart` / `class-diagram`） | **<= 17.50 / 18.00 KB** | `15.67 / 16.42 KB`（`+core`: `18.49 / 19.25 KB`） |

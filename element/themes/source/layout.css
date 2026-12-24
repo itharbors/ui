@@ -1,0 +1,25 @@
+@layer ui-base, ui-themes;
+
+@layer ui-themes.layout {
+    :where([data-ui-density="auto"]) {
+        --ui-layout-gap: clamp(4px, var(--ui-line-height, 24px) - 16px, 12px);
+    }
+    :where([data-ui-density="compact"]) { --ui-layout-gap: 4px; }
+    :where([data-ui-density="comfortable"]) { --ui-layout-gap: 12px; }
+
+    :where(.ui-stack, .ui-grid, .ui-row) {
+        gap: var(--ui-layout-gap, clamp(4px, var(--ui-line-height, 24px) - 16px, 12px));
+    }
+    :where(.ui-row) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    :where(.ui-stack, .ui-grid) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    :where(.ui-grid) {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-grid-min, 12rem)), 1fr));
+    }
+}

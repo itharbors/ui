@@ -6,13 +6,15 @@
 ## 1. Packages & Measured Gzip Footprint
 
 - `@itharbors/ui-core`: `3.49 KB gzip` (budget <= 3.50 KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static `@itharbors/ui-core/theme.css` (SSR zero-FOUC).
-- `@itharbors/ui-primitives`: `8.46 KB gzip` all 10 primitives (budget <= 10.00 KB) — Subpath auto-register (`@itharbors/ui-primitives/<name>`) & 100% tree-shakeable pure classes (`@itharbors/ui-primitives/pure`).
+- `@itharbors/ui-primitives`: `8.65 KB gzip` all 10 primitives (budget <= 10.00 KB) — Subpath auto-register (`@itharbors/ui-primitives/<name>`) & 100% tree-shakeable pure classes (`@itharbors/ui-primitives/pure`).
 - `@itharbors/ui-tree`: `6.06 KB gzip` (budget <= 7.00 KB) — `<v-tree>`, `<v-tree-item>` virtualized tree view.
 - `@itharbors/ui-graph`: `15.24 KB gzip` (budget <= 16.50 KB) — `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>`, plus `flow-chart` (`15.67 KB`) & `class-diagram` (`16.42 KB`) presets.
 - `@itharbors/ui-themes`: `0.59 KB gzip` helper ESM (budget <= 1.50 KB) — Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, `ide.css`, and dynamic switcher `skins.css`).
 - `@itharbors/ui-cli` (`itharbors-ui`): Zero-dependency Agent-Ready CLI (`search`, `component`, `tokens`, `themes`, `blueprint`, `build`, `init`, `manifest`) & local `stdio` MCP Server (`itharbors-ui mcp`).
 
 ## 2. Critical AI & Consumer Guardrails
+
+Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup, bindSplit, bindTextarea and bindDialog from @itharbors/ui-primitives/behaviors/{popup,split,textarea,dialog} respectively. Share bindRovingFocus and bindToggle via @itharbors/ui-primitives/behaviors/controls for toolbars and tabs. Dispose bindings before unmounting. Add tags only for independent semantics or lifecycles that composition cannot support.
 
 1. **NEVER pierce Shadow DOM**: Selectors like `v-button div`, `v-input input`, or `/deep/` fail 100%. Use the **4-Layer Open Styling Contract**:
    - **Layer 1 (`--ui-*` CSS Tokens)**: Override tokens on `:root`, `[data-ui-theme="dark"]`, or container/host elements; toggle dark mode via `setTheme("light" | "dark")` or pre-load `@itharbors/ui-core/theme.css`.
@@ -94,10 +96,10 @@
 - **Reflected Host States**: `[empty]`, `[dashed]`
 
 ### `<v-button>` (`ButtonElement`)
-- **Package**: `@itharbors/ui-primitives` | **Category**: Action | **Focus Model**: `Host-Focusable` | **Net Gzip**: `1.43 KB`
+- **Package**: `@itharbors/ui-primitives` | **Category**: Action | **Focus Model**: `Host-Focusable` | **Net Gzip**: `1.50 KB`
 - **Import**: `import '@itharbors/ui-primitives/button';` (Pure tree-shakeable: `import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure';`)
 - **Summary**: Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.
-- **Attributes**: `color` ('default' | 'primary' | 'success' | 'warn' | 'danger' = 'default'), `variant` ('hollow' | 'solid' | 'ghost' = 'hollow'), `size` ('sm' | 'md' | 'lg' = 'md'), `disabled` (true | false = false), `loading` (true | false = false), `type` ('button' | 'submit' | 'reset' = 'button')
+- **Attributes**: `color` ('default' | 'primary' | 'success' | 'warn' | 'danger' = 'default'), `variant` ('hollow' | 'solid' | 'ghost' = 'hollow'), `size` ('sm' | 'md' | 'lg' = 'md'), `disabled` (true | false = false), `loading` (true | false = false), `type` ('button' | 'submit' | 'reset' = 'button'), `form` (string)
 - **JS Properties**: `disabled: boolean`, `loading: boolean`
 - **Methods**: `click(): void`
 - **CSS `::part()`**: `base`, `spinner`, `prefix`, `label`, `suffix`
@@ -106,15 +108,15 @@
 - **Events**: `click` -> `MouseEvent`
 
 ### `<v-input>` (`InputElement`)
-- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4A | **Focus Model**: `Delegated-Focus` | **Net Gzip**: `1.46 KB`
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4A | **Focus Model**: `Delegated-Focus` | **Net Gzip**: `1.49 KB`
 - **Import**: `import '@itharbors/ui-primitives/input';` (Pure tree-shakeable: `import { InputElement, defineInput } from '@itharbors/ui-primitives/pure';`)
 - **Summary**: Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.
-- **Attributes**: `value` (string = ''), `placeholder` (string = ''), `name` (string = ''), `maxlength` (integer), `type` ('text' | 'password' | 'search' | 'url' | 'email' = 'text'), `disabled` (true | false = false), `readonly` (true | false = false), `clearable` (true | false = false), `invalid` (true | false = false)
+- **Attributes**: `value` (string = ''), `clearable` (true | false = false), `invalid` (true | false = false), `placeholder` (string = ''), `name` (string = ''), `maxlength` (integer), `type` ('text' | 'password' | 'search' | 'url' | 'email' = 'text'), `disabled` (true | false = false), `readonly` (true | false = false), `required` (true | false = false), `autocomplete` (string), `aria-label` (string), `form` (string)
 - **JS Properties**: `value: string`
 - **Methods**: `focus(): void`, `blur(): void`, `select(): void`, `clear(originalEvent?: Event): void`
 - **CSS `::part()`**: `base`, `prefix`, `input`, `clear`, `suffix`
 - **Slots**: `prefix`, `suffix`
-- **Reflected Host States**: `[filled]`, `[empty]`, `[focused]`, `[disabled]`, `[readonly]`, `[clearable]`, `[invalid]`
+- **Reflected Host States**: `[filled]`, `[empty]`, `[focused]`, `[clearable]`, `[invalid]`, `[disabled]`, `[readonly]`, `[required]`
 - **Events**: `change` -> `{ value: string; originalEvent?: Event }`; `input` -> `{ value: string; originalEvent?: Event }`; `clear` -> `{}`
 
 ### `<v-number>` (`NumberElement`)
@@ -152,9 +154,9 @@
 - **Events**: `change` -> `{ checked: boolean }`
 
 ### `<v-popup>` (`PopupElement`)
-- **Package**: `@itharbors/ui-primitives` | **Category**: Overlay | **Focus Model**: `Non-Focusable` | **Net Gzip**: `1.77 KB`
+- **Package**: `@itharbors/ui-primitives` | **Category**: Overlay | **Focus Model**: `Non-Focusable` | **Net Gzip**: `1.85 KB`
 - **Import**: `import '@itharbors/ui-primitives/popup';` (Pure tree-shakeable: `import { PopupElement, definePopup } from '@itharbors/ui-primitives/pure';`)
-- **Summary**: Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.
+- **Summary**: Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.
 - **Attributes**: `open` (true | false = false), `placement` ('bottom-start' | 'bottom' | 'bottom-end' | 'top-start' | 'top' | 'top-end' | 'left' | 'right' = 'bottom-start'), `distance` (px = 4), `skidding` (px = 0), `flip` (true | false = true), `shift` (true | false = true), `sync-width` ('none' | 'min' | 'exact' = 'none')
 - **JS Properties**: `anchorElement: { getBoundingClientRect(): RectLike; } | null`, `open: boolean`
 - **Methods**: `reposition(): PopupPositionResult | null`
@@ -163,10 +165,10 @@
 - **Reflected Host States**: `[open]`
 
 ### `<v-select>` (`SelectElement`)
-- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `2.50 KB`
+- **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `2.49 KB`
 - **Import**: `import '@itharbors/ui-primitives/select';` (Pure tree-shakeable: `import { SelectElement, defineSelect } from '@itharbors/ui-primitives/pure';`)
-- **Summary**: Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with declarative <option> parsing and full keyboard navigation.
-- **Attributes**: `value` (string = ''), `placeholder` (string = ''), `disabled` (true | false = false), `clearable` (true | false = false), `invalid` (true | false = false), `open` (true | false = false)
+- **Summary**: Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with keyboard navigation, option descriptions and render callbacks.
+- **Attributes**: `value` (string = ''), `placeholder` (string = ''), `disabled` (true | false = false), `clearable` (true | false = false), `invalid` (true | false = false), `open` (true | false = false), `placement` (string = 'bottom-start')
 - **JS Properties**: `options: SelectOption[]`, `value: string`, `open: boolean`
 - **Methods**: `setOptions(list: SelectOption[]): void`, `clear(): void`, `focus(): void`, `blur(): void`
 - **CSS `::part()`**: `base`, `trigger`, `prefix`, `value`, `clear`, `arrow`, `listbox`, `popup` (exportparts), `empty`, `option`
@@ -221,36 +223,94 @@
 - **Attributes**: `name` (string = ''), `direction` ('input' | 'output'), `role` ('up' | 'down' | 'left' | 'right' | 'all' = 'all'), `type` (string)
 - **Slots**: `(default)`
 
-## 5. IDE & Visual Editor Composition Blueprints (`blueprints.json`)
+## 5. UI Composition Blueprints (`blueprints.json`)
 
 > Query full runnable HTML+ESM templates via `npx @itharbors/ui-cli blueprint <id>`, `npx @itharbors/ui-cli build "<intent>"`, MCP tool `ui_get_blueprint` / `ui_compose_kit`, or HTTP `/blueprints.json`.
 
+Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.
+
 ### `ide-workbench-shell` — Three-Column Web IDE Workbench (三栏 Web IDE 工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.01 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.18 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-button>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-switch>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Full three-column visual IDE shell combining a left <v-tree> resource outline, a center <v-graph> node canvas with action toolbar, and a right <v-panel> property inspector synchronized via silent programmatic updates.
 - **Key Guardrails**: Bind all <v-graph> listeners (selection-changed, node-connected, node-position-changed, node-removed) directly on the <v-graph> host element because bubbles is false. Pass tree hierarchy via $tree.setTreeData(items) and graph topology via $graph.importGraph(snapshot) — never JSON.stringify objects into HTML attributes. Programmatic calls like $tree.setSelectedIds([id]) and $input.value = title update view state silently without re-firing user change events, preventing infinite sync loops. Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line).
 
 ### `property-inspector` — Precision Property Inspector Panel (高精度属性检查器面板（Inspector）)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~16.81 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~16.98 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-checkbox>`, `<v-switch>`, `<v-button>`
 - **Summary**: Compact editor property inspector built with <v-panel> + <v-divider> sections, <v-number scrub> horizontal axis drag-scrubbing, <v-input clearable> identifier validation ([invalid]), <v-select> blend modes, and <v-switch> / <v-checkbox> state controls.
 - **Key Guardrails**: Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot="prefix">X</span>. Read numeric changes from e.detail.value (number | null) rather than parsing string attributes. Reflect validation errors cleanly by toggling $input.toggleAttribute("invalid", !isValid) — never pierce Shadow DOM to color internal <input> borders. Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field.
 
 ### `tree-graph-sync` — Bidirectional Outline Tree & Node Graph Sync (大纲树与节点画布双向联动工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~29.06 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
-- **Elements**: `<v-panel>`, `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~28.38 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Elements**: `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Synchronizes <v-tree selection-mode="multiple" draggable-items> filtering, controlled drag-reorder (item-drop), and multi-selection with <v-graph auto-delete> controlled wiring (node-connected), cascade deletion, and fitView() navigation.
 - **Key Guardrails**: Both <v-tree> item-drop and <v-graph> node-connected follow the Controlled Intent pattern: reorder external tree array and call $tree.setTreeData(nextTree), and validate/commit wires via $graph.addLine(e.detail.line). Attach <v-graph> listeners directly to the <v-graph> element (bubbles: false); never rely on event delegation from an outer wrapper. Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back.
 
 ### `floating-command-toolbar` — Top-Layer Floating Command Palette & Quick Toolbar (Top-Layer 悬浮快捷命令面板)
-- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~11.94 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~12.11 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-popup>`, `<v-input>`, `<v-button>`, `<v-select>`, `<v-divider>`, `<v-text>`
 - **Summary**: Escapes strict overflow:hidden editor panes using <v-popup> Top-Layer (popover="manual") with auto flip/shift, <v-input type="search" clearable> instant command filtering, and keyboard-accessible <v-button> action dispatch.
 - **Key Guardrails**: <v-popup> renders its overlay inside [part="popup"] with native popover="manual", escaping ancestor overflow:hidden and z-index stacking traps without portal hacks. Project the reference trigger into slot="anchor" (or assign $popup.anchorElement = targetEl for virtual/dynamic anchors) and call $popup.reposition() when anchor layout changes. Style the floating container externally via v-popup::part(popup) — never reach into shadowRoot.
 
 ### `schema-flow-builder` — Visual Flowchart / UML Modeler & JSON Serializer (可视化流程图 / 类图建模与 JSON 序列化工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.80 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.94 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-button>`, `<v-select>`, `<v-switch>`, `<v-text>`, `<v-graph>`
 - **Summary**: Domain diagramming & schema builder switching between flow-chart and class-diagram presets on <v-graph>, supporting dynamic node/edge editing, exportGraph() / importGraph() JSON round-trip serialization, and live setTheme() + setSkin() switching.
 - **Key Guardrails**: Render UML generic signatures (such as Map<string, Node>) safely via textContent inside node templates — never assign unescaped user strings to innerHTML. Use $graph.exportGraph() and $graph.importGraph(snapshot) for deterministic deep-cloned serialization (temporary preview connection lines are automatically excluded). Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false).
+
+### `status-feedback` — Status Banner & Badge (状态提示与徽标)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-panel>`, `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Combine a status dot, badge, banner and native disclosure.
+- **Key Guardrails**: Keep visible status text alongside color. Use a polite live region for routine updates.
+
+### `segmented-filter` — Segmented Filter & Empty State (分段筛选与空状态)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-panel>`, `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Filter a list with a native radio group and show an empty state.
+- **Key Guardrails**: Use a unique radio name per group. Use for filters, not tab navigation. CSS :has() is required.
+
+### `textarea-field` — Multiline Form Field (多行表单字段)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.09 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Auto-growing native textarea with a height limit, label, hint and constraint validation.
+- **Key Guardrails**: Keep label and textarea in the same DOM tree. Give each instance unique control and hint IDs.
+
+### `popup-controls` — Tooltip, Popover & Menu (悬浮提示、弹出面板与下拉菜单)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~6.84 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-popup>`, `<v-button>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Share popup positioning with focus, dismissal and menu navigation.
+- **Key Guardrails**: Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.
+
+### `split-layout` — Resizable Split Pane (可拖拽分栏)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.96 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-divider>`, `<v-panel>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Resize columns with pointer capture or keyboard controls.
+- **Key Guardrails**: Label the separator and connect it to the primary pane. For rows use horizontal orientation and grid-template-rows.
+
+### `confirm-copy` — Copy & Confirm (复制反馈与确认框)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.99 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-button>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Clipboard feedback and native modal confirmation with safe initial focus.
+- **Key Guardrails**: Clipboard writes require user activation and a secure context. Perform the action only on explicit confirmation.
+
+### `toggle-toolbar` — Toggle Toolbar (切换工具栏)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.09 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Independent formatting toggles with one Tab stop.
+- **Key Guardrails**: Keep button names stable and expose each state with aria-pressed.
+
+### `tab-panels` — Tabs with a Nested Toolbar (标签页与嵌套工具栏)
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.27 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Elements**: `<v-panel>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
+- **Summary**: Automatic tab activation for local panels with independent toolbar focus.
+- **Key Guardrails**: Use unique tab and panel IDs per instance. Activate on focus only for instant local content.

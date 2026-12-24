@@ -134,13 +134,21 @@ describe('Custom Elements Manifest (CEM v2.1.0), llms.txt & JSX Type Contracts',
         // Verify blueprints.json SSOT contract & llms.txt indexing
         const diskBlueprints = JSON.parse(fs.readFileSync(path.join(ROOT, 'blueprints.json'), 'utf8'));
         assert.deepStrictEqual(diskBlueprints, generated.blueprintsManifest, 'blueprints.json drifted from generator');
-        assert.strictEqual(diskBlueprints.blueprints.length, 5);
+        assert.strictEqual(diskBlueprints.blueprints.length, 13);
         const expectedBpIds = [
             'ide-workbench-shell',
             'property-inspector',
             'tree-graph-sync',
             'floating-command-toolbar',
             'schema-flow-builder',
+            'status-feedback',
+            'segmented-filter',
+            'textarea-field',
+            'popup-controls',
+            'split-layout',
+            'confirm-copy',
+            'toggle-toolbar',
+            'tab-panels',
         ];
         assert.deepStrictEqual(
             diskBlueprints.blueprints.map((b) => b.id),

@@ -19,6 +19,16 @@ export {
 };
 
 const BLUEPRINT_SHORT_NAV = {
+    'popup-controls': { navTitle: 'Popup Controls', badge: 'ui' },
+    'split-layout': { navTitle: 'Split Layout', badge: 'ui' },
+    'toggle-toolbar': { navTitle: 'Toggle Toolbar', badge: 'ui' },
+    'tab-panels': { navTitle: 'Tabs', badge: 'ui' },
+    'confirm-copy': { navTitle: 'Confirm Copy', badge: 'ui' },
+
+    'status-feedback': { navTitle: 'Status Feedback', badge: 'ui' },
+    'segmented-filter': { navTitle: 'Segmented Filter', badge: 'ui' },
+    'textarea-field': { navTitle: 'Textarea Field', badge: 'ui' },
+
     'ide-workbench-shell': { navTitle: 'IDE Workbench', badge: '3-pane' },
     'property-inspector': { navTitle: 'Property Inspector', badge: 'scrub' },
     'tree-graph-sync': { navTitle: 'Tree ↔ Graph Sync', badge: 'sync' },

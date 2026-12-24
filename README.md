@@ -18,7 +18,7 @@
 | Package | Directory | Elements / Scope | Net Gzip (`own` / `+core`) | Budget Gate |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`, `ShadowCache`, `DataManager`, `registerStyle`, `setTheme`, static `./theme.css` (`0.43 KB`, `@layer ui-base`) | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 atomic wireframe UI primitives (`<v-text>` .. `<v-select>`), subpath, `./pure` & `./jsx` exports | `8.46 KB` (`11.30 KB`) | `<= 10.00 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 atomic wireframe UI primitives (`<v-text>` .. `<v-select>`), subpath, `./pure` & `./jsx` exports | `8.65 KB` (`11.44 KB`) | `<= 10.00 KB` |
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.06 KB` (`8.93 KB`) | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.24 KB` (`18.07 KB`) | `<= 16.50 KB` |
@@ -33,13 +33,13 @@
 | `./text` | `<v-text>` | Display | `Non-Focusable` | `0.60 KB` | Semantic color tokens, size/weight scale, inline `code`, single-line `truncate` |
 | `./panel` | `<v-panel>` | Layout | `Non-Focusable` | `0.78 KB` | `header / body / footer` box with auto-hidden empty slots & `padding="none"` bare container |
 | `./divider` | `<v-divider>` | Layout | `Non-Focusable` | `0.69 KB` | Horizontal/vertical separator (`role="separator"`), dashed stroke & embedded label |
-| `./button` | `<v-button>` | Action | `Host-Focusable` | `1.43 KB` | `Enter`/`Space` activation, `disabled`/`loading` guards & host `<form>` `submit`/`reset` |
-| `./input` | `<v-input>` | Form 4A | `Delegated-Focus` | `1.46 KB` | Controlled/uncontrolled value sync, `prefix`/`suffix` slots, `clearable` & state reflection |
+| `./button` | `<v-button>` | Action | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` activation, `disabled`/`loading` guards & host `<form>` `submit`/`reset` |
+| `./input` | `<v-input>` | Form 4A | `Delegated-Focus` | `1.49 KB` | Controlled/uncontrolled value sync, `prefix`/`suffix` slots, `clearable` & state reflection |
 | `./number` | `<v-number>` | Form 4A | `Delegated-Focus` | `2.00 KB` | Float-safe `min/max/step/precision`, arrow/button stepping & horizontal `prefix` `scrub` drag |
 | `./checkbox` | `<v-checkbox>` | Form 4B | `Host-Focusable` | `1.10 KB` | Tri-state (`checked` / `indeterminate`), `Space` toggle & `aria-checked="mixed"` |
 | `./switch` | `<v-switch>` | Form 4B | `Host-Focusable` | `0.99 KB` | Binary track/thumb switch (`role="switch"`) with `Space` & `Enter` keyboard toggle |
-| `./popup` | `<v-popup>` | Overlay | `Non-Focusable` | `1.77 KB` | Zero-dep anchor positioning, Top-Layer `popover="manual"` escape, auto `flip` & `shift` |
-| `./select` | `<v-select>` | Form 4B | `Host-Focusable` | `2.50 KB` | Combobox/listbox built on `<v-popup>`, declarative `<option>` or JS `options`, full keyboard nav |
+| `./popup` | `<v-popup>` | Overlay | `Non-Focusable` | `1.85 KB` | Zero-dep anchor positioning, Top-Layer `popover="manual"` escape, auto `flip` & `shift` |
+| `./select` | `<v-select>` | Form 4B | `Host-Focusable` | `2.49 KB` | Combobox/listbox built on `<v-popup>`, declarative `<option>` or JS `options`, full keyboard nav |
 
 ### Three Import Granularities
 
@@ -95,13 +95,20 @@ setSkin('ide');
 
 ## IDE & Editor Blueprints + Agent-Ready CLI / MCP (`@itharbors/ui-cli`)
 
-[`blueprints.json`](./blueprints.json) ships **5 production-grade, runnable IDE/editor compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
+[`blueprints.json`](./blueprints.json) ships **13 runnable UI compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
 
 - **`ide-workbench-shell`**: Three-Column Web IDE Workbench (Left `<v-tree>` explorer + Center `<v-graph>` canvas & toolbar + Right `<v-panel>` synchronized inspector).
 - **`property-inspector`**: Precision Property Inspector (`<v-panel>` + `<v-divider>` groups, `<v-number scrub>` axis drag-scrubbing, `<v-input clearable>` `[invalid]` validation, `<v-select>`, `<v-switch>`, `<v-checkbox>`).
 - **`tree-graph-sync`**: Bidirectional Outline Tree & Node Graph Sync (`<v-tree selection-mode="multiple" draggable-items>` filter/DnD + `<v-graph auto-delete>` controlled `node-connected` & `fitView`).
 - **`floating-command-toolbar`**: Top-Layer Floating Command Palette (`<v-popup>` `popover="manual"` escaping `overflow: hidden` + `<v-input type="search" clearable>` + `<v-button>` action dispatch).
 - **`schema-flow-builder`**: Visual Flowchart / UML Class Diagram Modeler (`flow-chart` & `class-diagram` presets + `exportGraph()` / `importGraph()` JSON loop + `setTheme` / `setSkin`).
+- **`status-feedback` · `segmented-filter` · `textarea-field`** — Status feedback, segmented filters and multiline fields. See [composition guidelines](docs/architecture/composition.md).
+- **`toggle-toolbar` · `tab-panels`** — Tabs and toggle toolbars share keyboard navigation.
+- **`popup-controls` · `split-layout` · `confirm-copy`** — Popup controls, resizable panes, native confirmation and clipboard feedback.
+
+Use the optional [layout CSS](./docs/architecture/composition.md) for rows, stacks and responsive grids. Try `npx @itharbors/ui-cli blueprint tab-panels --density compact --json`.
+
+Combine recipes at `#/blueprints` or run `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`. Repeated IDs create independent instances.
 
 ### Zero-Dependency CLI & Local `stdio` MCP Server
 
@@ -150,7 +157,7 @@ npm start
 ```
 
 The local preview site (`scripts/server.js`) serves:
-- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`) and [`blueprints.json`](./blueprints.json), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), **5 live interactive `#/blueprints/<id>` IDE workbenches**, live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
+- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`) and [`blueprints.json`](./blueprints.json), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), **13 live interactive `#/blueprints/<id>` compositions**, live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
 - **Machine-Readable Contract Endpoints**: `/llms.txt`, `/custom-elements.json`, `/blueprints.json`, `/primitives/custom-elements.json`, `/tree/custom-elements.json`, `/graph/custom-elements.json`.
 - **Standalone Example Pages**: `/primitives/gallery.html`, `/primitives/wireframe-graph.html`, `/tree/tree.html`, `/tree/custom.html`, `/graph/flow.html`, `/graph/class.html`, `/graph/custom.html`.
 
@@ -207,6 +214,9 @@ The [`docs/`](./docs/README.md) directory is the **Single Source of Truth (SSOT)
 ```bash
 npm test             # Run all Mocha unit & CEM/JSX contract test suites across element/* & test/
 npm run test:browser # Run real headless Chromium E2E, 4-layer computed style & keyboard a11y suite
+npm run test:packages # Offline installation and export checks for all six tarballs
+npx playwright-core install firefox webkit
+npm run test:browsers # Run Chromium, Firefox and WebKit after building
 npm run ci           # Full install + topology build (with CEM & Gzip budget gates) + unit + browser E2E tests
 ```
 

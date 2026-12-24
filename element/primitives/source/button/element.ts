@@ -38,6 +38,14 @@ i { display: none; width: 12px; height: 12px; border: 1.5px solid; border-right-
 `;
 
 export class ButtonElement extends BaseElement {
+    static get formAssociated() { return true; }
+    #blocked?: boolean;
+    #sync?: () => void;
+    protected formDisabledCallback(value: boolean) {
+        this.#blocked = value;
+        this.#sync?.();
+    }
+
     static get observedAttributes(): string[] {
         return ['color', 'variant', 'size', 'disabled', 'loading', 'type'];
     }
@@ -67,12 +75,12 @@ export class ButtonElement extends BaseElement {
     }
 
     protected onInit(): void {
+        const internals = this.attachInternals?.();
         if (!this.hasAttribute('role')) this.setAttribute('role', 'button');
-        const blk = () => this.disabled || this.loading;
         const off = () => this.reflectState('active', false);
-        const sync = () => {
+        const sync = this.#sync = () => {
             this.loading ? this.setAttribute('aria-busy', 'true') : this.removeAttribute('aria-busy');
-            if (blk()) {
+            if (this.#isBlocked) {
                 this.setAttribute('aria-disabled', 'true');
                 this.setAttribute('tabindex', '-1');
                 off();
@@ -86,25 +94,22 @@ export class ButtonElement extends BaseElement {
         this.data.addAttributeListener('loading', sync);
 
         const map: Record<string, (e: any) => void> = {
-            focus: () => !blk() && this.reflectState('focused', true),
+            focus: () => !this.#isBlocked && this.reflectState('focused', true),
             blur: () => (this.reflectState('focused', false), off()),
-            pointerdown: (e) => !blk() && !e.button && this.reflectState('active', true),
+            pointerdown: (e) => !this.#isBlocked && !e.button && this.reflectState('active', true),
             pointerup: off,
             pointercancel: off,
             pointerleave: off,
             keydown: (e) => {
-                if (!blk() && (e.key === 'Enter' || e.key === ' ')) {
+                if (!this.#isBlocked && !e.isComposing && !e.repeat && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
                     this.reflectState('active', true);
                     if (e.key === 'Enter') this.click();
                 }
             },
             keyup: (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    const w = this.hasAttribute('active');
-                    off();
-                    if (e.key === ' ' && w && !blk()) this.click();
-                }
+                if (e.key === ' ' && this.hasAttribute('active')) this.click();
+                if (e.key === 'Enter' || e.key === ' ') off();
             },
         };
         for (const k in map) this.addEventListener(k, map[k]);
@@ -112,23 +117,31 @@ export class ButtonElement extends BaseElement {
         this.addEventListener(
             'click',
             (e: any) => {
-                if (blk()) {
+                if (this.#isBlocked) {
                     e.preventDefault();
-                    e.stopImmediatePropagation ? e.stopImmediatePropagation() : e.stopPropagation();
+                    e.stopImmediatePropagation();
                     return;
                 }
                 const t = this.getAttribute('type');
-                const f = (t === 'submit' || t === 'reset') && this.closest?.('form');
-                if (f) t === 'submit' ? (f.requestSubmit ? f.requestSubmit() : f.submit?.()) : f.reset?.();
+                if (t === 'submit' || t === 'reset') {
+                    const form = internals ? internals.form : this.closest('form');
+                    setTimeout(() => {
+                        if (e.defaultPrevented || this.#isBlocked || !this.isConnected) return;
+                        t === 'submit' ? form?.requestSubmit() : form?.reset();
+                    });
+                }
             },
             true,
         );
         sync();
     }
 
+    get #isBlocked() {
+        return this.#blocked || this.disabled || this.loading;
+    }
+
     public click(): void {
-        if (this.disabled || this.loading) return;
-        typeof super.click === 'function' ? super.click() : this.dispatch('click');
+        if (!this.#isBlocked) super.click();
     }
 }
 

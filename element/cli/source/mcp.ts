@@ -2,7 +2,8 @@
 
 import type { Readable, Writable } from 'stream';
 import { MCP_RESOURCE_DEFINITIONS, MCP_TOOL_DEFINITIONS } from './manifest';
-import { composeKit, searchAll } from './search';
+import { assembleBlueprints } from './assemble';
+import { applyDensity, composeKit, searchAll } from './search';
 import {
     getBlueprint,
     getComponentContract,
@@ -196,7 +197,22 @@ export function handleMcpRequest(store: ContractStore, req: JsonRpcRequest): Jso
                             ),
                         );
                     }
-                    return makeResult(id, makeToolPayload(bp));
+                    if (args.additionalIds !== undefined || args.layout !== undefined) {
+                        const extra = args.additionalIds === undefined ? [] : args.additionalIds;
+                        if (!Array.isArray(extra) || extra.some(id => typeof id !== 'string')) {
+                            return makeResult(id, makeToolPayload({ error: 'Expected additionalIds to be a string array.' }, true));
+                        }
+                        try {
+                            const assembly = assembleBlueprints(store.blueprints, [bp.id, ...extra], args.layout, args.density);
+                            return makeResult(id, makeToolPayload(assembly));
+                        } catch (error) {
+                            return makeResult(id, makeToolPayload({ error: (error as Error).message }, true));
+                        }
+                    }
+                    const configured = { ...bp };
+                    const densityError = applyDensity(configured, args.density);
+                    if (densityError) return makeResult(id, makeToolPayload({ error: densityError }, true));
+                    return makeResult(id, makeToolPayload(configured));
                 }
 
                 case 'ui_compose_kit': {
@@ -205,7 +221,10 @@ export function handleMcpRequest(store: ContractStore, req: JsonRpcRequest): Jso
                         return makeResult(id, makeToolPayload({ error: 'Missing required string parameter "intent".' }, true));
                     }
                     const skin = typeof args.skin === 'string' ? args.skin : undefined;
-                    return makeResult(id, makeToolPayload(composeKit(store, intent, { skin })));
+                    const kit = composeKit(store, intent, { skin });
+                    const densityError = applyDensity(kit, args.density);
+                    if (densityError) return makeResult(id, makeToolPayload({ error: densityError }, true));
+                    return makeResult(id, makeToolPayload(kit));
                 }
 
                 default:

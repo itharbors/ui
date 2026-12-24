@@ -2,7 +2,7 @@
 
 const { existsSync } = require('fs');
 const { join } = require('path');
-const { spawn } = require('child_process');
+const { spawnSync } = require('child_process');
 
 const ROOT_DIR = join(__dirname, '..');
 
@@ -70,15 +70,14 @@ module.exports = {
 };
 
 if (require.main === module) {
-    const execPath = resolveLocalChromiumExecutable();
-    console.log(
-        `[test:browser] Running headless Chromium E2E & a11y suite (${execPath || 'playwright channel'})...`,
-    );
-    const child = spawn('npx', ['mocha', './test/browser.e2e.js', '--timeout', '30000'], {
-        stdio: [0, 1, 2],
-        cwd: ROOT_DIR,
-    });
-    child.on('exit', (code) => {
-        process.exit(code ?? 1);
-    });
+    const engines = process.argv.slice(2);
+    const targets = engines.length ? engines : ['chromium'];
+    for (const name of targets) {
+        if (!['chromium', 'firefox', 'webkit'].includes(name)) throw new Error('Unknown browser: ' + name);
+        const result = spawnSync(process.execPath, [
+            require.resolve('mocha/bin/mocha.js'), './test/browser.e2e.js', '--timeout', '30000',
+        ], { cwd: ROOT_DIR, stdio: 'inherit', env: { ...process.env, UI_BROWSER: name } });
+        if (result.error) throw result.error;
+        if (result.status !== 0) process.exitCode = 1;
+    }
 }

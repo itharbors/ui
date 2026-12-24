@@ -36,6 +36,34 @@ async function execCliJson(argv, cwd = REPO_ROOT) {
 describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
     this.timeout(15000);
 
+    it('assembles repeated recipes in order and rejects unsupported layouts or editors', async () => {
+        const ids = ['tab-panels', 'toggle-toolbar', 'textarea-field', 'textarea-field'];
+        const { parsed, code } = await execCliJson(['blueprint', ...ids, '--layout', 'grid', '--density', 'compact']);
+        assert.equal(code, 0);
+        assert.deepEqual(parsed.ids, ids);
+        assert.equal(parsed.imports.length, new Set(parsed.imports).size);
+        assert.equal(parsed.code.match(/function mountControls/g).length, 1);
+        assert.equal(parsed.code.match(/function bindTextarea/g).length, 1);
+        assert.equal(parsed.code.match(/<html /g).length, 1);
+        assert.ok(parsed.code.includes('class="ui-assembly ui-grid" data-ui-density="compact"'));
+        for (const args of [['unknown'], ['ide-workbench-shell'], ['--layout', 'float'], ['--density', 'bad']]) {
+            const result = await execCliJson(['blueprint', ...ids, ...args]);
+            assert.equal(result.code, 1);
+            assert.ok(result.parsed.error);
+        }
+    });
+
+    it('applies local density to standalone HTML and rejects unsupported values', async () => {
+        const compact = await execCliJson(['blueprint', 'tab-panels', '--density', 'compact']);
+        assert.ok(compact.parsed.code.includes('data-ui-density="compact"'));
+        const kit = await execCliJson(['build', '标签页', '--density', 'comfortable', '--skin', 'wireframe']);
+        assert.ok(kit.parsed.starterCode.includes('data-ui-density="comfortable"'));
+        assert.ok(kit.parsed.starterCode.includes('data-ui-skin="wireframe"'));
+        assert.ok(kit.parsed.imports.includes("import '@itharbors/ui-themes/layout.css';"));
+        assert.strictEqual((await execCliJson(['build', '标签页', '--density', 'unknown'])).code, 1);
+        assert.strictEqual((await execCliJson(['blueprint', 'property-inspector', '--density', 'compact'])).code, 1);
+    });
+
     it('1. 零外部运行时依赖校验与 element/cli/data/ 契约快照 100% 字节级同步', () => {
         const pkgJson = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
         assert.strictEqual(pkgJson.name, '@itharbors/ui-cli');
@@ -67,7 +95,7 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
         assert.strictEqual(mf.parsed.inventory.elements, 15);
         assert.strictEqual(mf.parsed.inventory.tokens, 30);
         assert.strictEqual(mf.parsed.inventory.themes.length, 4);
-        assert.strictEqual(mf.parsed.inventory.blueprints.length, 5);
+        assert.strictEqual(mf.parsed.inventory.blueprints.length, 13);
         assert.strictEqual(mf.parsed.mcp.tools.length, 6);
         assert.strictEqual(mf.parsed.mcp.resources.length, 3);
 
@@ -116,10 +144,19 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
             ['wireframe', 'ide', 'modern', 'cyber'],
         );
 
+        for (const [intent, id] of [['状态提示', 'status-feedback'], ['分段筛选', 'segmented-filter'], ['多行输入', 'textarea-field'],
+            ['Tooltip', 'popup-controls'], ['下拉菜单', 'popup-controls'], ['分栏', 'split-layout'],
+            ['Toggle Toolbar', 'toggle-toolbar'], ['标签页与嵌套工具栏', 'tab-panels'],
+            ['选项卡', 'tab-panels'], ['切换工具栏', 'toggle-toolbar'],
+            ['确认弹窗', 'confirm-copy'], ['复制', 'confirm-copy']]) {
+            const kit = await execCliJson(['build', intent]);
+            assert.strictEqual(kit.parsed.primaryBlueprint.id, id);
+        }
+
         // blueprint list & detail
         const bpList = await execCliJson(['blueprint']);
         assert.strictEqual(bpList.code, 0);
-        assert.strictEqual(bpList.parsed.totalBlueprints, 5);
+        assert.strictEqual(bpList.parsed.totalBlueprints, 13);
 
         const bpOne = await execCliJson(['blueprint', 'schema-flow-builder']);
         assert.strictEqual(bpOne.code, 0);
@@ -427,6 +464,22 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
             const bpPayload = JSON.parse(multiHdrRes.msg.result.content[0].text);
             assert.strictEqual(bpPayload.id, 'property-inspector');
             assert.ok(bpPayload.elements.includes('v-number'));
+
+            for (const mode of ['compact', undefined]) {
+                sendNdjson({ jsonrpc: '2.0', id: 'density-' + mode, method: 'tools/call',
+                    params: { name: 'ui_get_blueprint', arguments: { id: 'tab-panels', density: mode } } });
+                const response = await nextResponse();
+                const payload = JSON.parse(response.msg.result.content[0].text);
+                assert.ok(payload.code.includes(`data-ui-density="${mode || 'auto'}"`));
+            }
+
+            sendNdjson({ jsonrpc: '2.0', id: 'assembly', method: 'tools/call', params: {
+                name: 'ui_get_blueprint', arguments: { id: 'segmented-filter', additionalIds: ['segmented-filter'], layout: 'grid' },
+            } });
+            const assemblyResponse = await nextResponse();
+            const assembly = JSON.parse(assemblyResponse.msg.result.content[0].text);
+            const cli = await execCliJson(['blueprint', 'segmented-filter', 'segmented-filter', '--layout', 'grid']);
+            assert.deepEqual(assembly, cli.parsed);
 
             // 6) resources/list & resources/read -> ui://contract/llms.txt
             sendNdjson({ jsonrpc: '2.0', id: 6, method: 'resources/list' });

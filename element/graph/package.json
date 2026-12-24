@@ -18,6 +18,16 @@
       "import": "./bundle/ui-graph.esm.js",
       "default": "./dist/index.js"
     },
+    "./class-diagram": {
+      "types": "./dist/theme/class-diagram.d.ts",
+      "import": "./bundle/class-diagram.preset.js",
+      "default": "./dist/theme/class-diagram.js"
+    },
+    "./flow-chart": {
+      "types": "./dist/theme/flow-chart.d.ts",
+      "import": "./bundle/flow-chart.preset.js",
+      "default": "./dist/theme/flow-chart.js"
+    },
     "./jsx": {
       "types": "./custom-elements-jsx.d.ts",
       "default": "./custom-elements-jsx.d.ts"

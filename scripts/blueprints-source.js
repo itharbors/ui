@@ -8,30 +8,34 @@
  * STRICT GUARDRAIL: Only references real published <v-*> elements and @itharbors/ui-* packages.
  */
 
-const IMPORT_MAP_HEAD = `  <link rel="stylesheet" href="https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/theme.css" />
-  <link rel="stylesheet" href="https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css" />
+function asset(pkg, file) {
+    const { name, version } = require(`../element/${pkg}/package.json`);
+    return `https://unpkg.com/${name}@${version}/bundle/${file}`;
+}
+
+const imports = {
+    '@itharbors/ui-core': asset('core', 'ui-core.esm.js'),
+    '@itharbors/ui-themes': asset('themes', 'ui-themes.esm.js'),
+    '@itharbors/ui-primitives': asset('primitives', 'ui-primitives.esm.js'),
+    '@itharbors/ui-primitives/text': asset('primitives', 'text.esm.js'),
+    '@itharbors/ui-primitives/panel': asset('primitives', 'panel.esm.js'),
+    '@itharbors/ui-primitives/divider': asset('primitives', 'divider.esm.js'),
+    '@itharbors/ui-primitives/button': asset('primitives', 'button.esm.js'),
+    '@itharbors/ui-primitives/input': asset('primitives', 'input.esm.js'),
+    '@itharbors/ui-primitives/number': asset('primitives', 'number.esm.js'),
+    '@itharbors/ui-primitives/checkbox': asset('primitives', 'checkbox.esm.js'),
+    '@itharbors/ui-primitives/switch': asset('primitives', 'switch.esm.js'),
+    '@itharbors/ui-primitives/popup': asset('primitives', 'popup.esm.js'),
+    '@itharbors/ui-primitives/select': asset('primitives', 'select.esm.js'),
+    '@itharbors/ui-tree': asset('tree', 'ui-tree.esm.js'),
+    '@itharbors/ui-graph': asset('graph', 'ui-graph.esm.js'),
+    '@itharbors/ui-graph/flow-chart': asset('graph', 'flow-chart.preset.js'),
+    '@itharbors/ui-graph/class-diagram': asset('graph', 'class-diagram.preset.js'),
+};
+const IMPORT_MAP_HEAD = `  <link rel="stylesheet" href="${asset('core', 'theme.css')}" />
+  <link rel="stylesheet" href="${asset('themes', 'skins.css')}" />
   <script type="importmap">
-  {
-    "imports": {
-      "@itharbors/ui-core": "https://unpkg.com/@itharbors/ui-core@0.1.0/bundle/ui-core.esm.js",
-      "@itharbors/ui-themes": "https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js",
-      "@itharbors/ui-primitives": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js",
-      "@itharbors/ui-primitives/text": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js",
-      "@itharbors/ui-primitives/panel": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js",
-      "@itharbors/ui-primitives/divider": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js",
-      "@itharbors/ui-primitives/button": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js",
-      "@itharbors/ui-primitives/input": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js",
-      "@itharbors/ui-primitives/number": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js",
-      "@itharbors/ui-primitives/checkbox": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js",
-      "@itharbors/ui-primitives/switch": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js",
-      "@itharbors/ui-primitives/popup": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js",
-      "@itharbors/ui-primitives/select": "https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js",
-      "@itharbors/ui-tree": "https://unpkg.com/@itharbors/ui-tree@0.1.0/bundle/ui-tree.esm.js",
-      "@itharbors/ui-graph": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/ui-graph.esm.js",
-      "@itharbors/ui-graph/flow-chart": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/flow-chart.esm.js",
-      "@itharbors/ui-graph/class-diagram": "https://unpkg.com/@itharbors/ui-graph@0.1.0/bundle/class-diagram.esm.js"
-    }
-  }
+  ${JSON.stringify({ imports }, null, 2).replace(/\n/g, '\n  ')}
   </script>`;
 
 const BLUEPRINTS_SOURCE = [
@@ -653,7 +657,6 @@ ${IMPORT_MAP_HEAD}
         imports: [
             "import '@itharbors/ui-core/theme.css';",
             "import '@itharbors/ui-themes/ide.css';",
-            "import '@itharbors/ui-primitives/panel';",
             "import '@itharbors/ui-primitives/input';",
             "import '@itharbors/ui-primitives/button';",
             "import '@itharbors/ui-primitives/text';",
@@ -661,7 +664,6 @@ ${IMPORT_MAP_HEAD}
             "import '@itharbors/ui-graph';",
         ],
         elements: [
-            'v-panel',
             'v-input',
             'v-button',
             'v-text',
@@ -669,7 +671,6 @@ ${IMPORT_MAP_HEAD}
             'v-graph',
         ],
         elementRoles: {
-            'v-panel': 'Wraps the synchronized outline sidebar and live event audit bar',
             'v-input': 'Drives real-time $tree.setFilter(keyword) while preserving ancestor branches',
             'v-button': 'Triggers node creation, fitView() framing, and selection clearing',
             'v-text': 'Displays bidirectional sync status and controlled intent telemetry',
@@ -1325,6 +1326,296 @@ ${IMPORT_MAP_HEAD}
 </html>`,
     },
 ];
+
+// Inline local sources so copied examples can run before a package release.
+function recipeScript(kind) {
+    const source = file => require('fs').readFileSync(require('path').join(__dirname, file), 'utf8');
+    const root = `for (const root of document.querySelectorAll('[data-behavior="${kind}"]'))`;
+    if (kind === 'controls') return [
+        source('../element/primitives/behaviors/controls.mjs'),
+        source('server/public/recipe-controls.mjs'),
+        `${root} mountControls(root, bindRovingFocus, bindToggle);`,
+    ].join('\n');
+    if (kind === 'popup') return [
+        source('../element/primitives/behaviors/popup.mjs'),
+        source('server/public/recipe-layers.mjs'),
+        `${root} mountLayers(root, bindPopup);`,
+    ].join('\n');
+    if (kind === 'split') return source('../element/primitives/behaviors/split.mjs') +
+        `\n${root} bindSplit(root.querySelector('v-divider'));`;
+    if (kind === 'textarea') return source('../element/primitives/behaviors/textarea.mjs') +
+        `\n${root} bindTextarea(root.querySelector('textarea'));`;
+    if (kind === 'actions') return [
+        source('../element/primitives/behaviors/dialog.mjs'),
+        source('server/public/recipe-actions.mjs'),
+        `${root} mountActions(root, bindDialog);`,
+    ].join('\n');
+    return '';
+}
+
+// All compositions share the exact same markup with the local preview.
+function composition({ markup, styles, ...meta }) {
+    const elements = Object.keys(meta.elementRoles);
+    const imports = elements.map(tag => `import '@itharbors/ui-primitives/${tag.slice(2)}';`);
+    return {
+        ...meta, elements,
+        category: 'Composition',
+        densities: ['auto', 'compact', 'comfortable'],
+        recommendedSkin: 'modern',
+        packages: ['@itharbors/ui-core', '@itharbors/ui-themes', '@itharbors/ui-primitives'],
+        imports: ["import '@itharbors/ui-core/theme.css';", "import '@itharbors/ui-themes/modern.css';", "import '@itharbors/ui-themes/layout.css';", ...imports],
+        code: `<!DOCTYPE html>
+<html lang="zh-CN" data-ui-skin="modern">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${meta.titleZh}</title>
+${IMPORT_MAP_HEAD}
+<style>body { background: var(--ui-color-bg); }</style>
+<link rel="stylesheet" href="${asset('themes', 'layout.css')}" />
+<style data-recipe>
+.ui-recipe { margin: auto; padding: calc(2 * var(--ui-layout-gap)); max-width: 32rem; color: var(--ui-color-text); font: 1rem/1.6 system-ui; }
+${styles.replaceAll('.ui-recipe', `.ui-recipe[data-recipe-id="${meta.id}"]`)}
+</style>
+<script type="module">
+${imports.join('\n')}
+</script>
+<script type="module" data-bind>
+${recipeScript(meta.behavior)}
+</script>
+</head>
+<body>
+<div class="ui-recipe" data-recipe-id="${meta.id}" data-behavior="${meta.behavior || ''}" data-ui-density="auto">${markup}</div>
+</body>
+</html>`,
+    };
+}
+
+const controlsStyle = `.ui-recipe :is([role=tablist],[role=toolbar]) { margin-block:var(--ui-layout-gap); }
+.ui-recipe button { font:inherit; padding:.25em .75em; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:inherit; cursor:pointer; }
+.ui-recipe button:is([aria-selected=true],[aria-pressed=true]) { background:var(--ui-color-surface-selected); border-color:var(--ui-color-primary); box-shadow:inset 0 -2px var(--ui-color-primary); }
+.ui-recipe button:focus-visible { outline:2px solid var(--ui-color-primary); outline-offset:2px; }
+.ui-recipe .bold { font-weight:700; }
+.ui-recipe .italic { font-style:italic; }
+.ui-recipe .underline { text-decoration:underline; }`;
+
+function formatToolbar(label, text) {
+    return `<div class="ui-row" role="toolbar" aria-label="${label}">
+      <button type="button" data-format="bold" aria-pressed="false">加粗</button>
+      <button type="button" data-format="italic" aria-pressed="false">斜体</button>
+      <button type="button" data-format="underline" aria-pressed="false">下划线</button>
+    </div>
+    <p>${text}</p>`;
+}
+
+BLUEPRINTS_SOURCE.push(
+    composition({
+        id: 'status-feedback',
+        title: 'Status Banner & Badge',
+        titleZh: '状态提示与徽标',
+        summary: 'Combine a status dot, badge, banner and native disclosure.',
+        summaryZh: '用文字与圆点共同表达状态，展开详情查看影响。',
+        keywords: ['badge', 'banner', 'disclosure', 'statusdot', '徽标', '提示条', '折叠', '状态点'],
+        synonyms: { en: ['status dot'], zh: ['状态提示'] },
+        elementRoles: { 'v-panel': 'Groups feedback', 'v-text': 'Labels status and impact' },
+        guardrails: ['Keep visible status text alongside color. Use a polite live region for routine updates.'],
+        styles: `.ui-recipe .status-badge { display:inline-flex; align-items:center; gap:.5em; padding:0 .6em; border:1px solid currentColor; border-radius:2em; }
+.ui-recipe .status-badge::before { content:""; width:.5em; height:.5em; background:currentColor; border-radius:50%; }
+.ui-recipe summary { cursor:pointer; margin-top:var(--ui-layout-gap); }`,
+        markup: `
+  <v-panel bordered>
+    <div class="ui-row" role="status">
+      <v-text class="status-badge" type="warn" size="sm">离线</v-text>
+      <v-text>同步已暂停</v-text>
+    </div>
+    <details>
+      <summary>查看影响</summary>
+      <v-text type="secondary">本地修改已保留，恢复连接后将继续同步。</v-text>
+    </details>
+  </v-panel>`,
+    }),
+    composition({
+        id: 'segmented-filter',
+        title: 'Segmented Filter & Empty State',
+        titleZh: '分段筛选与空状态',
+        summary: 'Filter a list with a native radio group and show an empty state.',
+        summaryZh: '通过方向键切换筛选条件，查看列表和无匹配结果的提示。',
+        keywords: ['segmented', 'filter', 'radio', 'empty', '分段', '筛选', '空状态'],
+        synonyms: { en: ['segmented control', 'empty state'], zh: ['分段选择'] },
+        elementRoles: { 'v-panel': 'Frames results', 'v-text': 'Explains empty results' },
+        guardrails: ['Use a unique radio name per group. Use for filters, not tab navigation. CSS :has() is required.'],
+        styles: `.ui-recipe fieldset { border:0; padding:0; margin:0 0 var(--ui-layout-gap); min-width:0; }
+.ui-recipe .segments { display:inline-flex; flex-wrap:wrap; }
+.ui-recipe .segments label { position:relative; cursor:pointer; }
+.ui-recipe .segments input { position:absolute; opacity:0; width:1px; height:1px; }
+.ui-recipe .segments span { display:block; padding:.45em 1em; border:1px solid var(--ui-color-border); }
+.ui-recipe input:checked + span { color:var(--ui-color-primary); box-shadow:inset 0 -3px currentColor; font-weight:bold; }
+.ui-recipe input:focus-visible + span { outline:2px solid currentColor; outline-offset:2px; }
+.ui-recipe:has([value="all"]:checked) .empty, .ui-recipe:has([value="pending"]:checked) .results { display:none; }`,
+        markup: `
+  <fieldset>
+    <legend>任务状态</legend>
+    <div class="segments">
+      <label><input type="radio" name="task-filter" value="all" checked><span>全部</span></label>
+      <label><input type="radio" name="task-filter" value="pending"><span>待处理</span></label>
+    </div>
+  </fieldset>
+  <v-panel bordered>
+    <div aria-live="polite">
+      <div class="results">整理周报 · 已完成</div>
+      <div class="empty"><v-text type="secondary">暂无待处理任务，可切换到「全部」查看已完成任务。</v-text></div>
+    </div>
+  </v-panel>`,
+    }),
+    composition({
+        id: 'textarea-field',
+        behavior: 'textarea',
+        title: 'Multiline Form Field',
+        titleZh: '多行表单字段',
+        summary: 'Auto-growing native textarea with a height limit, label, hint and constraint validation.',
+        summaryZh: '随内容自动调整高度，达到 240px 后滚动，保留原生校验。',
+        keywords: ['textarea', 'field', 'multiline', '表单', '多行输入', '字段'],
+        synonyms: { en: ['text area'], zh: ['文本域'] },
+        elementRoles: { 'v-text': 'Styles label and persistent hint' },
+        guardrails: ['Keep label and textarea in the same DOM tree. Give each instance unique control and hint IDs.'],
+        styles: `.ui-recipe textarea { display:block; width:100%; box-sizing:border-box; margin:var(--ui-layout-gap) 0; padding:.6em; font:inherit; color:inherit; background:var(--ui-color-surface); border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); resize:vertical; }
+.ui-recipe textarea:user-invalid { border-color:var(--ui-color-danger); }`,
+        markup: `
+  <label for="note-body"><v-text weight="medium">备注（必填）</v-text></label>
+  <textarea id="note-body" name="note" rows="4" required maxlength="200" aria-describedby="note-hint"></textarea>
+  <v-text id="note-hint" type="secondary">最多 200 个字符，可分行填写。</v-text>`,
+    }),
+    composition({
+        id: 'popup-controls',
+        title: 'Tooltip, Popover & Menu',
+        titleZh: '悬浮提示、弹出面板与下拉菜单',
+        summary: 'Share popup positioning with focus, dismissal and menu navigation.',
+        summaryZh: '悬停或聚焦查看提示，用方向键浏览菜单，按 Esc 关闭。',
+        keywords: ['tooltip', 'popover', 'dropdown', 'menu', 'dropdownmenu', '悬浮提示', '下拉菜单', '弹出面板'],
+        synonyms: { en: ['dropdown menu'], zh: ['工具提示'] },
+        elementRoles: { 'v-popup': 'Positions each layer', 'v-button': 'Opens or dismisses a layer' },
+        guardrails: ['Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.'],
+        behavior: 'popup',
+        styles: `.ui-recipe .surface { max-width:min(16rem,80vw); max-height:60dvh; overflow:auto; padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
+.ui-recipe .surface button { color:inherit; font:inherit; text-align:start; background:transparent; border:0; padding:.3rem; cursor:pointer; }
+.ui-recipe .surface button:focus { outline:2px solid var(--ui-color-primary); }`,
+        markup: `
+  <div class="layers ui-row">
+    <v-popup data-kind="tooltip" placement="top">
+      <v-button slot="anchor" aria-describedby="sync-tip">同步说明</v-button>
+      <div class="surface ui-stack" role="tooltip" id="sync-tip">恢复连接后自动同步</div>
+    </v-popup>
+    <v-popup data-kind="popover">
+      <v-button slot="anchor" aria-controls="sync-info">详情</v-button>
+      <div class="surface ui-stack" id="sync-info">所有修改已保存<v-button data-initial-focus data-dismiss>关闭</v-button></div>
+    </v-popup>
+    <v-popup data-kind="menu">
+      <v-button slot="anchor" aria-haspopup="menu" aria-controls="sort-menu">排序</v-button>
+      <div class="surface ui-stack" id="sort-menu" role="menu" aria-label="排序">
+        <button type="button" role="menuitem" tabindex="-1">按名称</button>
+        <v-popup data-kind="menu" placement="right">
+          <button slot="anchor" type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-controls="sort-order">顺序 ›</button>
+          <div class="surface ui-stack" role="menu" id="sort-order" aria-label="顺序">
+            <button type="button" role="menuitem" tabindex="-1">升序</button>
+            <button type="button" role="menuitem" tabindex="-1">降序</button>
+          </div>
+        </v-popup>
+        <button type="button" role="menuitem" tabindex="-1">按时间</button>
+      </div>
+    </v-popup>
+    <output>默认顺序</output>
+  </div>`,
+    }),
+    composition({
+        id: 'split-layout',
+        title: 'Resizable Split Pane',
+        titleZh: '可拖拽分栏',
+        summary: 'Resize columns with pointer capture or keyboard controls.',
+        summaryZh: '拖拽或按左右键调宽，Shift 加速，双击或回车复位。',
+        keywords: ['splitter', 'resize', 'splitpane', '分栏', '侧栏调宽', '拖拽分隔条'],
+        synonyms: { en: ['split pane', 'column resize'], zh: ['双栏布局'] },
+        elementRoles: { 'v-divider': 'Focusable adjustable separator', 'v-panel': 'Holds each pane' },
+        guardrails: ['Label the separator and connect it to the primary pane. For rows use horizontal orientation and grid-template-rows.'],
+        behavior: 'split',
+        styles: `.ui-recipe .split { display:grid; grid-template-columns:var(--split,40%) 16px minmax(0,1fr); min-height:12rem; }
+.ui-recipe .split v-panel { min-width:0; overflow:auto; }
+.ui-recipe .split v-divider { margin:0; height:100%; cursor:col-resize; touch-action:none; user-select:none; }
+.ui-recipe .split v-divider:focus-visible { outline:2px solid var(--ui-color-primary); }`,
+        markup: `
+  <div class="split">
+    <v-panel bordered id="outline-pane">大纲</v-panel>
+    <v-divider orientation="vertical" aria-label="大纲宽度" aria-controls="outline-pane"></v-divider>
+    <v-panel bordered>编辑区</v-panel>
+  </div>`,
+    }),
+    composition({
+        id: 'confirm-copy',
+        title: 'Copy & Confirm',
+        titleZh: '复制反馈与确认框',
+        summary: 'Clipboard feedback and native modal confirmation with safe initial focus.',
+        summaryZh: '展示复制成功或失败反馈，使用原生对话框确认操作。',
+        keywords: ['dialog', 'modal', 'copy', 'clipboard', '确认框', '弹窗', '复制', 'confirmdialog', 'copybutton'],
+        synonyms: { en: ['confirm dialog', 'copy button'], zh: ['确认弹窗'] },
+        elementRoles: { 'v-button': 'Starts an explicit clipboard or confirmation action' },
+        guardrails: ['Clipboard writes require user activation and a secure context. Perform the action only on explicit confirmation.'],
+        behavior: 'actions',
+        styles: `.ui-recipe dialog { background:var(--ui-color-surface); color:var(--ui-color-text); border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); }
+.ui-recipe dialog button { font:inherit; }
+.ui-recipe [role=status] { margin-top:var(--ui-layout-gap); }`,
+        markup: `
+  <p><code>project/example</code></p>
+  <v-button data-copy>复制路径</v-button>
+  <v-button data-confirm>归档示例</v-button>
+  <dialog aria-labelledby="confirm-title">
+    <form method="dialog">
+      <p id="confirm-title">确认归档示例？</p>
+      <button value="cancel" autofocus>取消</button>
+      <button value="ok">确认</button>
+    </form>
+  </dialog>
+  <div role="status"></div>`,
+    }),
+    composition({
+        id: 'toggle-toolbar',
+        title: 'Toggle Toolbar',
+        titleZh: '切换工具栏',
+        summary: 'Independent formatting toggles with one Tab stop.',
+        summaryZh: '左右键移动，空格或回车切换格式，可同时开启多项。',
+        keywords: ['toggle', 'toolbar', 'roving focus', '切换工具栏', '格式切换', '漫游焦点'],
+        synonyms: { en: ['toggle button'], zh: ['切换按钮'] },
+        elementRoles: { 'v-text': 'Provides the keyboard hint' },
+        guardrails: ['Keep button names stable and expose each state with aria-pressed.'],
+        behavior: 'controls',
+        styles: controlsStyle,
+        markup: `
+    <v-text type="secondary">左右键移动，空格切换格式</v-text>
+    ${formatToolbar('文本格式', '选中多个按钮，查看叠加效果。')}`,
+    }),
+    composition({
+        id: 'tab-panels',
+        title: 'Tabs with a Nested Toolbar',
+        titleZh: '标签页与嵌套工具栏',
+        summary: 'Automatic tab activation for local panels with independent toolbar focus.',
+        summaryZh: '方向键选择标签，按 Tab 进入面板，切换后保留工具栏状态。',
+        keywords: ['tabs', 'tablist', 'tabpanel', '标签页', '选项卡', '页签'],
+        synonyms: { en: ['tab panels'], zh: ['标签切换'] },
+        elementRoles: { 'v-panel': 'Frames the local panels' },
+        guardrails: ['Use unique tab and panel IDs per instance. Activate on focus only for instant local content.'],
+        behavior: 'controls',
+        styles: controlsStyle,
+        markup: `
+  <v-panel bordered>
+    <div class="ui-row" role="tablist" aria-label="文稿">
+      <button type="button" role="tab" id="draft-tab" aria-controls="draft-body" aria-selected="true">正文</button>
+      <button type="button" role="tab" id="info-tab" aria-controls="info-body" aria-selected="false" tabindex="-1">说明</button>
+    </div>
+    <section role="tabpanel" id="draft-body" aria-labelledby="draft-tab">
+      ${formatToolbar('正文格式', '切换到说明，再回来查看格式。')}
+    </section>
+    <section role="tabpanel" id="info-body" aria-labelledby="info-tab" hidden tabindex="0">格式只应用于正文示例。</section>
+  </v-panel>`,
+    }),
+);
 
 function getBlueprintsSource() {
     return BLUEPRINTS_SOURCE;

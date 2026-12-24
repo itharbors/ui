@@ -168,6 +168,23 @@ const exec = async function () {
         throw new Error(errors.join('\n'));
     }
 
+    // Import the existing graph engine so both presets register into the consumer's registry.
+    for (const name of ['flow-chart', 'class-diagram']) {
+        await esbuild.build({
+            entryPoints: [join(PKG_ROOT, 'source/theme', name + '.ts')],
+            outfile: join(BUNDLE_DIR, name + '.preset.js'),
+            bundle: true, minify: true, format: 'esm', target: 'es2022',
+            plugins: [inlineTemplateMinifyPlugin, {
+                name: 'shared-graph',
+                setup(build) {
+                    build.onResolve({ filter: /^\.\.\/(index|manager)$/ }, () => ({
+                        path: './ui-graph.esm.js', external: true,
+                    }));
+                },
+            }],
+        });
+    }
+
     writeFileSync(join(BUNDLE_DIR, 'package.json'), JSON.stringify({ type: 'module' }, null, 2) + '\n');
 };
 

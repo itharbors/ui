@@ -99,6 +99,7 @@ export interface ThemePresetContract {
 }
 
 export interface BlueprintContract {
+    densities?: string[];
     id: string;
     title: string;
     titleZh: string;
@@ -157,6 +158,7 @@ export interface ComposedElementRole {
 }
 
 export interface CompositionKit {
+    densities?: string[];
     intent: string;
     detectedKeywords: string[];
     recommendedSkin: {

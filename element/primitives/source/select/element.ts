@@ -8,6 +8,8 @@ export interface SelectOption {
     value: string;
     label: string;
     disabled?: boolean;
+    description?: string;
+    render?: () => Node;
 }
 
 export interface SelectChangeDetail {
@@ -40,7 +42,7 @@ b { font-weight: 400; padding: 0 2px; }
 i { font-style: normal; transition: .2s; }
 :host([open]) i { transform: rotate(180deg); }
 section { max-height: 220px; overflow: auto; padding: 4px 0; }
-[part="option"] { padding: 5px 10px; }
+[part="option"] { padding: 5px 10px; white-space: pre-line; }
 [part="option"][active], [part="option"]:hover { background: var(--ui-color-surface-hover); }
 [part="option"][selected] { background: var(--ui-color-surface-selected); }
 [part="option"][disabled] { opacity: .45; cursor: not-allowed; background: none; }
@@ -49,7 +51,7 @@ section { max-height: 220px; overflow: auto; padding: 4px 0; }
 
 export class SelectElement extends BaseElement {
     static get observedAttributes(): string[] {
-        return ['value', 'placeholder', 'disabled', 'clearable', 'invalid', 'open'];
+        return ['value', 'placeholder', 'disabled', 'clearable', 'invalid', 'open', 'placement'];
     }
 
     protected get HTMLTemplate(): string {
@@ -79,6 +81,7 @@ export class SelectElement extends BaseElement {
     public setOptions(list: SelectOption[]): void {
         this.#js = true;
         this.#opts = (list || []).map((o) => ({
+            ...o,
             value: `${o.value ?? ''}`,
             label: `${o.label ?? o.value ?? ''}`,
             disabled: !!o.disabled,
@@ -113,11 +116,11 @@ export class SelectElement extends BaseElement {
     }
 
     public focus(): void {
-        this.#tr?.focus?.();
+        this.#tr?.focus();
     }
 
     public blur(): void {
-        this.#tr?.blur?.();
+        this.#tr?.blur();
     }
 
     protected onInit(): void {
@@ -130,7 +133,7 @@ export class SelectElement extends BaseElement {
         const $lb = q('section') as HTMLElement;
         let idx = -1;
 
-        if (!this.#exp && this.hasAttribute('value')) this.#v = this.getAttribute('value') || '';
+        if (!this.#exp) this.#v = this.getAttribute('value') || '';
 
         const step = (i: number, d: 1 | -1) => {
             for (; i >= 0 && i < this.#opts.length; i += d) if (!this.#opts[i].disabled) return i;
@@ -147,11 +150,12 @@ export class SelectElement extends BaseElement {
                     $lb.appendChild(e);
                 } else {
                     this.#opts.forEach((o, i) => {
-                        const el: any = document.createElement('div');
-                        el._i = i;
+                        const el = document.createElement('div');
+                        el.addEventListener('click', () => pick(i));
                         el.setAttribute('part', 'option');
                         el.setAttribute('role', 'option');
-                        el.textContent = o.label;
+                        if (o.render) el.appendChild(o.render());
+                        else el.textContent = o.description ? o.label + '\n' + o.description : o.label;
                         if (o.disabled) {
                             el.setAttribute('disabled', '');
                             el.setAttribute('aria-disabled', 'true');
@@ -160,27 +164,23 @@ export class SelectElement extends BaseElement {
                     });
                 }
             }
-            const hit = this.#opts.find((o) => o.value === this.#v) || null;
+            const hit = this.#opts.find((o) => o.value === this.#v);
             const f = !!hit || this.#v !== '';
             this.reflectState('filled', f);
             this.reflectState('empty', !f);
             $val.textContent = hit ? hit.label : this.#v || this.getAttribute('placeholder') || '';
+            $pop.setAttribute('placement', this.getAttribute('placement') || '');
             $pop.open = this.open;
             $tr.setAttribute('aria-expanded', `${this.open}`);
-            if (dis()) {
-                $tr.removeAttribute('tabindex');
-                $tr.setAttribute('aria-disabled', 'true');
-            } else {
-                $tr.setAttribute('tabindex', '0');
-                $tr.removeAttribute('aria-disabled');
-            }
+            $tr.tabIndex = dis() ? -1 : 0;
+            $tr.setAttribute('aria-disabled', String(dis()));
             const list = $lb.querySelectorAll('[part="option"]');
             for (let i = 0; i < list.length; i++) {
                 const el = list[i];
                 const sel = !!(this.#v && this.#opts[i]?.value === this.#v);
                 el.setAttribute('aria-selected', `${sel}`);
-                sel ? el.setAttribute('selected', '') : el.removeAttribute('selected');
-                i === idx ? el.setAttribute('active', '') : el.removeAttribute('active');
+                el.toggleAttribute('selected', sel);
+                el.toggleAttribute('active', i === idx);
             }
         });
 
@@ -207,14 +207,11 @@ export class SelectElement extends BaseElement {
 
         const ref = () => {
             if (!this.#js) {
-                const ns = this.querySelectorAll('option');
-                if (ns?.length) {
-                    this.#opts = Array.from(ns).map((n) => {
-                        const v = `${n.getAttribute('value') ?? n.textContent ?? ''}`;
-                        if (!this.#exp && n.hasAttribute('selected')) this.#v = v;
-                        return { value: v, label: (n.textContent || v).trim(), disabled: n.hasAttribute('disabled') };
-                    });
-                }
+                this.#opts = Array.from(this.querySelectorAll('option'), n => {
+                    const v = `${n.getAttribute('value') ?? n.textContent ?? ''}`;
+                    if (!this.#exp && n.hasAttribute('selected')) this.#v = v;
+                    return { description: n.dataset?.description, value: v, label: (n.textContent || v).trim(), disabled: n.hasAttribute('disabled') };
+                });
             }
             up(true);
         };
@@ -222,7 +219,7 @@ export class SelectElement extends BaseElement {
         q('slot[hidden]')?.addEventListener('slotchange', ref);
 
         this.data.addAttributeListener('value', (v) => this.#v !== v && (this.value = v));
-        for (const a of ['placeholder', 'disabled', 'clearable', 'invalid', 'open']) {
+        for (const a of ['placeholder', 'disabled', 'open', 'placement']) {
             this.data.addAttributeListener(a, () => (dis() && setOpen(false, false), up()));
         }
 
@@ -231,18 +228,13 @@ export class SelectElement extends BaseElement {
         $tr.addEventListener('click', () => !dis() && setOpen(!this.open, true));
         for (const x of [$cl, $lb]) x.addEventListener('pointerdown', (e: Event) => e.preventDefault());
         $cl.addEventListener('click', (e: Event) => (e.stopPropagation(), this.clear()));
-        $lb.addEventListener('click', (e: Event) => {
-            for (let c: any = e.target; c && c !== $lb; c = c.parentNode) {
-                if (c._i >= 0) return pick(c._i);
-            }
-        });
         $tr.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (dis()) return;
+            if (dis() || e.isComposing) return;
             const k = e.key;
             if (k === 'ArrowDown' || k === 'ArrowUp') {
                 e.preventDefault();
                 if (!this.open) return setOpen(true, true);
-                const d = k < 'ArrowU' ? 1 : -1;
+                const d = k === 'ArrowDown' ? 1 : -1;
                 const n = step(d > 0 ? idx + 1 : idx <= 0 ? this.#opts.length - 1 : idx - 1, d);
                 if (n >= 0) ((idx = n), up());
             } else if (k === 'Enter' || k === ' ') {
@@ -259,17 +251,9 @@ export class SelectElement extends BaseElement {
     }
 
     protected onMounted(signal: AbortSignal): void {
-        if (typeof document < 'u' && document.addEventListener) {
-            document.addEventListener(
-                'pointerdown',
-                (e: any) => {
-                    if (!this.open) return;
-                    for (let c = e.target; c; c = c.parentNode || c.host) if (c === this) return;
-                    this.#so?.(false, true);
-                },
-                { signal },
-            );
-        }
+        document.addEventListener('pointerdown', e => {
+            if (this.open && !e.composedPath?.().includes(this)) this.#so?.(false, true);
+        }, { signal });
     }
 }
 

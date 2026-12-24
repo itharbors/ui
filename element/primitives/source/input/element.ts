@@ -30,8 +30,11 @@ b:hover { color: var(--ui-color-text); }
 `;
 
 export class InputElement extends BaseElement {
+    static get formAssociated() { return true; }
+    #form = this.attachInternals?.();
+
     static get observedAttributes(): string[] {
-        return ['value', 'placeholder', 'name', 'maxlength', 'type', 'disabled', 'readonly', 'clearable', 'invalid'];
+        return ['value', 'clearable', 'invalid', 'placeholder', 'name', 'maxlength', 'type', 'disabled', 'readonly', 'required', 'autocomplete', 'aria-label'];
     }
 
     protected get HTMLTemplate(): string {
@@ -42,113 +45,113 @@ export class InputElement extends BaseElement {
         return STYLE;
     }
 
-    private $in: HTMLInputElement | null = null;
-    private $cl: HTMLElement | null = null;
-    private val = '';
-    private exp = false;
-    private com = '';
+    #input: HTMLInputElement | null = null;
+    #clearButton: HTMLElement | null = null;
+    #val?: string;
+    #com = '';
 
     public get value(): string {
-        return this.$in ? this.$in.value : this.val;
+        return this.#input?.value ?? this.#val ?? '';
     }
 
     public set value(v: string) {
         const s = v == null ? '' : String(v);
-        this.val = s;
-        this.exp = true;
-        if (this.$in && this.$in.value !== s) this.$in.value = s;
-        this.syncState();
+        this.#val = s;
+        if (this.#input && this.#input.value !== s) this.#input.value = s;
+        this.#syncState();
     }
 
-    private syncState(): void {
+    #syncState(): void {
         const f = this.value.length > 0;
         this.reflectState('filled', f);
         this.reflectState('empty', !f);
-        if (this.$cl) {
-            const ok = f && this.hasAttribute('clearable') && !this.hasAttribute('disabled') && !this.hasAttribute('readonly');
-            ok ? this.$cl.removeAttribute('hidden') : this.$cl.setAttribute('hidden', '');
+        const el = this.#input;
+        if (el) {
+            this.#clearButton!.hidden = !f || !this.hasAttribute('clearable') || el.disabled || el.readOnly;
+            this.#form?.setFormValue(el.value);
+            this.#form?.setValidity(el.validity, el.validationMessage, el);
         }
     }
 
-    private syncAttrs(): void {
-        const el: any = this.$in;
-        if (!el) return;
-        el.setAttribute('type', this.getAttribute('type') || 'text');
-        for (const k of ['placeholder', 'name', 'maxlength']) {
-            const v = this.getAttribute(k);
-            v !== null ? el.setAttribute(k, v) : el.removeAttribute(k);
-        }
-        const d = (el.disabled = this.hasAttribute('disabled'));
-        const r = (el.readOnly = this.hasAttribute('readonly'));
-        d ? el.setAttribute('disabled', '') : el.removeAttribute('disabled');
-        r ? el.setAttribute('readonly', '') : el.removeAttribute('readonly');
-        this.syncState();
+    protected formResetCallback() {
+        this.value = this.#com = this.getAttribute('value') || '';
     }
 
-    private commit(e?: Event): void {
-        if (this.value !== this.com) {
-            this.com = this.value;
+    protected formDisabledCallback(disabled: boolean) {
+        if (this.#input) {
+            this.#input.disabled = disabled;
+            this.#syncState();
+        }
+    }
+
+    #commit(e?: Event): void {
+        if (this.value !== this.#com) {
+            this.#com = this.value;
             this.dispatch<InputValueDetail>('change', { detail: { value: this.value, originalEvent: e } });
         }
     }
 
     protected onInit(): void {
-        const $in = (this.$in = this.shadowRoot.querySelector('input')!);
-        const $cl = (this.$cl = this.shadowRoot.querySelector('b')!);
-        if (!this.exp && this.hasAttribute('value')) this.val = this.getAttribute('value') || '';
-        $in.value = this.com = this.val;
+        const $in = (this.#input = this.shadowRoot.querySelector('input')!);
+        const $cl = (this.#clearButton = this.shadowRoot.querySelector('b')!);
+        $in.value = this.#com = this.#val ?? this.getAttribute('value') ?? '';
 
         this.data.addAttributeListener('value', (v) => {
-            if (!this.exp || this.value !== v) this.value = this.com = v;
+            if (this.value !== v) this.value = this.#com = v;
         });
-        for (const a of ['placeholder', 'name', 'maxlength', 'type', 'disabled', 'readonly', 'clearable', 'invalid']) {
-            this.data.addAttributeListener(a, () => this.syncAttrs());
+        // The value listener above handles the property/attribute distinction.
+        for (const a of (this.constructor as typeof InputElement).observedAttributes.slice(1)) {
+            this.data.addAttributeListener(a, () => {
+                if (a !== 'clearable' && a !== 'invalid') {
+                    const value = this.getAttribute(a);
+                    value == null ? $in.removeAttribute(a) : $in.setAttribute(a, value);
+                }
+                this.#syncState();
+            });
         }
 
         $in.addEventListener('focus', () => {
-            this.com = this.value;
+            this.#com = this.value;
             this.reflectState('focused', true);
         });
         $in.addEventListener('blur', (e) => {
             this.reflectState('focused', false);
-            this.commit(e);
+            this.#commit(e);
         });
         $in.addEventListener('input', (e) => {
             e.stopPropagation();
-            this.val = $in.value;
-            this.exp = true;
-            this.syncState();
-            this.dispatch<InputValueDetail>('input', { detail: { value: this.val, originalEvent: e } });
+            this.#syncState();
+            this.dispatch<InputValueDetail>('input', { detail: { value: $in.value, originalEvent: e } });
         });
         $in.addEventListener('change', (e) => {
             e.stopPropagation();
-            this.commit(e);
+            this.#commit(e);
         });
-        $in.addEventListener('keydown', (e: KeyboardEvent) => e.key === 'Enter' && this.commit(e));
+        $in.addEventListener('keydown', (e: KeyboardEvent) => !e.isComposing && e.keyCode !== 229 && e.key === 'Enter' && this.#commit(e));
         $cl.addEventListener('pointerdown', (e) => e.preventDefault());
         $cl.addEventListener('click', (e) => {
             e.stopPropagation();
             this.clear(e);
         });
-        this.syncAttrs();
+        this.#syncState();
     }
 
     public focus(): void {
-        this.$in?.focus?.();
+        this.#input?.focus?.();
     }
 
     public blur(): void {
-        this.$in?.blur?.();
+        this.#input?.blur?.();
     }
 
     public select(): void {
-        this.$in?.select?.();
+        this.#input?.select?.();
     }
 
     public clear(originalEvent?: Event): void {
-        if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+        if (this.#input?.disabled || this.#input?.readOnly) return;
         const had = this.value !== '';
-        this.value = this.com = '';
+        this.value = this.#com = '';
         this.focus();
         this.dispatch('clear', { detail: {} });
         if (had) {

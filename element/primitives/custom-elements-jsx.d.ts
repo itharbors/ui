@@ -69,16 +69,22 @@ export interface ButtonElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     disabled?: boolean | 'true' | 'false' | '';
     /** Shows spinner, sets aria-busy, blocks click */
     loading?: boolean | 'true' | 'false' | '';
-    /** Drives ancestor <form> submit/reset */
+    /** Cancel-aware submit/reset for ancestor or associated form */
     type?: 'button' | 'submit' | 'reset' | (string & {});
+    /** ID of the associated form */
+    form?: string;
 }
 
 export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttributes<InputElement>, never> {
     /** Controlled or uncontrolled text value */
     value?: string;
+    /** Shows clear button when filled and editable */
+    clearable?: boolean | 'true' | 'false' | '';
+    /** Applies danger border state */
+    invalid?: boolean | 'true' | 'false' | '';
     /** Placeholder text forwarded to inner input */
     placeholder?: string;
-    /** Form field name forwarded to inner input */
+    /** Form data key */
     name?: string;
     /** Maximum character length forwarded to inner input */
     maxlength?: number | string;
@@ -88,10 +94,14 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     disabled?: boolean | 'true' | 'false' | '';
     /** Allows focus & copy while preventing edits */
     readonly?: boolean | 'true' | 'false' | '';
-    /** Shows clear button when filled and editable */
-    clearable?: boolean | 'true' | 'false' | '';
-    /** Applies danger border state */
-    invalid?: boolean | 'true' | 'false' | '';
+    /** Enables native required validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** Native autocomplete hint */
+    autocomplete?: string;
+    /** Accessible input name */
+    'aria-label'?: string;
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<InputValueDetail>) => void;
     onChange?: (event: CustomEvent<InputValueDetail>) => void;
     oninput?: (event: CustomEvent<InputValueDetail>) => void;
@@ -188,6 +198,8 @@ export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     invalid?: boolean | 'true' | 'false' | '';
     /** Controls dropdown popup visibility */
     open?: boolean | 'true' | 'false' | '';
+    /** Popup side and alignment */
+    placement?: string;
     options?: SelectOption[];
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
     onClear?: (event: CustomEvent<Record<string, never>>) => void;

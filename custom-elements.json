@@ -11,9 +11,9 @@
     },
     "primitives": {
       "package": "@itharbors/ui-primitives",
-      "ownGzipKB": "8.46",
-      "ownMinKB": "33.36",
-      "standaloneGzipKB": "11.29",
+      "ownGzipKB": "8.65",
+      "ownMinKB": "33.34",
+      "standaloneGzipKB": "11.44",
       "budgetGzipKB": "10.00"
     },
     "tree": {
@@ -968,7 +968,14 @@
                 "text": "'button' | 'submit' | 'reset'"
               },
               "default": "'button'",
-              "description": "Drives ancestor <form> submit/reset"
+              "description": "Cancel-aware submit/reset for ancestor or associated form"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -1084,11 +1091,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3850,
-              "ownGzipBytes": 1460,
-              "ownMinKB": "3.76",
-              "ownGzipKB": "1.43",
-              "standaloneGzipKB": "4.49",
+              "ownMinBytes": 3951,
+              "ownGzipBytes": 1536,
+              "ownMinKB": "3.86",
+              "ownGzipKB": "1.50",
+              "standaloneGzipKB": "4.54",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1175,6 +1182,22 @@
               "description": "Controlled or uncontrolled text value"
             },
             {
+              "name": "clearable",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Shows clear button when filled and editable"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Applies danger border state"
+            },
+            {
               "name": "placeholder",
               "type": {
                 "text": "string"
@@ -1188,7 +1211,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Form field name forwarded to inner input"
+              "description": "Form data key"
             },
             {
               "name": "maxlength",
@@ -1222,20 +1245,33 @@
               "description": "Allows focus & copy while preventing edits"
             },
             {
-              "name": "clearable",
+              "name": "required",
               "type": {
                 "text": "true | false"
               },
               "default": "false",
-              "description": "Shows clear button when filled and editable"
+              "description": "Enables native required validation"
             },
             {
-              "name": "invalid",
+              "name": "autocomplete",
               "type": {
-                "text": "true | false"
+                "text": "string"
               },
-              "default": "false",
-              "description": "Applies danger border state"
+              "description": "Native autocomplete hint"
+            },
+            {
+              "name": "aria-label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible input name"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -1392,32 +1428,36 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4071,
-              "ownGzipBytes": 1494,
-              "ownMinKB": "3.98",
-              "ownGzipKB": "1.46",
+              "ownMinBytes": 3748,
+              "ownGzipBytes": 1530,
+              "ownMinKB": "3.66",
+              "ownGzipKB": "1.49",
               "standaloneGzipKB": "4.50",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
               "value",
+              "clearable",
+              "invalid",
               "placeholder",
               "name",
               "maxlength",
               "type",
               "disabled",
               "readonly",
-              "clearable",
-              "invalid"
+              "required",
+              "autocomplete",
+              "aria-label"
             ],
             "reflectedStates": [
               "filled",
               "empty",
               "focused",
+              "clearable",
+              "invalid",
               "disabled",
               "readonly",
-              "clearable",
-              "invalid"
+              "required"
             ],
             "exportparts": [],
             "eventContracts": [
@@ -2272,8 +2312,8 @@
           "name": "PopupElement",
           "tagName": "v-popup",
           "customElement": true,
-          "summary": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
-          "description": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus viewport flip and shift avoidance.",
+          "summary": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.",
+          "description": "Zero-dependency positioning shell with Top-Layer popover escape (immune to overflow:hidden) plus visual viewport flip and shift avoidance.",
           "superclass": {
             "name": "BaseElement",
             "package": "@itharbors/ui-core"
@@ -2422,11 +2462,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4325,
-              "ownGzipBytes": 1809,
-              "ownMinKB": "4.22",
-              "ownGzipKB": "1.77",
-              "standaloneGzipKB": "4.83",
+              "ownMinBytes": 4664,
+              "ownGzipBytes": 1897,
+              "ownMinKB": "4.55",
+              "ownGzipKB": "1.85",
+              "standaloneGzipKB": "4.91",
               "budgetGzipKB": "2.00"
             },
             "observedAttributes": [
@@ -2482,8 +2522,8 @@
           "name": "SelectElement",
           "tagName": "v-select",
           "customElement": true,
-          "summary": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with declarative <option> parsing and full keyboard navigation.",
-          "description": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with declarative <option> parsing and full keyboard navigation.",
+          "summary": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with keyboard navigation, option descriptions and render callbacks.",
+          "description": "Combobox dropdown composing <v-popup sync-width=\"min\" exportparts=\"popup\"> with keyboard navigation, option descriptions and render callbacks.",
           "superclass": {
             "name": "BaseElement",
             "package": "@itharbors/ui-core"
@@ -2536,6 +2576,14 @@
               },
               "default": "false",
               "description": "Controls dropdown popup visibility"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "string"
+              },
+              "default": "'bottom-start'",
+              "description": "Popup side and alignment"
             }
           ],
           "members": [
@@ -2729,11 +2777,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 6346,
-              "ownGzipBytes": 2559,
-              "ownMinKB": "6.20",
-              "ownGzipKB": "2.50",
-              "standaloneGzipKB": "6.83",
+              "ownMinBytes": 6210,
+              "ownGzipBytes": 2545,
+              "ownMinKB": "6.06",
+              "ownGzipKB": "2.49",
+              "standaloneGzipKB": "6.90",
               "budgetGzipKB": "2.50"
             },
             "observedAttributes": [
@@ -2742,7 +2790,8 @@
               "disabled",
               "clearable",
               "invalid",
-              "open"
+              "open",
+              "placement"
             ],
             "reflectedStates": [
               "open",

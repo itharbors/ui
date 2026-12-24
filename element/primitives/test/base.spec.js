@@ -622,7 +622,7 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         assert.strictEqual($div.getAttribute('aria-orientation'), 'vertical');
     });
 
-    it('3. <v-button> 键盘 Enter/Space 激活、disabled/loading 拦截与宿主 <form> 提交联动', () => {
+    it('3. <v-button> 键盘 Enter/Space 激活、disabled/loading 拦截与宿主 <form> 提交联动', async () => {
         require('../dist/button/index.js');
 
         const $btn = document.createElement('v-button');
@@ -671,6 +671,7 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         document.body.appendChild($form);
 
         $submitBtn.click();
+        await new Promise(resolve => setTimeout(resolve));
         assert.strictEqual(submitted, 1);
     });
 
