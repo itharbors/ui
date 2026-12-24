@@ -88,6 +88,9 @@ const exec = async function() {
         console.log(`[build] Building element/${pkg.folder}...`);
         await spawnNPMAsync(pkg.dir, 'run', 'build');
     }
+
+    const { generateCEM } = require('./cem');
+    await generateCEM({ write: true });
 };
 
 exec().catch((err) => {

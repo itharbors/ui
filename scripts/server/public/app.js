@@ -1,11 +1,13 @@
 'use strict';
 
 import '/primitives/ui-primitives.esm.js';
+import { setSkin, isValidSkin } from '/themes/ui-themes.esm.js';
 import { NAV_GROUPS } from './registry.js';
 import { renderOverview, renderStyling } from './foundations.js';
 import { renderSimpleElementPage } from './simple-page.js';
 import { renderGraphStudio } from './engine-graph.js';
 import { renderTreeStudio } from './engine-tree.js';
+import { renderBlueprintsOverview, renderBlueprintDetailPage } from './blueprints-page.js';
 
 const $sidebar = document.querySelector('#sidebar-nav');
 const $search = document.querySelector('#nav-search');
@@ -53,9 +55,10 @@ function applyTheme(mode) {
 }
 
 function applySkin(skin) {
-    document.documentElement.setAttribute('data-skin', skin);
-    document.querySelectorAll('[data-skin]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-skin') === skin));
-    try { localStorage.setItem('ui-doc-skin', skin); } catch {}
+    const next = isValidSkin(skin) ? skin : 'wireframe';
+    setSkin(next);
+    document.querySelectorAll('[data-skin]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-skin') === next));
+    try { localStorage.setItem('ui-doc-skin', next); } catch {}
 }
 
 document.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => applyTheme(b.getAttribute('data-theme'))));
@@ -65,7 +68,7 @@ try {
     const savedTheme = localStorage.getItem('ui-doc-theme');
     if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
     const savedSkin = localStorage.getItem('ui-doc-skin');
-    if (savedSkin === 'wireframe' || savedSkin === 'modern' || savedSkin === 'cyber') applySkin(savedSkin);
+    if (isValidSkin(savedSkin)) applySkin(savedSkin);
 } catch {}
 
 // ---- Standalone Toggle ----
@@ -139,6 +142,11 @@ function renderRoute() {
         cleanupActiveView = renderOverview($viewport);
     } else if (route === '/styling') {
         renderStyling($viewport);
+    } else if (route === '/blueprints') {
+        cleanupActiveView = renderBlueprintsOverview($viewport, { applySkin, applyTheme });
+    } else if (route.startsWith('/blueprints/')) {
+        const bpId = route.slice('/blueprints/'.length);
+        cleanupActiveView = renderBlueprintDetailPage($viewport, bpId, { applySkin, applyTheme });
     } else if (route === '/elements/graph') {
         renderGraphStudio($viewport, { openJsonModal });
     } else if (route === '/elements/tree') {

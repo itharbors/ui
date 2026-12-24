@@ -1,0 +1,1377 @@
+{
+  "schemaVersion": "2.1.0",
+  "readme": "README.md",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "source/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "GraphElement",
+          "tagName": "v-graph",
+          "customElement": true,
+          "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+          "description": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "'default' | 'flow-chart' | 'class-diagram' | string"
+              },
+              "default": "'default'",
+              "description": "Active graph registry namespace"
+            },
+            {
+              "name": "auto-delete",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Automatically deletes selected lines/nodes on Delete/Backspace unless delete-requested is preventDefault()ed"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "geometryCache",
+              "privacy": "public",
+              "type": {
+                "text": "GeometryCache"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "dispatch",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "eventName",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "CustomEventInit<T>"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "isSpacePressed",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "convertCoordinate",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "{ x: number; y: number; }"
+                }
+              },
+              "description": "将画布局部屏幕坐标 (sx, sy) 转换为图内世界坐标"
+            },
+            {
+              "kind": "method",
+              "name": "generateNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "addNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "NodeInfo"
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "removeNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setNodeDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getNodeDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "{ [key: string]: any; } | \"\""
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "NodeInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "queryNodeElement",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "GraphNodeElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "generateLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "addLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "line",
+                  "type": {
+                    "text": "LineInfo"
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "string | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "removeLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setLineDetail",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getLineDetails",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "\"\" | { [key: string]: any; }"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getLine",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "LineInfo | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "queryLineElement",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "SVGGElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedNodeList",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "SelectNodeInfo[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedLineList",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "SelectLineInfo[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clearAllLineSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有已选中连线（统一在 <v-graph> 宿主派发 line-unselected 与 selection-changed）"
+            },
+            {
+              "kind": "method",
+              "name": "clearAllBlockSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有已选中节点（统一在 <v-graph> 宿主派发 node-unselected 与 selection-changed）"
+            },
+            {
+              "kind": "method",
+              "name": "startConnect",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "lineType",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "nodeUUID",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "paramName",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "paramDirection",
+                  "type": {
+                    "text": "\"input\" | \"output\""
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动或完成双模式连线手势（同时支持 Drag-to-Connect 与 Click-to-Connect）"
+            },
+            {
+              "kind": "method",
+              "name": "hasConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stopConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "fitView",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "padding",
+                  "type": {
+                    "text": "number"
+                  },
+                  "optional": true,
+                  "default": "40"
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "自适应缩放并平移视口，使所有节点留白 padding（默认 40px）居中完整展示"
+            },
+            {
+              "kind": "method",
+              "name": "focusNode",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "保持当前 scale 不变，平移视口使指定节点的几何中心对齐至视口正中心"
+            },
+            {
+              "kind": "method",
+              "name": "exportGraph",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "GraphInfo"
+                }
+              },
+              "description": "导出纯 JSON 图快照（深拷贝并自动剔除临时预览连线与 __fake 字段）"
+            },
+            {
+              "kind": "method",
+              "name": "importGraph",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "GraphInfo"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空当前图并在单帧内确定性恢复 scale、offset、nodes 与 lines"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "node-unselected",
+              "type": {
+                "text": "CustomEvent<NodeUnselectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a node leaves selected state"
+            },
+            {
+              "name": "node-removed",
+              "type": {
+                "text": "CustomEvent<NodeRemovedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after node and incident lines are removed"
+            },
+            {
+              "name": "node-changed",
+              "type": {
+                "text": "CustomEvent<NodeChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after setNodeDetail(id, details)"
+            },
+            {
+              "name": "line-unselected",
+              "type": {
+                "text": "CustomEvent<LineUnselectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge leaves selected state"
+            },
+            {
+              "name": "line-removed",
+              "type": {
+                "text": "CustomEvent<LineRemovedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade"
+            },
+            {
+              "name": "line-changed",
+              "type": {
+                "text": "CustomEvent<LineChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after setLineDetail(id, details)"
+            },
+            {
+              "name": "selection-changed",
+              "type": {
+                "text": "CustomEvent<GraphSelectionChangedDetail>"
+              },
+              "description": "Aggregated selection summary ({ nodes, lines }) on <v-graph> host (bubbles: false)"
+            },
+            {
+              "name": "node-selected",
+              "type": {
+                "text": "CustomEvent<NodeSelectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when a node enters selected state"
+            },
+            {
+              "name": "line-selected",
+              "type": {
+                "text": "CustomEvent<LineSelectedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge enters selected state"
+            },
+            {
+              "name": "node-connected",
+              "type": {
+                "text": "CustomEvent<NodeConnectedDetail>"
+              },
+              "description": "Controlled connection gesture intent (bubbles: false); call graph.addLine(e.detail.line) to commit"
+            },
+            {
+              "name": "node-added",
+              "type": {
+                "text": "CustomEvent<NodeAddedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after added node mounts in render frame"
+            },
+            {
+              "name": "line-added",
+              "type": {
+                "text": "CustomEvent<LineAddedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) after addLine passes lineFilter and mounts"
+            },
+            {
+              "name": "delete-requested",
+              "type": {
+                "text": "CustomEvent<GraphDeleteRequestedDetail>"
+              },
+              "description": "Cancelable Delete/Backspace intent ({ nodes, lines }) on <v-graph> host (bubbles: false, cancelable: true)"
+            },
+            {
+              "name": "node-position-changed",
+              "type": {
+                "text": "CustomEvent<NodePositionChangedDetail>"
+              },
+              "description": "Fires on <v-graph> host (bubbles: false) when node drag finishes with non-zero delta"
+            }
+          ],
+          "slots": [],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [
+              "type",
+              "auto-delete"
+            ],
+            "reflectedStates": [
+              "auto-delete"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "node-unselected",
+                "type": {
+                  "text": "CustomEvent<NodeUnselectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a node leaves selected state",
+                "detailType": "NodeUnselectedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-removed",
+                "type": {
+                  "text": "CustomEvent<NodeRemovedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after node and incident lines are removed",
+                "detailType": "NodeRemovedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-changed",
+                "type": {
+                  "text": "CustomEvent<NodeChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after setNodeDetail(id, details)",
+                "detailType": "NodeChangedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-unselected",
+                "type": {
+                  "text": "CustomEvent<LineUnselectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge leaves selected state",
+                "detailType": "LineUnselectedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-removed",
+                "type": {
+                  "text": "CustomEvent<LineRemovedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade",
+                "detailType": "LineRemovedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-changed",
+                "type": {
+                  "text": "CustomEvent<LineChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after setLineDetail(id, details)",
+                "detailType": "LineChangedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "selection-changed",
+                "type": {
+                  "text": "CustomEvent<GraphSelectionChangedDetail>"
+                },
+                "description": "Aggregated selection summary ({ nodes, lines }) on <v-graph> host (bubbles: false)",
+                "detailType": "GraphSelectionChangedDetail",
+                "detailShape": "{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-selected",
+                "type": {
+                  "text": "CustomEvent<NodeSelectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when a node enters selected state",
+                "detailType": "NodeSelectedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-selected",
+                "type": {
+                  "text": "CustomEvent<LineSelectedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when an SVG edge enters selected state",
+                "detailType": "LineSelectedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-connected",
+                "type": {
+                  "text": "CustomEvent<NodeConnectedDetail>"
+                },
+                "description": "Controlled connection gesture intent (bubbles: false); call graph.addLine(e.detail.line) to commit",
+                "detailType": "NodeConnectedDetail",
+                "detailShape": "{ line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-added",
+                "type": {
+                  "text": "CustomEvent<NodeAddedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after added node mounts in render frame",
+                "detailType": "NodeAddedDetail",
+                "detailShape": "{ id: string; node: NodeInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "line-added",
+                "type": {
+                  "text": "CustomEvent<LineAddedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) after addLine passes lineFilter and mounts",
+                "detailType": "LineAddedDetail",
+                "detailShape": "{ id: string; line: LineInfo }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              },
+              {
+                "name": "delete-requested",
+                "type": {
+                  "text": "CustomEvent<GraphDeleteRequestedDetail>"
+                },
+                "description": "Cancelable Delete/Backspace intent ({ nodes, lines }) on <v-graph> host (bubbles: false, cancelable: true)",
+                "detailType": "GraphDeleteRequestedDetail",
+                "detailShape": "{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }",
+                "bubbles": false,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "node-position-changed",
+                "type": {
+                  "text": "CustomEvent<NodePositionChangedDetail>"
+                },
+                "description": "Fires on <v-graph> host (bubbles: false) when node drag finishes with non-zero delta",
+                "detailType": "NodePositionChangedDetail",
+                "detailShape": "{ moveList: { id: string; source: { x: number; y: number; }; target: { x: number; y: number; }; }[] }",
+                "bubbles": false,
+                "cancelable": false,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        },
+        {
+          "kind": "class",
+          "name": "GraphNodeElement",
+          "tagName": "v-graph-node",
+          "customElement": true,
+          "summary": "Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.",
+          "description": "Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "node-uuid",
+              "type": {
+                "text": "UUID"
+              },
+              "default": "''",
+              "description": "Managed node identifier assigned by <v-graph>"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "getHost",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "Element | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "startMove",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动当前节点（或当前已选节点集合）拖拽会话"
+            },
+            {
+              "kind": "method",
+              "name": "stopMove",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "停止节点拖拽会话"
+            },
+            {
+              "kind": "method",
+              "name": "startConnect",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "type",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "param",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "paramDirection",
+                  "type": {
+                    "text": "\"input\" | \"output\""
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "details",
+                  "type": {
+                    "text": "{ [key: string]: any; }"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "pointerEvent",
+                  "type": {
+                    "text": "MouseEvent | PointerEvent"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "启动或完成交互式连线"
+            },
+            {
+              "kind": "method",
+              "name": "hasConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "判断宿主画布是否正处于交互连线状态"
+            },
+            {
+              "kind": "method",
+              "name": "stopConnect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "中断交互连线动作"
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "Omit<SelectNodeDetail, \"target\">"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求选中当前节点"
+            },
+            {
+              "kind": "method",
+              "name": "unselect",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求取消当前节点选中态"
+            },
+            {
+              "kind": "method",
+              "name": "clearOtherSelected",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "请求清空画布所有已选节点"
+            },
+            {
+              "kind": "method",
+              "name": "bindDefaultParamEvent",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "绑定默认端口参数连线事件（基于 PointerEvent）"
+            },
+            {
+              "kind": "method",
+              "name": "bindDefaultMoveEvent",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "绑定默认左键选中与节点拖拽事件（基于 PointerEvent）"
+            },
+            {
+              "kind": "method",
+              "name": "forceReloadSkin",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "由外部注册表热更新时重新挂载皮肤"
+            },
+            {
+              "kind": "method",
+              "name": "onUpdate",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Built-in (*, node) / (*, text) outer card frame"
+            },
+            {
+              "name": "header",
+              "description": "Built-in (*, node) title header bar"
+            },
+            {
+              "name": "body",
+              "description": "Built-in (*, node) body content area"
+            },
+            {
+              "name": "ports",
+              "description": "Built-in (*, node) two-column input/output port container"
+            },
+            {
+              "name": "text",
+              "description": "Built-in (*, text) inline text span"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [
+              "selected",
+              "moving"
+            ],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        },
+        {
+          "kind": "class",
+          "name": "GraphNodeParamElement",
+          "tagName": "v-graph-node-param",
+          "customElement": true,
+          "summary": "Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.",
+          "description": "Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Unique port identifier within the parent node"
+            },
+            {
+              "name": "direction",
+              "type": {
+                "text": "'input' | 'output'"
+              },
+              "description": "Port data flow direction"
+            },
+            {
+              "name": "role",
+              "type": {
+                "text": "'up' | 'down' | 'left' | 'right' | 'all'"
+              },
+              "default": "'all'",
+              "description": "Edge exit/entry tangent direction"
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Port payload type checked by GraphFilter.lineFilter"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional custom port anchor indicator content"
+            }
+          ],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-graph",
+            "category": "Composite & Engine",
+            "focusModel": "Non-Focusable",
+            "focusKey": "none",
+            "imports": {
+              "subpath": "@itharbors/ui-graph",
+              "pure": null,
+              "package": "@itharbors/ui-graph"
+            },
+            "bundleSize": {
+              "ownMinBytes": 55864,
+              "ownGzipBytes": 15604,
+              "ownMinKB": "54.55",
+              "ownGzipKB": "15.24",
+              "standaloneGzipKB": "18.06",
+              "budgetGzipKB": "16.50"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [],
+            "exportparts": [],
+            "eventContracts": []
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "GraphElement",
+          "declaration": {
+            "name": "GraphElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph",
+          "declaration": {
+            "name": "GraphElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GraphNodeElement",
+          "declaration": {
+            "name": "GraphNodeElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph-node",
+          "declaration": {
+            "name": "GraphNodeElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "GraphNodeParamElement",
+          "declaration": {
+            "name": "GraphNodeParamElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-graph-node-param",
+          "declaration": {
+            "name": "GraphNodeParamElement",
+            "module": "source/index.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

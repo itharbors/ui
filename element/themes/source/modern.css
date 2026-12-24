@@ -1,0 +1,170 @@
+@layer ui-base, ui-themes;
+
+@layer ui-themes.modern {
+    /* Layer 1: Design Tokens (Light & Dark) */
+    [data-ui-skin="modern"],
+    [data-ui-skin="modern"] [data-ui-theme="light"] {
+        --ui-color-bg: #f8fafc;
+        --ui-color-surface: #ffffff;
+        --ui-color-surface-hover: #f1f5f9;
+        --ui-color-surface-selected: #eef2ff;
+        --ui-color-grid: #e2e8f0;
+        --ui-color-text: #0f172a;
+        --ui-color-text-secondary: #64748b;
+        --ui-color-border: #cbd5e1;
+        --ui-color-primary: #6366f1;
+        --ui-color-success: #10b981;
+        --ui-color-warn: #f59e0b;
+        --ui-color-danger: #ef4444;
+        --ui-color-primary-line: #6366f1;
+        --ui-color-success-line: #10b981;
+        --ui-color-warn-line: #f59e0b;
+        --ui-color-danger-line: #ef4444;
+        --ui-size-line: 28;
+        --ui-line-height: 28px;
+        --ui-size-font: 13;
+        --ui-font-size: 13px;
+        --ui-size-radius: 10;
+        --ui-radius: 10px;
+        --ui-anim-duration: 0.18s;
+    }
+
+    [data-ui-theme="dark"][data-ui-skin="modern"],
+    [data-ui-theme="dark"] [data-ui-skin="modern"],
+    [data-ui-skin="modern"] [data-ui-theme="dark"] {
+        --ui-color-bg: #0f1117;
+        --ui-color-surface: #181b23;
+        --ui-color-surface-hover: #232734;
+        --ui-color-surface-selected: #26294a;
+        --ui-color-grid: #272c3a;
+        --ui-color-text: #f1f5f9;
+        --ui-color-text-secondary: #94a3b8;
+        --ui-color-border: #33394a;
+        --ui-color-primary: #818cf8;
+        --ui-color-success: #34d399;
+        --ui-color-warn: #fbbf24;
+        --ui-color-danger: #f87171;
+        --ui-color-primary-line: #818cf8;
+        --ui-color-success-line: #34d399;
+        --ui-color-warn-line: #fbbf24;
+        --ui-color-danger-line: #f87171;
+    }
+
+    /* Layer 2: Standard ::part() + Host Reflected States */
+    [data-ui-skin="modern"] v-text[code]::part(base) {
+        border-radius: 6px;
+        padding: 1px 6px;
+    }
+
+    [data-ui-skin="modern"] v-panel::part(base) {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    [data-ui-skin="modern"] v-panel::part(header) {
+        padding: 10px 14px;
+        background: var(--ui-color-surface-hover);
+    }
+
+    [data-ui-skin="modern"] v-divider::part(label) {
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+
+    [data-ui-skin="modern"] v-button::part(base) {
+        border-radius: 999px;
+        font-weight: 600;
+        padding: 3px 14px;
+        transition: transform var(--ui-anim-duration) ease, box-shadow var(--ui-anim-duration) ease, background var(--ui-anim-duration) ease;
+    }
+    [data-ui-skin="modern"] v-button[color="primary"][variant="solid"]::part(base) {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        border-color: transparent;
+        color: #ffffff;
+    }
+    [data-ui-skin="modern"] v-button[active]::part(base) {
+        transform: scale(0.97);
+    }
+    [data-ui-skin="modern"] v-button[focused]::part(base) {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.26);
+    }
+
+    [data-ui-skin="modern"] v-input::part(base),
+    [data-ui-skin="modern"] v-number::part(base),
+    [data-ui-skin="modern"] v-select::part(trigger) {
+        border-radius: 10px;
+        padding: 0 10px;
+        transition: border-color var(--ui-anim-duration) ease, box-shadow var(--ui-anim-duration) ease;
+    }
+    [data-ui-skin="modern"] v-number::part(base) {
+        padding: 0;
+    }
+    [data-ui-skin="modern"] v-input[focused]::part(base),
+    [data-ui-skin="modern"] v-number[focused]::part(base),
+    [data-ui-skin="modern"] v-number[scrubbing]::part(base),
+    [data-ui-skin="modern"] v-select[focused]::part(trigger),
+    [data-ui-skin="modern"] v-select[open]::part(trigger) {
+        outline: none;
+        border-color: var(--ui-color-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    [data-ui-skin="modern"] v-input[invalid]::part(base),
+    [data-ui-skin="modern"] v-number[invalid]::part(base),
+    [data-ui-skin="modern"] v-select[invalid]::part(trigger) {
+        border-color: var(--ui-color-danger);
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+
+    [data-ui-skin="modern"] v-checkbox::part(control) {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+    }
+    [data-ui-skin="modern"] v-checkbox[focused]::part(control) {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+    }
+
+    [data-ui-skin="modern"] v-switch::part(track) {
+        width: 34px;
+        height: 18px;
+        border-radius: 999px;
+    }
+    [data-ui-skin="modern"] v-switch::part(thumb) {
+        width: 14px;
+        height: 14px;
+    }
+    [data-ui-skin="modern"] v-switch[checked]::part(track) {
+        background: linear-gradient(90deg, #6366f1, #ec4899);
+        border-color: transparent;
+    }
+    [data-ui-skin="modern"] v-switch[focused]::part(track) {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
+    }
+
+    [data-ui-skin="modern"] v-popup::part(popup),
+    [data-ui-skin="modern"] v-select::part(popup) {
+        border-radius: 12px;
+    }
+    [data-ui-skin="modern"] v-select::part(listbox) {
+        border-radius: 12px;
+        padding: 4px;
+    }
+    [data-ui-skin="modern"] v-select::part(option) {
+        border-radius: 7px;
+        padding: 6px 10px;
+    }
+
+    /* Engines: <v-tree> & <v-graph> */
+    [data-ui-skin="modern"] v-tree,
+    [data-ui-skin="modern"] v-graph {
+        border-radius: 12px;
+    }
+    [data-ui-skin="modern"] v-tree:focus-visible,
+    [data-ui-skin="modern"] v-graph:focus-visible {
+        outline: none;
+        border-color: var(--ui-color-primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+}

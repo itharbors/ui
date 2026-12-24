@@ -1,0 +1,44 @@
+{
+  "name": "@itharbors/ui-cli",
+  "version": "0.1.0",
+  "description": "Zero-dependency Agent-Ready CLI and local stdio MCP Server for @itharbors/ui Web Components, design tokens, themes, and IDE blueprints.",
+  "bin": {
+    "itharbors-ui": "./bin/itharbors-ui.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "bin",
+    "dist",
+    "data"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node ./scripts/build.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "mcp",
+    "model-context-protocol",
+    "cli",
+    "ai-agent",
+    "ide",
+    "itharbors"
+  ],
+  "author": "VisualSJ",
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "dependencies": {}
+}

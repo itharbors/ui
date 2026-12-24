@@ -34,10 +34,20 @@ const exec = async function() {
 
     for (const name of names) {
         const dir = join(elementDir, name);
+        if (!existsSync(join(dir, 'test'))) continue;
         console.log(`[test] Running mocha in element/${name}`);
         const mochaCode = await spawnAsync('npx', dir, 'mocha');
         if (mochaCode !== 0) {
             process.exit(mochaCode);
+        }
+    }
+
+    const rootTestDir = join(rootDir, 'test');
+    if (existsSync(rootTestDir)) {
+        console.log('[test] Running workspace contract tests in test/');
+        const rootMochaCode = await spawnAsync('npx', rootDir, 'mocha', './test/**/*.spec.js');
+        if (rootMochaCode !== 0) {
+            process.exit(rootMochaCode);
         }
     }
 };

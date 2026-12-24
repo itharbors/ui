@@ -8,9 +8,12 @@
   ],
   "scripts": {
     "build": "node ./scripts/build.js",
+    "cem": "node ./scripts/cem.js",
+    "start": "node ./scripts/server.js",
     "server": "node ./scripts/server.js",
     "test": "node ./scripts/test.js",
-    "ci": "npm install && npm run build && npm run test"
+    "test:browser": "node ./scripts/test-browser.js",
+    "ci": "npm install && npm run build && npm run test && npm run test:browser"
   },
   "repository": {
     "type": "git",
@@ -39,6 +42,7 @@
     "express": "^4.18.2",
     "mocha": "^10.2.0",
     "open": "^9.1.0",
+    "playwright-core": "^1.50.0",
     "typescript": "^5.2.2"
   }
 }

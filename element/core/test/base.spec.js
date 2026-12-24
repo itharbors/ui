@@ -1008,6 +1008,8 @@ describe('@itharbors/ui-core 底座单元测试', () => {
             assert.strictEqual(styles.length, 1);
 
             const css = styles[0].textContent;
+            assert.ok(css.includes('@layer ui-base, ui-themes;'));
+            assert.ok(css.includes('@layer ui-base'));
             assert.ok(css.includes('--ui-color-bg: #f5f5f5;'));
             assert.ok(css.includes('--ui-color-bg: #1f1f1f;'));
             assert.ok(css.includes('--ui-color-surface: #ffffff;'));
@@ -1166,6 +1168,92 @@ describe('@itharbors/ui-core 底座单元测试', () => {
 
             el.registerStyle('');
             assert.strictEqual(el.shadowRoot.querySelectorAll('style').length, 2);
+        });
+    });
+
+    describe('7. 原生 ESM 入口 (import("@itharbors/ui-core")) 导出完整性与子类属性无碰撞保证', () => {
+        let restoreGlobals;
+
+        afterEach(() => {
+            clearCoreRequireCache();
+            if (restoreGlobals) {
+                restoreGlobals();
+                restoreGlobals = null;
+            }
+        });
+
+        it('支持原生 ESM 导入且完整导出全部公开 API，继承 BaseElement 自定义短字段或 _ 前缀字段无碰撞', async () => {
+            const env = createMockDOMEnvironment({ supportCSSStyleSheet: true, supportAdoptedStyleSheets: true });
+            restoreGlobals = installGlobals(env);
+
+            const cjsCore = require(CORE_DIST_INDEX);
+            const esmCore = await import('@itharbors/ui-core');
+
+            const expectedKeys = Object.keys(cjsCore)
+                .filter((k) => k !== '__esModule')
+                .sort();
+            assert.deepStrictEqual(Object.keys(esmCore).sort(), expectedKeys);
+
+            for (const key of expectedKeys) {
+                assert.strictEqual(typeof esmCore[key], typeof cjsCore[key], `ESM 导出项 ${key} 类型应与 CJS 一致`);
+            }
+
+            // 验证移除 mangleProps 并改用词法私有槽后，下游子类定义任意单字母或 _ 前缀属性不会污染 BaseElement 内部状态
+            let renderedCount = 0;
+            class SubWidget extends esmCore.BaseElement {
+                constructor() {
+                    super();
+                    this.a = 'user-a';
+                    this.o = 'user-o';
+                    this._inited = 'user-inited';
+                    this._dirty = 'user-dirty';
+                }
+                get defaultData() {
+                    return { count: 0 };
+                }
+                get HTMLTemplate() {
+                    return '<span part="base">ok</span>';
+                }
+                get HTMLStyle() {
+                    return ':host { display: inline-block; }';
+                }
+                onRender() {
+                    renderedCount += 1;
+                }
+            }
+
+            esmCore.registerElement('esm-sub-widget', SubWidget);
+            const inst = document.createElement('v-esm-sub-widget');
+            document.body.appendChild(inst);
+
+            assert.strictEqual(inst.a, 'user-a');
+            assert.strictEqual(inst.o, 'user-o');
+            assert.strictEqual(inst._inited, 'user-inited');
+            assert.strictEqual(inst._dirty, 'user-dirty');
+
+            inst.setProperty('count', 1);
+            env.flushRAF();
+            assert.strictEqual(renderedCount, 1);
+        });
+
+        it('静态导出 bundle/theme.css（@itharbors/ui-core/theme.css）包含全部 Light/Dark 令牌且零 JS 体积膨胀', () => {
+            const fs = require('fs');
+            const pkgJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../package.json'), 'utf8'));
+            assert.strictEqual(pkgJson.exports['./theme.css'], './bundle/theme.css');
+
+            const themeCssPath = path.resolve(__dirname, '../bundle/theme.css');
+            assert.ok(fs.existsSync(themeCssPath), 'element/core/bundle/theme.css should be emitted during build');
+            const staticCss = fs.readFileSync(themeCssPath, 'utf8');
+            const { THEME_CSS } = require(CORE_DIST_INDEX);
+
+            const expectedVars = Array.from(new Set(Array.from(THEME_CSS.matchAll(/(--ui-[a-z0-9-]+)\s*:/g)).map((m) => m[1])));
+            assert.ok(expectedVars.length >= 25);
+            for (const token of expectedVars) {
+                assert.ok(staticCss.includes(`${token}:`), `bundle/theme.css missing token ${token}`);
+            }
+            assert.ok(staticCss.includes('@layer ui-base,ui-themes;'), 'bundle/theme.css must declare @layer ui-base, ui-themes order');
+            assert.ok(staticCss.includes('@layer ui-base{'), 'bundle/theme.css must wrap base tokens in @layer ui-base');
+            assert.ok(staticCss.includes('data-ui-theme'), 'bundle/theme.css must include light/dark theme selectors');
         });
     });
 });

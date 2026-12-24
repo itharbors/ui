@@ -1,0 +1,547 @@
+{
+  "schemaVersion": "2.1.0",
+  "readme": "README.md",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "source/index.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "TreeElement",
+          "tagName": "v-tree",
+          "customElement": true,
+          "summary": "100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.",
+          "description": "100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [
+            {
+              "name": "selection-mode",
+              "type": {
+                "text": "'single' | 'multiple' | 'none'"
+              },
+              "default": "'single'",
+              "description": "Controls click/Ctrl/Shift selection behavior"
+            },
+            {
+              "name": "draggable-items",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Enables controlled drag-and-drop item-drop intents"
+            },
+            {
+              "name": "line-height",
+              "type": {
+                "text": "px"
+              },
+              "default": "24",
+              "description": "Row height in pixels used for virtual scroll pool math"
+            }
+          ],
+          "members": [
+            {
+              "kind": "method",
+              "name": "setTreeData",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "tree",
+                  "type": {
+                    "text": "TreeItem<T>[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "设置嵌套树数据，重建扁平缓存并刷新视图"
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedIds",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "string[]"
+                }
+              },
+              "description": "获取当前所有已选中节点的 ID 列表"
+            },
+            {
+              "kind": "method",
+              "name": "getSelectedItems",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "TreeItem<T>[]"
+                }
+              },
+              "description": "获取当前所有已选中的原始业务节点对象列表"
+            },
+            {
+              "kind": "method",
+              "name": "setSelectedIds",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "ids",
+                  "type": {
+                    "text": "string[]"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "编程式设置选中节点 ID（自动过滤不存在的 ID）"
+            },
+            {
+              "kind": "method",
+              "name": "clearSelection",
+              "privacy": "public",
+              "parameters": [],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "清空所有选中状态"
+            },
+            {
+              "kind": "method",
+              "name": "toggleFold",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "fold",
+                  "type": {
+                    "text": "boolean"
+                  },
+                  "optional": true
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "折叠或展开指定节点（未传 fold 则取反）"
+            },
+            {
+              "kind": "method",
+              "name": "expandTo",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "自动展开目标节点的所有祖先节点（返回目标是否存在）"
+            },
+            {
+              "kind": "method",
+              "name": "scrollToItem",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "自动展开祖先并将目标节点滚动至可视区域内"
+            },
+            {
+              "kind": "method",
+              "name": "setFilter",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "filter",
+                  "type": {
+                    "text": "string | ((item: TreeItem<T>) => boolean) | null"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "按关键字（大小写不敏感匹配 name）或谓词函数过滤树，传 null 或空串恢复全量"
+            },
+            {
+              "kind": "method",
+              "name": "registerUpdateItem",
+              "privacy": "public",
+              "parameters": [
+                {
+                  "name": "func",
+                  "type": {
+                    "text": "($item: TreeItemElement, data: TreeItemRenderData) => void"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "注册自定义行 DOM 更新函数"
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "selection-changed",
+              "type": {
+                "text": "CustomEvent<SelectionChangedDetail>"
+              },
+              "description": "Fires when user interaction changes selected node IDs"
+            },
+            {
+              "name": "fold-changed",
+              "type": {
+                "text": "CustomEvent<FoldChangedDetail>"
+              },
+              "description": "Fires when user expands or collapses a branch via arrow, dblclick, or ←/→"
+            },
+            {
+              "name": "item-click",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Fires when a non-disabled tree row is clicked"
+            },
+            {
+              "name": "item-dblclick",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Cancelable double-click event before default branch fold toggle"
+            },
+            {
+              "name": "item-contextmenu",
+              "type": {
+                "text": "CustomEvent<ItemMouseEventDetail>"
+              },
+              "description": "Fires on right-click contextmenu over a non-disabled tree row"
+            },
+            {
+              "name": "item-drop",
+              "type": {
+                "text": "CustomEvent<ItemDropDetail>"
+              },
+              "description": "Controlled drag-and-drop intent ({ sourceIds, targetId, position }); mutates no external data automatically"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional declarative <v-tree-item> Light DOM row template cloned by the virtual pool"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "base",
+              "description": "Virtual scroll content viewport <section class=\"content\">"
+            }
+          ],
+          "metadata": {
+            "package": "@itharbors/ui-tree",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-tree",
+              "pure": null,
+              "package": "@itharbors/ui-tree"
+            },
+            "bundleSize": {
+              "ownMinBytes": 20923,
+              "ownGzipBytes": 6208,
+              "ownMinKB": "20.43",
+              "ownGzipKB": "6.06",
+              "standaloneGzipKB": "8.94",
+              "budgetGzipKB": "7.00"
+            },
+            "observedAttributes": [
+              "selection-mode",
+              "draggable-items",
+              "line-height"
+            ],
+            "reflectedStates": [
+              "draggable-items"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "selection-changed",
+                "type": {
+                  "text": "CustomEvent<SelectionChangedDetail>"
+                },
+                "description": "Fires when user interaction changes selected node IDs",
+                "detailType": "SelectionChangedDetail",
+                "detailShape": "{ selectedIds: string[]; selectedItems: TreeItem<any>[] }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "fold-changed",
+                "type": {
+                  "text": "CustomEvent<FoldChangedDetail>"
+                },
+                "description": "Fires when user expands or collapses a branch via arrow, dblclick, or ←/→",
+                "detailType": "FoldChangedDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; fold: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-click",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Fires when a non-disabled tree row is clicked",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-dblclick",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Cancelable double-click event before default branch fold toggle",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-contextmenu",
+                "type": {
+                  "text": "CustomEvent<ItemMouseEventDetail>"
+                },
+                "description": "Fires on right-click contextmenu over a non-disabled tree row",
+                "detailType": "ItemMouseEventDetail",
+                "detailShape": "{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
+                "name": "item-drop",
+                "type": {
+                  "text": "CustomEvent<ItemDropDetail>"
+                },
+                "description": "Controlled drag-and-drop intent ({ sourceIds, targetId, position }); mutates no external data automatically",
+                "detailType": "ItemDropDetail",
+                "detailShape": "{ sourceIds: string[]; targetId: string; position: DropPosition; originalEvent: DragEvent }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        },
+        {
+          "kind": "class",
+          "name": "TreeItemElement",
+          "tagName": "v-tree-item",
+          "customElement": true,
+          "summary": "Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.",
+          "description": "Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.",
+          "superclass": {
+            "name": "BaseElement",
+            "package": "@itharbors/ui-core"
+          },
+          "attributes": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "root",
+              "privacy": "public",
+              "type": {
+                "text": "HTMLElement | ShadowRoot"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "registerStyle",
+              "privacy": "public",
+              "inheritedFrom": {
+                "name": "BaseElement",
+                "package": "@itharbors/ui-core"
+              },
+              "parameters": [
+                {
+                  "name": "cssText",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Injects an instance-scoped Constructable Stylesheet (CSSStyleSheet) into this element shadowRoot."
+            }
+          ],
+          "events": [
+            {
+              "name": "change-fold",
+              "type": {
+                "text": "CustomEvent<DetailChangeFold>"
+              },
+              "description": "Internal row arrow fold toggle notification consumed by <v-tree>"
+            }
+          ],
+          "slots": [
+            {
+              "name": "",
+              "description": "Optional custom row template content (sets [custom] on host and binds via registerUpdateItem)"
+            }
+          ],
+          "cssParts": [],
+          "metadata": {
+            "package": "@itharbors/ui-tree",
+            "category": "Composite & Engine",
+            "focusModel": "Composite-Roving-Focus",
+            "focusKey": "roving",
+            "imports": {
+              "subpath": "@itharbors/ui-tree",
+              "pure": null,
+              "package": "@itharbors/ui-tree"
+            },
+            "bundleSize": {
+              "ownMinBytes": 20923,
+              "ownGzipBytes": 6208,
+              "ownMinKB": "20.43",
+              "ownGzipKB": "6.06",
+              "standaloneGzipKB": "8.94",
+              "budgetGzipKB": "7.00"
+            },
+            "observedAttributes": [],
+            "reflectedStates": [
+              "selected",
+              "focused",
+              "disabled",
+              "custom",
+              "drop-position"
+            ],
+            "exportparts": [],
+            "eventContracts": [
+              {
+                "name": "change-fold",
+                "type": {
+                  "text": "CustomEvent<DetailChangeFold>"
+                },
+                "description": "Internal row arrow fold toggle notification consumed by <v-tree>",
+                "detailType": "DetailChangeFold",
+                "detailShape": "{ elem: TreeItemElement; fold: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              }
+            ]
+          }
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "TreeElement",
+          "declaration": {
+            "name": "TreeElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-tree",
+          "declaration": {
+            "name": "TreeElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeItemElement",
+          "declaration": {
+            "name": "TreeItemElement",
+            "module": "source/index.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "v-tree-item",
+          "declaration": {
+            "name": "TreeItemElement",
+            "module": "source/index.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

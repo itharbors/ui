@@ -1,0 +1,227 @@
+@layer ui-base, ui-themes;
+
+@layer ui-themes.ide {
+    /* Layer 1: High-Density Web IDE & Property Inspector Workbench Tokens */
+    [data-ui-skin="ide"],
+    [data-ui-skin="ide"] [data-ui-theme="light"] {
+        --ui-ide-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+        --ui-color-bg: #f3f4f6;
+        --ui-color-surface: #ffffff;
+        --ui-color-surface-hover: #eaedf1;
+        --ui-color-surface-selected: #dbeafe;
+        --ui-color-grid: #e1e5eb;
+        --ui-color-text: #1e232a;
+        --ui-color-text-secondary: #68707c;
+        --ui-color-border: #cfd4dc;
+        --ui-color-primary: #0066cc;
+        --ui-color-success: #15803d;
+        --ui-color-warn: #b45309;
+        --ui-color-danger: #dc2626;
+        --ui-color-primary-line: #0066cc;
+        --ui-color-success-line: #15803d;
+        --ui-color-warn-line: #b45309;
+        --ui-color-danger-line: #dc2626;
+        --ui-size-line: 22;
+        --ui-line-height: 22px;
+        --ui-size-font: 11.5;
+        --ui-font-size: 11.5px;
+        --ui-size-radius: 3;
+        --ui-radius: 3px;
+        --ui-anim-duration: 0.1s;
+    }
+
+    [data-ui-theme="dark"][data-ui-skin="ide"],
+    [data-ui-theme="dark"] [data-ui-skin="ide"],
+    [data-ui-skin="ide"] [data-ui-theme="dark"] {
+        --ui-color-bg: #18191c;
+        --ui-color-surface: #22242a;
+        --ui-color-surface-hover: #2c2f37;
+        --ui-color-surface-selected: #1c3554;
+        --ui-color-grid: #252831;
+        --ui-color-text: #dcdfe4;
+        --ui-color-text-secondary: #8b929e;
+        --ui-color-border: #363a45;
+        --ui-color-primary: #3794ff;
+        --ui-color-success: #3fb950;
+        --ui-color-warn: #d29922;
+        --ui-color-danger: #f85149;
+        --ui-color-primary-line: #3794ff;
+        --ui-color-success-line: #3fb950;
+        --ui-color-warn-line: #d29922;
+        --ui-color-danger-line: #f85149;
+    }
+
+    /* Layer 2: Compact Inspector Controls, Precision 1px Focus Rings & Outliner Aesthetics */
+    [data-ui-skin="ide"] v-text[code]::part(base) {
+        font-family: var(--ui-ide-mono);
+        font-size: 10.5px;
+        padding: 0 4px;
+        border-radius: 2px;
+    }
+
+    /* Inspector Collapsible-Style Section Panel */
+    [data-ui-skin="ide"] v-panel::part(base) {
+        border-radius: 3px;
+    }
+    [data-ui-skin="ide"] v-panel::part(header) {
+        padding: 5px 10px;
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: var(--ui-color-surface-hover);
+        color: var(--ui-color-text-secondary);
+    }
+    [data-ui-skin="ide"] v-panel::part(body) {
+        padding: 8px 10px;
+    }
+    [data-ui-skin="ide"] v-panel::part(footer) {
+        padding: 5px 10px;
+        background: var(--ui-color-surface-hover);
+    }
+
+    [data-ui-skin="ide"] v-divider::part(label) {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0 6px;
+    }
+
+    /* Compact IDE Toolbar & Inspector Buttons */
+    [data-ui-skin="ide"] v-button::part(base) {
+        min-height: 22px;
+        padding: 1px 8px;
+        gap: 4px;
+        border-radius: 3px;
+        font-weight: 500;
+        font-size: 11.5px;
+    }
+    [data-ui-skin="ide"] v-button[variant="solid"]::part(base) {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    [data-ui-skin="ide"] v-button[focused]::part(base) {
+        outline: 1px solid var(--ui-color-primary);
+        outline-offset: 0;
+        border-color: var(--ui-color-primary);
+    }
+    [data-ui-skin="ide"] v-button[active]::part(base) {
+        filter: brightness(0.95);
+    }
+
+    /* Property Inspector Text, Numeric Scrub & Combobox Fields */
+    [data-ui-skin="ide"] v-input::part(base),
+    [data-ui-skin="ide"] v-number::part(base),
+    [data-ui-skin="ide"] v-select::part(trigger) {
+        min-height: 22px;
+        border-radius: 3px;
+        padding: 0 6px;
+    }
+    [data-ui-skin="ide"] v-number::part(base) {
+        padding: 0;
+    }
+    [data-ui-skin="ide"] v-number::part(input) {
+        font-family: var(--ui-ide-mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        padding: 1px 5px;
+    }
+    [data-ui-skin="ide"] v-number::part(prefix) {
+        padding: 0 5px;
+        align-self: stretch;
+        background: var(--ui-color-surface-hover);
+        border-right: 1px solid var(--ui-color-border);
+        font-family: var(--ui-ide-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+    }
+    [data-ui-skin="ide"] v-number::part(suffix) {
+        font-family: var(--ui-ide-mono);
+        font-size: 10px;
+        padding-right: 5px;
+    }
+    [data-ui-skin="ide"] v-number::part(step-up),
+    [data-ui-skin="ide"] v-number::part(step-down) {
+        font-size: 8px;
+        padding: 0 4px;
+    }
+
+    [data-ui-skin="ide"] v-input[focused]::part(base),
+    [data-ui-skin="ide"] v-number[focused]::part(base),
+    [data-ui-skin="ide"] v-number[scrubbing]::part(base),
+    [data-ui-skin="ide"] v-select[focused]::part(trigger),
+    [data-ui-skin="ide"] v-select[open]::part(trigger) {
+        outline: none;
+        border-color: var(--ui-color-primary);
+        box-shadow: inset 0 0 0 1px var(--ui-color-primary);
+    }
+    [data-ui-skin="ide"] v-input[invalid]::part(base),
+    [data-ui-skin="ide"] v-number[invalid]::part(base),
+    [data-ui-skin="ide"] v-select[invalid]::part(trigger) {
+        outline: none;
+        border-color: var(--ui-color-danger);
+        box-shadow: inset 0 0 0 1px var(--ui-color-danger);
+    }
+
+    /* Compact Boolean Inspector Controls */
+    [data-ui-skin="ide"] v-checkbox::part(control) {
+        width: 13px;
+        height: 13px;
+        border-radius: 2px;
+    }
+    [data-ui-skin="ide"] v-checkbox[focused]::part(control) {
+        outline: 1px solid var(--ui-color-primary);
+        outline-offset: 1px;
+    }
+
+    [data-ui-skin="ide"] v-switch::part(track) {
+        width: 26px;
+        height: 14px;
+        border-radius: 3px;
+    }
+    [data-ui-skin="ide"] v-switch::part(thumb) {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+    }
+    [data-ui-skin="ide"] v-switch[checked]::part(thumb) {
+        transform: translateX(12px);
+    }
+    [data-ui-skin="ide"] v-switch[focused]::part(track) {
+        outline: 1px solid var(--ui-color-primary);
+        outline-offset: 1px;
+    }
+
+    /* Compact Dropdown Menu & Popover */
+    [data-ui-skin="ide"] v-popup::part(popup),
+    [data-ui-skin="ide"] v-select::part(popup) {
+        border-radius: 3px;
+    }
+    [data-ui-skin="ide"] v-select::part(listbox) {
+        border-radius: 3px;
+        padding: 2px;
+    }
+    [data-ui-skin="ide"] v-select::part(option) {
+        padding: 3px 8px;
+        border-radius: 2px;
+        font-size: 11.5px;
+    }
+    [data-ui-skin="ide"] v-select::part(arrow) {
+        font-size: 10px;
+    }
+
+    /* Heavy Workbench Engines: Outliner <v-tree> & Node Editor <v-graph> */
+    [data-ui-skin="ide"] v-tree {
+        border-radius: 3px;
+        font-size: 11.5px;
+        --item-element-height: 22px;
+    }
+    [data-ui-skin="ide"] v-graph {
+        border-radius: 3px;
+        font-size: 11.5px;
+    }
+    [data-ui-skin="ide"] v-tree:focus-visible,
+    [data-ui-skin="ide"] v-graph:focus-visible {
+        outline: 1px solid var(--ui-color-primary);
+        outline-offset: -1px;
+    }
+}

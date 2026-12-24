@@ -1,6 +1,9 @@
 'use strict';
 
+import { CEM_PACKAGE_SIZES, CEM_TOKENS, CEM_ELEMENTS_BY_TAG } from './registry.js';
+
 export function renderOverview(container) {
+    const totalElements = Object.keys(CEM_ELEMENTS_BY_TAG).length;
     container.innerHTML = `
 <div class="foundation-page">
     <div class="page-header">
@@ -12,16 +15,18 @@ export function renderOverview(container) {
             <div class="meta-badges">
                 <span class="badge">Skeleton-First</span>
                 <span class="badge">Zero Dependencies</span>
-                <span class="badge badge-mono">Custom Elements v1</span>
+                <a class="badge badge-mono" href="/custom-elements.json" target="_blank" rel="noopener">CEM v2.1</a>
+                <a class="badge badge-mono" href="/blueprints.json" target="_blank" rel="noopener">blueprints.json</a>
+                <a class="badge badge-mono" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
             </div>
         </div>
-        <p class="page-desc">“给 UI 的框，把视觉样式权交给上层。” — 零外部运行时依赖、极简线框基态的通用 Web Components 框架。点击左侧任意元素进入其独立专页测试交互、焦点与外部换肤。</p>
+        <p class="page-desc">“给 UI 的框，把视觉样式权交给上层。” — 零外部运行时依赖、极简线框基态的通用 Web Components 框架。全站契约表与 Gzip 指标均由 TypeScript AST 构建期生成的 <code>custom-elements.json</code> 同源驱动。</p>
     </div>
 
     <div class="kpi-strip">
-        <div class="kpi-box"><div class="kpi-val">3.50 KB</div><div class="kpi-lbl">ui-core 底座 Gzip</div></div>
-        <div class="kpi-box"><div class="kpi-val">8.46 KB</div><div class="kpi-lbl">ui-primitives 10 原语合计 Gzip</div></div>
-        <div class="kpi-box"><div class="kpi-val">6 / 12</div><div class="kpi-lbl">正交元素分类 / 已落地组件</div></div>
+        <div class="kpi-box"><div class="kpi-val">${CEM_PACKAGE_SIZES.core.ownGzipKB} KB</div><div class="kpi-lbl">ui-core 底座 Gzip</div></div>
+        <div class="kpi-box"><div class="kpi-val">${CEM_PACKAGE_SIZES.primitives.ownGzipKB} KB</div><div class="kpi-lbl">ui-primitives 10 原语合计 Gzip</div></div>
+        <div class="kpi-box"><div class="kpi-val">6 / ${totalElements}</div><div class="kpi-lbl">正交元素分类 / 已注册 &lt;v-*&gt; 元素</div></div>
         <div class="kpi-box"><div class="kpi-val">0 deps</div><div class="kpi-lbl">纯浏览器原生标准实现</div></div>
     </div>
 
@@ -239,20 +244,22 @@ export function renderOverview(container) {
 }
 
 export function renderStyling(container) {
-    const tokens = [
-        '--ui-color-bg',
-        '--ui-color-surface',
-        '--ui-color-surface-hover',
-        '--ui-color-surface-selected',
-        '--ui-color-border',
-        '--ui-color-grid',
-        '--ui-color-text',
-        '--ui-color-text-secondary',
-        '--ui-color-primary',
-        '--ui-color-success',
-        '--ui-color-warn',
-        '--ui-color-danger',
-    ];
+    const tokens = CEM_TOKENS.filter((t) =>
+        [
+            '--ui-color-bg',
+            '--ui-color-surface',
+            '--ui-color-surface-hover',
+            '--ui-color-surface-selected',
+            '--ui-color-border',
+            '--ui-color-grid',
+            '--ui-color-text',
+            '--ui-color-text-secondary',
+            '--ui-color-primary',
+            '--ui-color-success',
+            '--ui-color-warn',
+            '--ui-color-danger',
+        ].includes(t.name),
+    ).map((t) => t.name);
 
     container.innerHTML = `
 <div class="foundation-page">
@@ -268,7 +275,7 @@ export function renderStyling(container) {
                 <span class="badge">registerStyle()</span>
             </div>
         </div>
-        <p class="page-desc">全框架遵循由轻到重的四层开放样式定制契约。点击顶栏 <code>Light / Dark</code> 与 <code>Skin: Wireframe / Modern / Cyber</code> 可实时观察下方色板与全站组件无侵入换肤。</p>
+        <p class="page-desc">全框架遵循由轻到重的四层开放样式定制契约，并提供静态防 FOUC <code>@itharbors/ui-core/theme.css</code> 与可插拔纯 CSS 主题包 <code>@itharbors/ui-themes</code>。点击顶栏 <code>Light / Dark</code> 与 <code>Skin: Wireframe / Modern / Cyber / IDE</code> 可实时体验无侵入换肤。</p>
     </div>
 
     <div class="cat-cards" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
@@ -298,23 +305,17 @@ export function renderStyling(container) {
     </section>
 
     <section class="spec-block">
-        <h2>External Skinning Example（100% 零组件内部改动）</h2>
+        <h2>Pluggable Pure-CSS Themes (<code>@itharbors/ui-themes</code> — Zero Shadow DOM Hacks)</h2>
         <div class="playground-card" style="grid-template-columns: 1fr;">
-            <div class="code-stage" style="min-height: 160px;">
-                <pre>html[data-skin="modern"] {
-  --ui-color-primary: #6366f1;
-  --ui-radius: 10px;
-}
+            <div class="code-stage" style="min-height: 180px;">
+                <pre>/* 用法 ①：单主题直引即默认生效（支持 SSR 零 FOUC 配合 @itharbors/ui-core/theme.css） */
+import '@itharbors/ui-core/theme.css';
+import '@itharbors/ui-themes/ide.css'; // 或 modern.css / cyber.css
 
-v-button::part(base) {
-  border-radius: 999px;
-  font-weight: 600;
-}
-
-v-input[focused]::part(base),
-v-select[open]::part(trigger) {
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
-}</pre>
+/* 用法 ②：聚合引入 skins.css 并通过 data-ui-skin="wireframe|modern|cyber|ide" 动态切换 */
+import '@itharbors/ui-themes/skins.css';
+import { setSkin } from '@itharbors/ui-themes';
+setSkin('ide');</pre>
             </div>
         </div>
     </section>

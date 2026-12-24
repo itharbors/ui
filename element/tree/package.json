@@ -5,16 +5,24 @@
   "main": "./dist/index.js",
   "module": "./bundle/ui-tree.esm.js",
   "types": "./dist/index.d.ts",
+  "customElements": "./custom-elements.json",
   "files": [
     "dist",
-    "bundle"
+    "bundle",
+    "custom-elements.json",
+    "custom-elements-jsx.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./bundle/ui-tree.esm.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./jsx": {
+      "types": "./custom-elements-jsx.d.ts",
+      "default": "./custom-elements-jsx.d.ts"
+    },
+    "./custom-elements.json": "./custom-elements.json"
   },
   "scripts": {
     "dev": "node ./scripts/dev",
