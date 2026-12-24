@@ -21,6 +21,8 @@ export {
 const BLUEPRINT_SHORT_NAV = {
     'popup-controls': { navTitle: 'Popup Controls', badge: 'ui' },
     'split-layout': { navTitle: 'Split Layout', badge: 'ui' },
+    'toggle-toolbar': { navTitle: 'Toggle Toolbar', badge: 'ui' },
+    'tab-panels': { navTitle: 'Tabs', badge: 'ui' },
     'confirm-copy': { navTitle: 'Confirm Copy', badge: 'ui' },
 
     'status-feedback': { navTitle: 'Status Feedback', badge: 'ui' },

@@ -1,6 +1,8 @@
 'use strict';
 
 import '/primitives/ui-primitives.esm.js';
+import { bindRovingFocus, bindToggle } from '/behaviors/controls.mjs';
+import { mountControls } from './recipe-controls.mjs';
 import { bindPopup } from '/behaviors/popup.mjs';
 import { bindSplit } from '/behaviors/split.mjs';
 import { mountLayers } from './recipe-layers.mjs';
@@ -1030,6 +1032,7 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
         const doc = new DOMParser().parseFromString(bp.code, 'text/html');
         const root = doc.querySelector('.ui-recipe');
         $stage.append(doc.querySelector('style[data-recipe]'), root);
+        if (bp.behavior === 'controls') return mountControls(root, bindRovingFocus, bindToggle);
         if (bp.behavior === 'popup') return mountLayers(root, bindPopup);
         if (bp.behavior === 'split') return bindSplit(root.querySelector('v-divider'));
         if (bp.behavior === 'textarea') return bindTextarea(root.querySelector('textarea')).dispose;

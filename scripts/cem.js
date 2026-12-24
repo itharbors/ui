@@ -1974,7 +1974,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '',
         '## 2. Critical AI & Consumer Guardrails',
         '',
-        'Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup, bindSplit, bindTextarea and bindDialog from @itharbors/ui-primitives/behaviors/{popup,split,textarea,dialog} respectively. Dispose bindings before unmounting. Add tags only for independent semantics or lifecycles that composition cannot support.',
+        'Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup, bindSplit, bindTextarea and bindDialog from @itharbors/ui-primitives/behaviors/{popup,split,textarea,dialog} respectively. Share bindRovingFocus and bindToggle via @itharbors/ui-primitives/behaviors/controls for toolbars and tabs. Dispose bindings before unmounting. Add tags only for independent semantics or lifecycles that composition cannot support.',
         '',
         '1. **NEVER pierce Shadow DOM**: Selectors like `v-button div`, `v-input input`, or `/deep/` fail 100%. Use the **4-Layer Open Styling Contract**:',
         '   - **Layer 1 (`--ui-*` CSS Tokens)**: Override tokens on `:root`, `[data-ui-theme="dark"]`, or container/host elements; toggle dark mode via `setTheme("light" | "dark")` or pre-load `@itharbors/ui-core/theme.css`.',

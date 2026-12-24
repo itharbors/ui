@@ -214,7 +214,7 @@ function scoreBlueprint(bp: BlueprintContract, tokenized: TokenizedQuery) {
         { text: bp.elements.join(' '), weight: 5 },
     ];
     const result = scoreCorpusFields(fields, tokenized);
-    const names = [bp.id, ...bp.keywords, ...bp.synonyms.en, ...bp.synonyms.zh];
+    const names = [bp.id, bp.title, bp.titleZh, ...bp.keywords, ...bp.synonyms.en, ...bp.synonyms.zh];
     if (names.some(name => name.toLowerCase() === tokenized.text)) {
         // Exact names outrank the maximum contribution of all expanded synonyms.
         result.score += 11 * (1 + tokenized.expanded.length);

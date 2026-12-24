@@ -95,7 +95,7 @@ setSkin('ide');
 
 ## IDE & Editor Blueprints + Agent-Ready CLI / MCP (`@itharbors/ui-cli`)
 
-[`blueprints.json`](./blueprints.json) ships **11 runnable UI compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
+[`blueprints.json`](./blueprints.json) ships **13 runnable UI compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
 
 - **`ide-workbench-shell`**: Three-Column Web IDE Workbench (Left `<v-tree>` explorer + Center `<v-graph>` canvas & toolbar + Right `<v-panel>` synchronized inspector).
 - **`property-inspector`**: Precision Property Inspector (`<v-panel>` + `<v-divider>` groups, `<v-number scrub>` axis drag-scrubbing, `<v-input clearable>` `[invalid]` validation, `<v-select>`, `<v-switch>`, `<v-checkbox>`).
@@ -103,6 +103,7 @@ setSkin('ide');
 - **`floating-command-toolbar`**: Top-Layer Floating Command Palette (`<v-popup>` `popover="manual"` escaping `overflow: hidden` + `<v-input type="search" clearable>` + `<v-button>` action dispatch).
 - **`schema-flow-builder`**: Visual Flowchart / UML Class Diagram Modeler (`flow-chart` & `class-diagram` presets + `exportGraph()` / `importGraph()` JSON loop + `setTheme` / `setSkin`).
 - **`status-feedback` · `segmented-filter` · `textarea-field`** — Status feedback, segmented filters and multiline fields. See [composition guidelines](docs/architecture/composition.md).
+- **`toggle-toolbar` · `tab-panels`** — Tabs and toggle toolbars share keyboard navigation.
 - **`popup-controls` · `split-layout` · `confirm-copy`** — Popup controls, resizable panes, native confirmation and clipboard feedback.
 
 ### Zero-Dependency CLI & Local `stdio` MCP Server
@@ -152,7 +153,7 @@ npm start
 ```
 
 The local preview site (`scripts/server.js`) serves:
-- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`) and [`blueprints.json`](./blueprints.json), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), **11 live interactive `#/blueprints/<id>` compositions**, live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
+- **Swiss-Blueprint Design System & Playground (`http://localhost:4000/`)**: Driven directly by build-generated CEM (`custom-elements.json`) and [`blueprints.json`](./blueprints.json), featuring global Light/Dark & `@itharbors/ui-themes` skin switcher (`Wireframe` / `Modern` / `Cyber` / `IDE`), **13 live interactive `#/blueprints/<id>` compositions**, live Tab-focus verifier, dedicated Props Inspector + Event Console pages for all 10 primitives, a **3-scenario `<v-tree>` Studio (up to 100,000 virtualized nodes)**, and a **5-scenario `<v-graph>` Studio (up to 1,000 nodes + live JSON import/export)**.
 - **Machine-Readable Contract Endpoints**: `/llms.txt`, `/custom-elements.json`, `/blueprints.json`, `/primitives/custom-elements.json`, `/tree/custom-elements.json`, `/graph/custom-elements.json`.
 - **Standalone Example Pages**: `/primitives/gallery.html`, `/primitives/wireframe-graph.html`, `/tree/tree.html`, `/tree/custom.html`, `/graph/flow.html`, `/graph/class.html`, `/graph/custom.html`.
 

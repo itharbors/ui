@@ -36,8 +36,8 @@
 
 - **机器可读契约（`npm run build` 自动同源生成，严禁手改漂移）**：
   - [`custom-elements.json`](./custom-elements.json) & `element/{primitives,tree,graph}/custom-elements.json`：标准 **Custom Elements Manifest v2.1.0**（15 个 `<v-*>` 元素完整属性/方法/部件/插槽/反射状态/事件与 30 个 `--ui-*` 令牌）。
-  - [`blueprints.json`](./blueprints.json)：11 套通用控件与编辑器组合蓝图事实源（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`、`status-feedback`、`segmented-filter`、`textarea-field`、`popup-controls`、`split-layout`、`confirm-copy`，仅引用真实 `<v-*>` 元素并附完整可运行 HTML + ESM 代码模板）。
-  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（含 15 个元素、30 个令牌、护栏及 11 套 Blueprints 索引；预览站同步暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json`）。
+  - [`blueprints.json`](./blueprints.json)：13 套通用控件与编辑器组合蓝图事实源（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`、`status-feedback`、`segmented-filter`、`textarea-field`、`popup-controls`、`split-layout`、`confirm-copy`、`toggle-toolbar`、`tab-panels`，仅引用真实 `<v-*>` 元素并附完整可运行 HTML + ESM 代码模板）。
+  - [`llms.txt`](./llms.txt)：面向 AI Coding Agents 的高信噪比单文件契约速查（含 15 个元素、30 个令牌、护栏及 13 套 Blueprints 索引；预览站同步暴露 `/llms.txt`、`/custom-elements.json` 与 `/blueprints.json`）。
   - [`custom-elements-jsx.d.ts`](./custom-elements-jsx.d.ts) & `element/{primitives,tree,graph}/custom-elements-jsx.d.ts`（子路径 `./jsx`）：`HTMLElementTagNameMap` 与 TypeScript / React 19 `JSX.IntrinsicElements` 强类型声明。
   - `element/cli/data/{custom-elements.json,blueprints.json,llms.txt}`：`npm run build` / `npm run cem` 自动字节级同步的自包含契约快照，保障 `@itharbors/ui-cli` 独立发布打包完整且零陈旧。
 
@@ -130,7 +130,7 @@ npm install                  # 安装根工作区并链接 element/* 本地子�
 npm run build                # 按拓扑序构建全部子包 + Gzip 红线门禁 + 生成 CEM / blueprints.json / llms.txt / JSX .d.ts / CLI data 快照
 npm run cem                  # 单独运行基于 TypeScript AST 的 CEM v2.1.0、blueprints.json、llms.txt 与 CLI 快照同步器
 npm test                     # 运行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测及契约同步校验
-npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 11 套 Blueprints 门禁
+npm run test:browser         # 启动预览服务并在真实无头 Chromium 中执行 E2E、四层样式计算值、键盘无障碍 (a11y) 与 13 套 Blueprints 门禁
 npm run ci                   # 完整 CI 流水线（npm install && npm run build && npm test && npm run test:packages && npm run test:browser）
 npm start                    # 启动本地设计系统与交互预览站（同 npm run server，默认 http://localhost:4000）
 NO_OPEN=1 PORT=4100 npm start # 无头/Agent 环境启动预览站（暴露 /、/llms.txt、/custom-elements.json、/blueprints.json、#/blueprints/* 等）
@@ -144,7 +144,7 @@ npx itharbors-ui init --dir <targetAppDir> --skin ide
 npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（兼容 NDJSON 与 Content-Length 帧）
 ```
 
-> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`，含 `#/blueprints` 11 套实时交互蓝图舞台）、机器可读契约（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
+> 预览站（`scripts/server.js`）同时挂载设计系统单页应用（`/` -> `scripts/server/index.html`，含 `#/blueprints` 13 套实时交互蓝图舞台）、机器可读契约（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`）以及各子包静态产物与独立示例路由（`/core/*`、`/primitives/*`、`/themes/*`、`/tree/*`、`/graph/*`），严禁破坏 `element/*/bundle/*` 的输出文件名。
 
 ### 5.2 Gzip 体积预算红线（SSOT: `docs/architecture/styling-contract.md`）
 

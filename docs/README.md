@@ -17,7 +17,7 @@
 - **[开放样式定制契约与包体控制规范](./architecture/styling-contract.md)**  
   极简线框基态、标准 `::part()` 解剖与宿主状态属性反射、`@itharbors/ui-core/theme.css` 静态零 FOUC 令牌、`@itharbors/ui-themes` 可插拔纯 CSS `@layer` 主题包、`registerStyle()` 注入机制，以及子路径按需加载、`sideEffects` 摇树与 Gzip 体积红线预算。
 - **[本地预览与文档测试站设计规范](./architecture/preview-site.md)**  
-  “瑞士极简建筑蓝图”整体视觉风格、左侧全元素独立路由与 `BLUEPRINTS` 领域样板导航、简单元素 Playground 专页、复杂引擎（Graph/Tree）多场景工作台专页及 11 套实时可交互组合蓝图舞台规范。
+  “瑞士极简建筑蓝图”整体视觉风格、左侧全元素独立路由与 `BLUEPRINTS` 领域样板导航、简单元素 Playground 专页、复杂引擎（Graph/Tree）多场景工作台专页及 13 套实时可交互组合蓝图舞台规范。
 
 ### 2. 组件详细设计规范 (`components/`)
 - **[`@itharbors/ui-core` 底座设计](./components/core.md)**  

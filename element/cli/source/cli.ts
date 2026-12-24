@@ -79,7 +79,7 @@ function formatHelp(version: string): string {
         '  itharbors-ui <command> [options]',
         '',
         'Commands:',
-        '  search <query> [--limit <n>] [--json]           Search 15 elements, 30 tokens, 4 skins & 11 blueprints',
+        '  search <query> [--limit <n>] [--json]           Search 15 elements, 30 tokens, 4 skins & 13 blueprints',
         '  component <tag-or-name> [--json]                Inspect a <v-*> element contract (alias: inspect)',
         '  tokens [--category <cat>] [--json]              Inspect --ui-* Light/Dark tokens & @layer cascade',
         '  themes [--json]                                 Inspect @itharbors/ui-themes skins & setSkin() usage',

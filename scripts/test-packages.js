@@ -26,6 +26,7 @@ try {
         }
     }
     fs.writeFileSync(path.join(cwd, 'consumer.mts'), `
+        import { bindRovingFocus, bindToggle } from '@itharbors/ui-primitives/behaviors/controls';
         import { bindPopup } from '@itharbors/ui-primitives/behaviors/popup';
         import { bindSplit } from '@itharbors/ui-primitives/behaviors/split';
         import { bindDialog } from '@itharbors/ui-primitives/behaviors/dialog';
@@ -36,7 +37,7 @@ try {
         import { queryGraphOption } from '@itharbors/ui-graph';
         import '@itharbors/ui-graph/flow-chart';
         import '@itharbors/ui-graph/class-diagram';
-        for (const bind of [bindPopup, bindSplit, bindDialog, bindTextarea]) {
+        for (const bind of [bindRovingFocus, bindToggle, bindPopup, bindSplit, bindDialog, bindTextarea]) {
             if (typeof bind !== 'function') throw Error('Missing behavior');
         }
         for (const preset of ['flow-chart', 'class-diagram']) {

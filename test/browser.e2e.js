@@ -683,7 +683,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         await page.close();
     });
 
-    it('6. IDE/编辑器领域组合蓝图（/blueprints.json 契约 + 全部 11 套 #/blueprints/<id> 真机交互舞台与 IDE 皮肤零报错验证）', async () => {
+    it('6. IDE/编辑器领域组合蓝图（/blueprints.json 契约 + 全部 13 套 #/blueprints/<id> 真机交互舞台与 IDE 皮肤零报错验证）', async () => {
         const page = await context.newPage();
         const pageErrors = [];
         const consoleErrors = [];
@@ -703,7 +703,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         const bpRes = await page.request.get(`${baseUrl}/blueprints.json`);
         assert.strictEqual(bpRes.status(), 200);
         const bpDoc = await bpRes.json();
-        assert.strictEqual(bpDoc.totalBlueprints, 11);
+        assert.strictEqual(bpDoc.totalBlueprints, 13);
         assert.deepStrictEqual(
             bpDoc.blueprints.map((b) => b.id),
             [
@@ -718,6 +718,8 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                 'popup-controls',
                 'split-layout',
                 'confirm-copy',
+                'toggle-toolbar',
+                'tab-panels',
             ],
         );
 
@@ -725,7 +727,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         await page.goto(`${baseUrl}/#/blueprints`, { waitUntil: 'networkidle' });
         await page.waitForSelector('.bp-card');
         const cardCount = await page.locator('.bp-card').count();
-        assert.strictEqual(cardCount, 11);
+        assert.strictEqual(cardCount, 13);
 
         await page.click('.skin-seg [data-skin="ide"]');
         await page.click('#theme-dark');
@@ -1010,6 +1012,68 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         });
         assert.deepStrictEqual(pixels, { values: [242, 310, 220], width: '220px', restored: '5px' });
 
+        const tools = await openRecipe('toggle-toolbar');
+        const bold = tools.locator('[data-format=bold]');
+        await bold.press('ArrowLeft');
+        assert.equal(await tools.locator(':focus').getAttribute('data-format'), 'underline');
+        await page.keyboard.press('Space');
+        await bold.press('Enter');
+        assert.equal(await tools.locator('[aria-pressed=true]').count(), 2);
+        assert.ok(await tools.locator('p.bold.underline').isVisible());
+
+        const tabs = await openRecipe('tab-panels');
+        const draft = tabs.locator('#draft-tab');
+        await draft.press('Tab');
+        assert.equal(await tabs.locator(':focus').getAttribute('data-format'), 'bold');
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('Space');
+        assert.ok(await tabs.locator('p.italic').isVisible());
+        await draft.press('End');
+        assert.ok(await tabs.locator('#info-body').isVisible());
+        assert.equal(await draft.getAttribute('aria-selected'), 'false');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Tab');
+        assert.equal(await tabs.locator(':focus').getAttribute('data-format'), 'italic');
+        assert.ok(await tabs.locator('p.italic').isVisible());
+
+        const lifecycle = await page.evaluate(async () => {
+            const { bindRovingFocus, bindToggle } = await import('/behaviors/controls.mjs');
+            const group = document.createElement('div');
+            group.dir = 'rtl';
+            group.innerHTML = '<button tabindex="3">A</button><button disabled>B</button><button hidden>C</button><button>D</button>';
+            document.body.append(group);
+            const [a, b, , d] = group.children;
+            const old = bindRovingFocus(group);
+            const focus = bindRovingFocus(group, { wrap: false });
+            old.dispose();
+            const press = key => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+            a.focus();
+            press('ArrowLeft');
+            const rtl = document.activeElement === d;
+            press('ArrowLeft');
+            const noWrap = document.activeElement === d;
+            d.disabled = true;
+            focus.refresh();
+            const fallback = a.tabIndex;
+            b.disabled = false;
+            const vertical = bindRovingFocus(group, { orientation: 'vertical' });
+            a.focus();
+            press('ArrowDown');
+            const moved = document.activeElement === b;
+            let count = 0;
+            const options = { onChange: () => count++ };
+            const stale = bindToggle(a, options);
+            const stop = bindToggle(a, options);
+            stale();
+            a.click();
+            stop();
+            a.click();
+            vertical.dispose();
+            group.remove();
+            return [rtl, noWrap, fallback, moved, count, a.tabIndex, b.hasAttribute('tabindex')];
+        });
+        assert.deepEqual(lifecycle, [true, true, 0, true, 1, 3, false]);
+
         const actions = await openRecipe('confirm-copy');
         await actions.locator('[data-confirm]').click();
         assert.strictEqual(await page.evaluate(() => document.activeElement.textContent), '取消');
@@ -1064,6 +1128,14 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                 assert.ok(await page.getByRole('menu').isVisible());
             }
             if (bp.id === 'split-layout') assert.equal(await page.locator('v-divider').getAttribute('aria-valuenow'), '40');
+            if (bp.behavior === 'controls') {
+                await page.locator('[data-format=bold]').click();
+                assert.ok(await page.locator('p.bold').isVisible());
+                if (bp.id === 'tab-panels') {
+                    await page.locator('#draft-tab').press('ArrowRight');
+                    assert.ok(await page.locator('#info-body').isVisible());
+                }
+            }
             if (bp.id === 'confirm-copy') {
                 await page.locator('[data-confirm]').click();
                 assert.ok(await page.locator('dialog').isVisible());

@@ -7,7 +7,7 @@ export const MCP_TOOL_DEFINITIONS = [
     {
         name: 'ui_search',
         description:
-            'Weighted bilingual (English & Chinese) keyword + synonym search across all 15 @itharbors/ui <v-*> custom elements, 30 --ui-* CSS tokens, 4 skin presets, and 11 UI blueprints.',
+            'Weighted bilingual (English & Chinese) keyword + synonym search across all 15 @itharbors/ui <v-*> custom elements, 30 --ui-* CSS tokens, 4 skin presets, and 13 UI blueprints.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -55,7 +55,7 @@ export const MCP_TOOL_DEFINITIONS = [
     {
         name: 'ui_list_blueprints',
         description:
-            'List all 11 domain composition blueprints for Web IDEs, property inspectors, tree-graph synchronization, floating Top-Layer command toolbars, flowchart/UML JSON modelers, feedback, filters, fields, popups, split panes and confirmation.',
+            'List all 13 domain composition blueprints for Web IDEs, property inspectors, tree-graph synchronization, floating Top-Layer command toolbars, flowchart/UML JSON modelers, feedback, filters, fields, popups, split panes, confirmation, toggle toolbars and tabs.',
         inputSchema: {
             type: 'object',
             properties: {},
@@ -71,7 +71,7 @@ export const MCP_TOOL_DEFINITIONS = [
                 id: {
                     type: 'string',
                     description:
-                        'Blueprint ID: "ide-workbench-shell", "property-inspector", "tree-graph-sync", "floating-command-toolbar", "schema-flow-builder", "status-feedback", "segmented-filter", "textarea-field", "popup-controls", "split-layout", or "confirm-copy".',
+                        'Blueprint ID: "ide-workbench-shell", "property-inspector", "tree-graph-sync", "floating-command-toolbar", "schema-flow-builder", "status-feedback", "segmented-filter", "textarea-field", "popup-controls", "split-layout", "confirm-copy", "toggle-toolbar", or "tab-panels".',
                 },
             },
             required: ['id'],
@@ -104,7 +104,7 @@ export const MCP_RESOURCE_DEFINITIONS = [
     {
         uri: 'ui://contract/llms.txt',
         name: '@itharbors/ui LLM Reference (llms.txt)',
-        description: 'Single-file high signal-to-noise AI Coding Agent contract covering all 15 <v-*> elements, tokens, guardrails, and 11 blueprints.',
+        description: 'Single-file high signal-to-noise AI Coding Agent contract covering all 15 <v-*> elements, tokens, guardrails, and 13 blueprints.',
         mimeType: 'text/plain',
     },
     {
@@ -116,7 +116,7 @@ export const MCP_RESOURCE_DEFINITIONS = [
     {
         uri: 'ui://contract/blueprints.json',
         name: '@itharbors/ui IDE & Visual Editor Blueprints',
-        description: 'Complete metadata, guardrails, and runnable HTML + ESM code for all 11 domain blueprints.',
+        description: 'Complete metadata, guardrails, and runnable HTML + ESM code for all 13 domain blueprints.',
         mimeType: 'application/json',
     },
 ];
@@ -170,7 +170,7 @@ export function getCliManifest(store: ContractStore) {
                 name: 'blueprint',
                 aliases: ['blueprints'],
                 usage: 'itharbors-ui blueprint [id] [--json]',
-                description: 'List all 11 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
+                description: 'List all 13 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
                 returns: 'BlueprintSummary[] | BlueprintContract',
             },
             {

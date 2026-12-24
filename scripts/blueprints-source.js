@@ -1331,6 +1331,11 @@ ${IMPORT_MAP_HEAD}
 function recipeScript(kind) {
     const source = file => require('fs').readFileSync(require('path').join(__dirname, file), 'utf8');
     const root = "document.querySelector('.ui-recipe')";
+    if (kind === 'controls') return [
+        source('../element/primitives/behaviors/controls.mjs'),
+        source('server/public/recipe-controls.mjs'),
+        `mountControls(${root}, bindRovingFocus, bindToggle);`,
+    ].join('\n');
     if (kind === 'popup') return [
         source('../element/primitives/behaviors/popup.mjs'),
         source('server/public/recipe-layers.mjs'),
@@ -1380,6 +1385,23 @@ ${recipeScript(meta.behavior)}
 </body>
 </html>`,
     };
+}
+
+const controlsStyle = `.ui-recipe :is([role=tablist],[role=toolbar]) { display:flex; gap:.5rem; margin-block:.75rem; }
+.ui-recipe button { font:inherit; padding:.25em .75em; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:inherit; cursor:pointer; }
+.ui-recipe button:is([aria-selected=true],[aria-pressed=true]) { background:var(--ui-color-surface-selected); border-color:var(--ui-color-primary); box-shadow:inset 0 -2px var(--ui-color-primary); }
+.ui-recipe button:focus-visible { outline:2px solid var(--ui-color-primary); outline-offset:2px; }
+.ui-recipe .bold { font-weight:700; }
+.ui-recipe .italic { font-style:italic; }
+.ui-recipe .underline { text-decoration:underline; }`;
+
+function formatToolbar(label, text) {
+    return `<div role="toolbar" aria-label="${label}">
+      <button type="button" data-format="bold" aria-pressed="false">加粗</button>
+      <button type="button" data-format="italic" aria-pressed="false">斜体</button>
+      <button type="button" data-format="underline" aria-pressed="false">下划线</button>
+    </div>
+    <p>${text}</p>`;
 }
 
 BLUEPRINTS_SOURCE.push(
@@ -1549,6 +1571,46 @@ BLUEPRINTS_SOURCE.push(
     </form>
   </dialog>
   <div role="status"></div>`,
+    }),
+    composition({
+        id: 'toggle-toolbar',
+        title: 'Toggle Toolbar',
+        titleZh: '切换工具栏',
+        summary: 'Independent formatting toggles with one Tab stop.',
+        summaryZh: '左右键移动，空格或回车切换格式，可同时开启多项。',
+        keywords: ['toggle', 'toolbar', 'roving focus', '切换工具栏', '格式切换', '漫游焦点'],
+        synonyms: { en: ['toggle button'], zh: ['切换按钮'] },
+        elementRoles: { 'v-text': 'Provides the keyboard hint' },
+        guardrails: ['Keep button names stable and expose each state with aria-pressed.'],
+        behavior: 'controls',
+        styles: controlsStyle,
+        markup: `
+    <v-text type="secondary">左右键移动，空格切换格式</v-text>
+    ${formatToolbar('文本格式', '选中多个按钮，查看叠加效果。')}`,
+    }),
+    composition({
+        id: 'tab-panels',
+        title: 'Tabs with a Nested Toolbar',
+        titleZh: '标签页与嵌套工具栏',
+        summary: 'Automatic tab activation for local panels with independent toolbar focus.',
+        summaryZh: '方向键选择标签，按 Tab 进入面板，切换后保留工具栏状态。',
+        keywords: ['tabs', 'tablist', 'tabpanel', '标签页', '选项卡', '页签'],
+        synonyms: { en: ['tab panels'], zh: ['标签切换'] },
+        elementRoles: { 'v-panel': 'Frames the local panels' },
+        guardrails: ['Use unique tab and panel IDs per instance. Activate on focus only for instant local content.'],
+        behavior: 'controls',
+        styles: controlsStyle,
+        markup: `
+  <v-panel bordered>
+    <div role="tablist" aria-label="文稿">
+      <button type="button" role="tab" id="draft-tab" aria-controls="draft-body" aria-selected="true">正文</button>
+      <button type="button" role="tab" id="info-tab" aria-controls="info-body" aria-selected="false" tabindex="-1">说明</button>
+    </div>
+    <section role="tabpanel" id="draft-body" aria-labelledby="draft-tab">
+      ${formatToolbar('正文格式', '切换到说明，再回来查看格式。')}
+    </section>
+    <section role="tabpanel" id="info-body" aria-labelledby="info-tab" hidden tabindex="0">格式只应用于正文示例。</section>
+  </v-panel>`,
     }),
 );
 

@@ -80,8 +80,8 @@ element/<pkg>/
    - 基于根仓库 `npm workspaces` 本地链接各子包依赖（`element/*`），按依赖拓扑顺序（`cli`、`core`、`graph`、`primitives`、`themes`、`tree`）执行编译、内联模板压缩与 Gzip 预算门禁校验。
    - 拓扑构建末尾自动调用 `scripts/cem.js`（直接复用根 `typescript` Compiler API 与 `scripts/blueprints-source.js`，零第三方 AST 分析包），从全仓源码与实测构建产物同源生成：
      - **Custom Elements Manifest v2.1.0**：`element/{primitives,tree,graph}/custom-elements.json` 及根聚合 `custom-elements.json`（覆盖全部 15 个 `<v-*>` 自定义元素与 30 个 `--ui-*` 令牌）；
-     - **IDE / 编辑器领域组合蓝图契约 `blueprints.json`**：内置 11 套仅引用真实 `<v-*>` 元素的可运行组合样板（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`、`status-feedback`、`segmented-filter`、`textarea-field`、`popup-controls`、`split-layout`、`confirm-copy`）；
-     - **AI 契约速查 `llms.txt`**：置于仓库根目录，聚合全部 15 个元素、30 个设计令牌、护栏规则与 11 套领域蓝图索引；
+     - **IDE / 编辑器领域组合蓝图契约 `blueprints.json`**：内置 13 套仅引用真实 `<v-*>` 元素的可运行组合样板（`ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder`、`status-feedback`、`segmented-filter`、`textarea-field`、`popup-controls`、`split-layout`、`confirm-copy`、`toggle-toolbar`、`tab-panels`）；
+     - **AI 契约速查 `llms.txt`**：置于仓库根目录，聚合全部 15 个元素、30 个设计令牌、护栏规则与 13 套领域蓝图索引；
      - **CLI 自包含契约快照 `element/cli/data/`**：自动将最新 `custom-elements.json`、`blueprints.json` 与 `llms.txt` 字节级同步写入 `element/cli/data/`，保障 `@itharbors/ui-cli` 独立发布安装后零外部路径依赖（同时运行时优先感知目标业务项目 `node_modules/@itharbors/ui-*` 本地版本的 `custom-elements.json`）；
      - **TypeScript & React 19 JSX 类型声明**：`element/{primitives,tree,graph}/custom-elements-jsx.d.ts` 及根 `custom-elements-jsx.d.ts`（扩展 `HTMLElementTagNameMap`、`JSX.IntrinsicElements` 与 `React.JSX.IntrinsicElements`）；
      - **预览站同源数据模块**：`scripts/server/public/cem-data.js`，驱动 `registry.js` 与 `blueprints-page.js` 消除手写元数据与体积漂移。
@@ -89,4 +89,4 @@ element/<pkg>/
    - 启动本地 Express 静态服务（默认端口 `4000`），挂载设计系统工作台（`/`，含 `#/blueprints` 实时可交互蓝图舞台）、机器可读契约端点（`/llms.txt`、`/custom-elements.json`、`/blueprints.json`、`/<pkg>/custom-elements.json`）及各子包 bundle/example 路由。
 3. **双层自动化测试与 CI 门禁（`npm test` + `npm run test:browser` -> `npm run ci`）**
    - **Mocha 单元与契约同步测试（`npm test` -> `scripts/test.js`）**：运行 `element/*/test/**/*.spec.js`（含 `@itharbors/ui-cli` 全子命令、`init` 幂等标记块更新与真实 `stdio` MCP 子进程握手测试）与 `test/cem.spec.js`，校验组件逻辑、SSR 导入安全、CEM/Blueprints/CLI 快照 100% 同步及严格 TSX 类型编译。
-   - **真实浏览器渲染与无障碍门禁（`npm run test:browser` -> `scripts/test-browser.js` + `test/browser.e2e.js`）**：基于 `playwright-core` 驱动无头 Chromium，实测 Shadow DOM 四层样式与 `@itharbors/ui-themes` `getComputedStyle`、硬件 `Tab` 单次焦点停靠、Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池、`<v-graph>` 三层渲染及 `bubbles: false` 隔离，以及全部 11 套 `#/blueprints/<id>` 实时联动交互与 `IDE` 皮肤切换零报错。
+   - **真实浏览器渲染与无障碍门禁（`npm run test:browser` -> `scripts/test-browser.js` + `test/browser.e2e.js`）**：基于 `playwright-core` 驱动无头 Chromium，实测 Shadow DOM 四层样式与 `@itharbors/ui-themes` `getComputedStyle`、硬件 `Tab` 单次焦点停靠、Top Layer `showPopover()` 层级逃逸、`<v-tree>` 十万节点虚拟滚动池、`<v-graph>` 三层渲染及 `bubbles: false` 隔离，以及全部 13 套 `#/blueprints/<id>` 实时联动交互与 `IDE` 皮肤切换零报错。

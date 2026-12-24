@@ -67,7 +67,7 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
         assert.strictEqual(mf.parsed.inventory.elements, 15);
         assert.strictEqual(mf.parsed.inventory.tokens, 30);
         assert.strictEqual(mf.parsed.inventory.themes.length, 4);
-        assert.strictEqual(mf.parsed.inventory.blueprints.length, 11);
+        assert.strictEqual(mf.parsed.inventory.blueprints.length, 13);
         assert.strictEqual(mf.parsed.mcp.tools.length, 6);
         assert.strictEqual(mf.parsed.mcp.resources.length, 3);
 
@@ -118,6 +118,8 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
 
         for (const [intent, id] of [['状态提示', 'status-feedback'], ['分段筛选', 'segmented-filter'], ['多行输入', 'textarea-field'],
             ['Tooltip', 'popup-controls'], ['下拉菜单', 'popup-controls'], ['分栏', 'split-layout'],
+            ['Toggle Toolbar', 'toggle-toolbar'], ['标签页与嵌套工具栏', 'tab-panels'],
+            ['选项卡', 'tab-panels'], ['切换工具栏', 'toggle-toolbar'],
             ['确认弹窗', 'confirm-copy'], ['复制', 'confirm-copy']]) {
             const kit = await execCliJson(['build', intent]);
             assert.strictEqual(kit.parsed.primaryBlueprint.id, id);
@@ -126,7 +128,7 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
         // blueprint list & detail
         const bpList = await execCliJson(['blueprint']);
         assert.strictEqual(bpList.code, 0);
-        assert.strictEqual(bpList.parsed.totalBlueprints, 11);
+        assert.strictEqual(bpList.parsed.totalBlueprints, 13);
 
         const bpOne = await execCliJson(['blueprint', 'schema-flow-builder']);
         assert.strictEqual(bpOne.code, 0);

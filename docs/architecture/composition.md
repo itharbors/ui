@@ -18,6 +18,8 @@
 | [浮层控件](http://localhost:4000/#/blueprints/popup-controls) | popup、button、原生菜单按钮 | 支持嵌套菜单、非模态面板和无交互提示 |
 | [可调分栏](http://localhost:4000/#/blueprints/split-layout) | divider、panel、CSS Grid | 百分比布局，应用自行管理偏好持久化 |
 | [复制与确认](http://localhost:4000/#/blueprints/confirm-copy) | button、Clipboard、dialog | 仅在用户明确确认后执行业务动作，示例不修改数据 |
+| [切换工具栏](http://localhost:4000/#/blueprints/toggle-toolbar) | button、text、aria-pressed | 方向键移动，空格或回车独立切换各按钮 |
+| [标签页](http://localhost:4000/#/blueprints/tab-panels) | button、panel、嵌套工具栏 | 仅用于即时展示本地内容，焦点跟随选择，表单单选仍用 radio |
 
 ## 行为模块
 
@@ -59,6 +61,14 @@ function dispose() {
 
 - `@itharbors/ui-primitives/behaviors/textarea` 导出 `bindTextarea(field, { maxHeight: 240 })`。以原生 rows 高度为下限，按内容和宽度更新，达到像素上限后内部滚动。输入和表单重置自动更新。程序赋值后调用返回对象的 refresh()，卸载调用 dispose() 恢复内联样式。
 - `@itharbors/ui-primitives/behaviors/dialog` 导出 `bindDialog(dialog, options)`。可指定 trigger、closeOnEscape（默认开启）、closeOnBackdrop（默认关闭）和 onClose(value)。返回 open()、close(value) 与 dispose()。每次打开清空旧返回值，原生 autofocus 控制初始焦点，关闭回到打开前的元素。遮罩仅在按下与释放均在内容外时关闭。销毁不会触发业务确认。使用明确的确认值，取消和 Esc 均不执行业务动作。
+
+## 组合焦点与切换
+
+从 `@itharbors/ui-primitives/behaviors/controls` 按需导入。两个蓝图共享工具栏模板和挂载逻辑。只有多个按钮需要共享一个 Tab 入口时才接管焦点。
+
+- `bindRovingFocus(group, { orientation, wrap, onMove })` 管理直接子级原生 button。默认横向循环，支持 vertical、Home/End 和横向 RTL，跳过禁用及 hidden 项。初始优先显式 tabindex="0"，其次选中项。初始化及焦点、点击或刷新改变当前项时调用 onMove(button)。动态增删、显隐或禁用后调用返回对象的 refresh()。dispose() 恢复原 tabindex。
+- `bindToggle(button, { onChange })` 用 aria-pressed 保持开关状态，原生 click 统一处理键盘与指针。onChange(pressed, button) 在 click 切换状态时调用。清理函数保留当前状态。按钮使用 type="button" 和稳定名称。
+- 标签页示例用 aria-controls 关联同一容器内的面板，选择归蓝图管理。每个实例须分配唯一 ID。面板切换保留内部工具栏状态，卸载时逐个释放绑定。
 
 ## React 与移动端验证范围
 
