@@ -2,7 +2,7 @@
 
 import type { Readable, Writable } from 'stream';
 import { MCP_RESOURCE_DEFINITIONS, MCP_TOOL_DEFINITIONS } from './manifest';
-import { composeKit, searchAll } from './search';
+import { applyDensity, composeKit, searchAll } from './search';
 import {
     getBlueprint,
     getComponentContract,
@@ -196,7 +196,10 @@ export function handleMcpRequest(store: ContractStore, req: JsonRpcRequest): Jso
                             ),
                         );
                     }
-                    return makeResult(id, makeToolPayload(bp));
+                    const configured = { ...bp };
+                    const densityError = applyDensity(configured, args.density);
+                    if (densityError) return makeResult(id, makeToolPayload({ error: densityError }, true));
+                    return makeResult(id, makeToolPayload(configured));
                 }
 
                 case 'ui_compose_kit': {
@@ -205,7 +208,10 @@ export function handleMcpRequest(store: ContractStore, req: JsonRpcRequest): Jso
                         return makeResult(id, makeToolPayload({ error: 'Missing required string parameter "intent".' }, true));
                     }
                     const skin = typeof args.skin === 'string' ? args.skin : undefined;
-                    return makeResult(id, makeToolPayload(composeKit(store, intent, { skin })));
+                    const kit = composeKit(store, intent, { skin });
+                    const densityError = applyDensity(kit, args.density);
+                    if (densityError) return makeResult(id, makeToolPayload({ error: densityError }, true));
+                    return makeResult(id, makeToolPayload(kit));
                 }
 
                 default:

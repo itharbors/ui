@@ -106,6 +106,8 @@ setSkin('ide');
 - **`toggle-toolbar` · `tab-panels`** — 标签页与工具栏共享方向键导航。
 - **`popup-controls` · `split-layout` · `confirm-copy`** — 浮层与菜单、可调分栏、确认框与复制反馈。
 
+[布局与局部密度](./docs/architecture/composition.md#布局与局部密度)支持横排、堆叠和响应式网格。运行 `npx @itharbors/ui-cli blueprint tab-panels --density compact --json` 获取紧凑版标签页。
+
 ### 零依赖 CLI 与本地 `stdio` MCP Server
 
 ```bash

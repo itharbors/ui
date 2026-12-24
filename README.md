@@ -106,6 +106,8 @@ setSkin('ide');
 - **`toggle-toolbar` · `tab-panels`** — Tabs and toggle toolbars share keyboard navigation.
 - **`popup-controls` · `split-layout` · `confirm-copy`** — Popup controls, resizable panes, native confirmation and clipboard feedback.
 
+Use the optional [layout CSS](./docs/architecture/composition.md) for rows, stacks and responsive grids. Try `npx @itharbors/ui-cli blueprint tab-panels --density compact --json`.
+
 ### Zero-Dependency CLI & Local `stdio` MCP Server
 
 ```bash

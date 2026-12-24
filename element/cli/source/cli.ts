@@ -3,7 +3,7 @@
 import { initAgentsFiles } from './init';
 import { getCliManifest } from './manifest';
 import { startMcpServer } from './mcp';
-import { composeKit, searchAll } from './search';
+import { applyDensity, composeKit, searchAll } from './search';
 import {
     getBlueprint,
     getComponentContract,
@@ -83,8 +83,9 @@ function formatHelp(version: string): string {
         '  component <tag-or-name> [--json]                Inspect a <v-*> element contract (alias: inspect)',
         '  tokens [--category <cat>] [--json]              Inspect --ui-* Light/Dark tokens & @layer cascade',
         '  themes [--json]                                 Inspect @itharbors/ui-themes skins & setSkin() usage',
-        '  blueprint [id] [--json]                         List all blueprints or output runnable HTML + ESM code',
-        '  build "<intent>" [--skin <skin>] [--json]       Generate a natural-language Composition Kit (EN / ZH)',
+        '  blueprint [id] [--density <mode>] [--json]      List all blueprints or output runnable HTML + ESM code',
+        '  build "<intent>" [--skin <skin>] [--density <mode>] [--json]  Generate a natural-language Composition Kit (EN / ZH)',
+        '  --density auto|compact|comfortable              Set spacing for Composition blueprints',
         '  init [--dir <dir>] [--files AGENTS.md] [--skin ide|modern|cyber|wireframe] [--json]',
         '                                                  Safely inject/update managed @itharbors/ui guardrails',
         '  manifest [--json]                               Output full CLI & MCP self-describing capability schema',
@@ -157,7 +158,7 @@ function formatComponentHuman(comp: ComponentContract): string {
     return lines.join('\n');
 }
 
-function formatCompositionKitHuman(kit: CompositionKit): string {
+function formatCompositionKitHuman(kit: CompositionKit, density?: string | boolean): string {
     const lines = [
         `Composition Kit for: "${kit.intent}"`,
         `Primary Blueprint:   ${kit.primaryBlueprint.id} — ${kit.primaryBlueprint.title} (${kit.primaryBlueprint.titleZh})`,
@@ -174,7 +175,7 @@ function formatCompositionKitHuman(kit: CompositionKit): string {
         'Critical Guardrails:',
         ...kit.guardrails.map((g) => `  * ${g}`),
         '',
-        `Tip: Run \`itharbors-ui blueprint ${kit.primaryBlueprint.id}\` or pass \`--json\` to inspect full starterCode.`,
+        `Tip: Run \`itharbors-ui blueprint ${kit.primaryBlueprint.id}${density ? ` --density ${density}` : ''}\` or pass \`--json\` to inspect full starterCode.`,
         '',
     ];
     return lines.join('\n');
@@ -333,6 +334,7 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
         case 'blueprints': {
             const bpId = (args[0] || '').trim();
             if (!bpId) {
+                if (flags.density !== undefined) return writeError('Missing blueprint ID for --density.');
                 const list = listBlueprints(store);
                 const payload = { totalBlueprints: list.length, blueprints: list };
                 if (asJson) {
@@ -358,8 +360,11 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
                     availableBlueprints: store.blueprints.map((b) => b.id),
                 });
             }
+            const configured = { ...bp };
+            const densityError = applyDensity(configured, flags.density);
+            if (densityError) return writeError(densityError);
             if (asJson) {
-                writeJson(bp);
+                writeJson(configured);
             } else {
                 const lines = [
                     `${bp.id} — ${bp.title} (${bp.titleZh})`,
@@ -372,7 +377,7 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
                     ...bp.guardrails.map((g) => `  * ${g}`),
                     '',
                     '--- Standalone HTML + ESM Code ---',
-                    bp.code,
+                    configured.code,
                     '',
                 ];
                 out(lines.join('\n'));
@@ -391,10 +396,12 @@ export async function runCli(argv: string[], customIo?: Partial<CliIo>): Promise
                 return writeError(`Invalid --skin "${skinOpt}". Expected one of: ide, modern, cyber, wireframe.`);
             }
             const kit = composeKit(store, intent, { skin: skinOpt });
+            const densityError = applyDensity(kit, flags.density);
+            if (densityError) return writeError(densityError);
             if (asJson) {
                 writeJson(kit);
             } else {
-                out(formatCompositionKitHuman(kit));
+                out(formatCompositionKitHuman(kit, flags.density));
             }
             return 0;
         }

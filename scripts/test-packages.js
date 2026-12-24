@@ -33,6 +33,7 @@ try {
         import { bindTextarea } from '@itharbors/ui-primitives/behaviors/textarea';
         import '@itharbors/ui-tree';
         import '@itharbors/ui-themes';
+        if (!import.meta.resolve('@itharbors/ui-themes/layout.css').endsWith('/bundle/layout.css')) throw Error('Missing layout CSS');
         import '@itharbors/ui-primitives';
         import { queryGraphOption } from '@itharbors/ui-graph';
         import '@itharbors/ui-graph/flow-chart';

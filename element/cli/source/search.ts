@@ -375,6 +375,17 @@ function resolveSkinForIntent(
     };
 }
 
+export function applyDensity(result: BlueprintContract | CompositionKit, density: unknown): string | undefined {
+    if (density === undefined) return;
+    if (!result.densities) return 'This blueprint does not support --density.';
+    if (typeof density !== 'string' || !result.densities.includes(density)) {
+        return `Invalid --density. Expected ${result.densities.join(', ')}.`;
+    }
+    const render = (code: string) => code.replace('data-ui-density="auto"', `data-ui-density="${density}"`);
+    if ('starterCode' in result) result.starterCode = render(result.starterCode);
+    else result.code = render(result.code);
+}
+
 export function composeKit(
     store: ContractStore,
     intent: string,
@@ -423,6 +434,11 @@ export function composeKit(
     if (skinChoice.id !== 'wireframe') {
         packagesSet.add('@itharbors/ui-themes');
         importsSet.add(`import '@itharbors/ui-themes/${skinChoice.id}.css';`);
+    }
+
+    if (primaryBp.densities) {
+        packagesSet.add('@itharbors/ui-themes');
+        importsSet.add("import '@itharbors/ui-themes/layout.css';");
     }
 
     for (const tagName of Array.from(selectedTagSet)) {
@@ -511,6 +527,9 @@ export function composeKit(
         imports: Array.from(importsSet),
         elements: composedElements,
         guardrails: Array.from(guardrailsSet),
-        starterCode: primaryBp.code,
+        densities: primaryBp.densities,
+        starterCode: primaryBp.densities
+            ? primaryBp.code.replace('data-ui-skin="modern"', `data-ui-skin="${skinChoice.id}"`)
+            : primaryBp.code,
     };
 }

@@ -3,6 +3,12 @@
 import { AGENTS_MARKER_END, AGENTS_MARKER_START } from './init';
 import type { ContractStore } from './types';
 
+const density = {
+    type: 'string',
+    enum: ['auto', 'compact', 'comfortable'],
+    description: 'Optional local spacing for Composition blueprints only.',
+};
+
 export const MCP_TOOL_DEFINITIONS = [
     {
         name: 'ui_search',
@@ -68,6 +74,7 @@ export const MCP_TOOL_DEFINITIONS = [
         inputSchema: {
             type: 'object',
             properties: {
+                density,
                 id: {
                     type: 'string',
                     description:
@@ -84,6 +91,7 @@ export const MCP_TOOL_DEFINITIONS = [
         inputSchema: {
             type: 'object',
             properties: {
+                density,
                 intent: {
                     type: 'string',
                     description:
@@ -169,14 +177,14 @@ export function getCliManifest(store: ContractStore) {
             {
                 name: 'blueprint',
                 aliases: ['blueprints'],
-                usage: 'itharbors-ui blueprint [id] [--json]',
+                usage: 'itharbors-ui blueprint [id] [--density auto|compact|comfortable] [--json]',
                 description: 'List all 13 domain blueprints or inspect a specific blueprint including runnable HTML + ESM code.',
                 returns: 'BlueprintSummary[] | BlueprintContract',
             },
             {
                 name: 'build',
                 aliases: ['compose'],
-                usage: 'itharbors-ui build "<intent>" [--skin ide|modern|cyber|wireframe] [--json]',
+                usage: 'itharbors-ui build "<intent>" [--skin ide|modern|cyber|wireframe] [--density auto|compact|comfortable] [--json]',
                 description: 'Generate a structured Composition Kit from natural-language English or Chinese requirements.',
                 returns: 'CompositionKit (primaryBlueprint, recommendedSkin, packages, imports, elements[], guardrails[], starterCode)',
             },

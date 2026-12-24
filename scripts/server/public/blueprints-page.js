@@ -24,10 +24,14 @@ function esc(str) {
 
 function attachCopyAction(btn, getText, label = 'Copy') {
     if (!btn) return;
-    btn.addEventListener('click', () => {
-        navigator.clipboard?.writeText(getText()).catch(() => {});
-        const prev = btn.textContent;
-        btn.textContent = 'Copied';
+    const prev = btn.textContent;
+    btn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(getText());
+            btn.textContent = 'Copied';
+        } catch {
+            btn.textContent = 'Copy failed';
+        }
         setTimeout(() => {
             btn.textContent = label || prev;
         }, 1200);
@@ -953,6 +957,11 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
         ).join('')}
     </div>
 
+    ${bp.densities ? `<label class="bp-cli-strip">布局密度
+        <select class="hdr-btn" id="bp-density">
+            ${bp.densities.map(value => `<option value="${esc(value)}">${esc({ auto: '跟随皮肤', compact: '紧凑', comfortable: '宽松' }[value])}</option>`).join('')}
+        </select>
+    </label>` : ''}
     <section class="bp-stage-frame" id="bp-live-stage" data-blueprint-id="${esc(bp.id)}"></section>
 
     <div class="bp-detail-grid">
@@ -1019,19 +1028,30 @@ export function renderBlueprintDetailPage(container, bpId, shellControls = {}) {
         $trySkin.addEventListener('click', () => shellControls.applySkin(bp.recommendedSkin));
     }
 
+    const cli = container.querySelector('.bp-cli-strip code');
+    const source = container.querySelector('.bp-code-pre code');
     attachCopyAction(
         container.querySelector('#bp-copy-cli'),
-        () => `npx @itharbors/ui-cli blueprint ${bp.id}`,
+        () => cli.textContent,
         'Copy CLI',
     );
-    attachCopyAction(container.querySelector('#bp-copy-code-top'), () => bp.code, 'Copy Full HTML + ESM');
-    attachCopyAction(container.querySelector('#bp-copy-code-bot'), () => bp.code, 'Copy Full HTML + ESM');
+    attachCopyAction(container.querySelector('#bp-copy-code-top'), () => source.textContent, 'Copy Full HTML + ESM');
+    attachCopyAction(container.querySelector('#bp-copy-code-bot'), () => source.textContent, 'Copy Full HTML + ESM');
 
     const $stage = container.querySelector('#bp-live-stage');
     if (bp.category === 'Composition') {
         const doc = new DOMParser().parseFromString(bp.code, 'text/html');
         const root = doc.querySelector('.ui-recipe');
         $stage.append(doc.querySelector('style[data-recipe]'), root);
+        const density = container.querySelector('#bp-density');
+        density?.addEventListener('change', () => {
+            const value = density.value;
+            if (!bp.densities.includes(value)) return;
+            root.dataset.uiDensity = value;
+            source.textContent = bp.code.replace('data-ui-density="auto"', `data-ui-density="${value}"`);
+            cli.textContent = `npx @itharbors/ui-cli blueprint ${bp.id}` +
+                (value === 'auto' ? '' : ` --density ${value}`);
+        });
         if (bp.behavior === 'controls') return mountControls(root, bindRovingFocus, bindToggle);
         if (bp.behavior === 'popup') return mountLayers(root, bindPopup);
         if (bp.behavior === 'split') return bindSplit(root.querySelector('v-divider'));

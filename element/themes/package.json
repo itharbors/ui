@@ -20,6 +20,7 @@
       "require": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./layout.css": "./bundle/layout.css",
     "./skins.css": "./bundle/skins.css",
     "./modern.css": "./bundle/modern.css",
     "./cyber.css": "./bundle/cyber.css",

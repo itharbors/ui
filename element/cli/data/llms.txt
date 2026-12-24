@@ -260,47 +260,55 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 ### `status-feedback` — Status Banner & Badge (状态提示与徽标)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Combine a status dot, badge, banner and native disclosure.
 - **Key Guardrails**: Keep visible status text alongside color. Use a polite live region for routine updates.
 
 ### `segmented-filter` — Segmented Filter & Empty State (分段筛选与空状态)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Filter a list with a native radio group and show an empty state.
 - **Key Guardrails**: Use a unique radio name per group. Use for filters, not tab navigation. CSS :has() is required.
 
 ### `textarea-field` — Multiline Form Field (多行表单字段)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.09 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Auto-growing native textarea with a height limit, label, hint and constraint validation.
 - **Key Guardrails**: Keep label and textarea in the same DOM tree. Give each instance unique control and hint IDs.
 
 ### `popup-controls` — Tooltip, Popover & Menu (悬浮提示、弹出面板与下拉菜单)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~6.84 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-popup>`, `<v-button>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Share popup positioning with focus, dismissal and menu navigation.
 - **Key Guardrails**: Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.
 
 ### `split-layout` — Resizable Split Pane (可拖拽分栏)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.96 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-divider>`, `<v-panel>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Resize columns with pointer capture or keyboard controls.
 - **Key Guardrails**: Label the separator and connect it to the primary pane. For rows use horizontal orientation and grid-template-rows.
 
 ### `confirm-copy` — Copy & Confirm (复制反馈与确认框)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.99 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-button>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Clipboard feedback and native modal confirmation with safe initial focus.
 - **Key Guardrails**: Clipboard writes require user activation and a secure context. Perform the action only on explicit confirmation.
 
 ### `toggle-toolbar` — Toggle Toolbar (切换工具栏)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.09 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-text>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Independent formatting toggles with one Tab stop.
 - **Key Guardrails**: Keep button names stable and expose each state with aria-pressed.
 
 ### `tab-panels` — Tabs with a Nested Toolbar (标签页与嵌套工具栏)
 - **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.27 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`
+- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Automatic tab activation for local panels with independent toolbar focus.
 - **Key Guardrails**: Use unique tab and panel IDs per instance. Activate on focus only for instant local content.

@@ -36,6 +36,17 @@ async function execCliJson(argv, cwd = REPO_ROOT) {
 describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
     this.timeout(15000);
 
+    it('applies local density to standalone HTML and rejects unsupported values', async () => {
+        const compact = await execCliJson(['blueprint', 'tab-panels', '--density', 'compact']);
+        assert.ok(compact.parsed.code.includes('data-ui-density="compact"'));
+        const kit = await execCliJson(['build', '标签页', '--density', 'comfortable', '--skin', 'wireframe']);
+        assert.ok(kit.parsed.starterCode.includes('data-ui-density="comfortable"'));
+        assert.ok(kit.parsed.starterCode.includes('data-ui-skin="wireframe"'));
+        assert.ok(kit.parsed.imports.includes("import '@itharbors/ui-themes/layout.css';"));
+        assert.strictEqual((await execCliJson(['build', '标签页', '--density', 'unknown'])).code, 1);
+        assert.strictEqual((await execCliJson(['blueprint', 'property-inspector', '--density', 'compact'])).code, 1);
+    });
+
     it('1. 零外部运行时依赖校验与 element/cli/data/ 契约快照 100% 字节级同步', () => {
         const pkgJson = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
         assert.strictEqual(pkgJson.name, '@itharbors/ui-cli');
@@ -436,6 +447,14 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
             const bpPayload = JSON.parse(multiHdrRes.msg.result.content[0].text);
             assert.strictEqual(bpPayload.id, 'property-inspector');
             assert.ok(bpPayload.elements.includes('v-number'));
+
+            for (const mode of ['compact', undefined]) {
+                sendNdjson({ jsonrpc: '2.0', id: 'density-' + mode, method: 'tools/call',
+                    params: { name: 'ui_get_blueprint', arguments: { id: 'tab-panels', density: mode } } });
+                const response = await nextResponse();
+                const payload = JSON.parse(response.msg.result.content[0].text);
+                assert.ok(payload.code.includes(`data-ui-density="${mode || 'auto'}"`));
+            }
 
             // 6) resources/list & resources/read -> ui://contract/llms.txt
             sendNdjson({ jsonrpc: '2.0', id: 6, method: 'resources/list' });

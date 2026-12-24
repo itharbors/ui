@@ -89,3 +89,18 @@ React 19 通过开发依赖运行独立测试。注册元素后再渲染，使�
 | `#/blueprints/popup-controls` | 触摸打开排序子菜单并选择，点外部关闭，测试横竖屏 | 子菜单可点，选择后收起，浮层不被视口边缘裁切 |
 | `#/blueprints/confirm-copy` | 依次确认、取消，外接键盘按 Esc 关闭 | 取消不沿用上次确认值，键盘焦点回到触发器 |
 | `#/blueprints/split-layout` | 拖动分栏后中断触摸，再次拖动 | 不残留拖拽状态，可再次调整 |
+
+## 布局与局部密度
+
+布局只负责排列和间距，保持原生 DOM 顺序、角色与键盘行为。按需导入 `@itharbors/ui-themes/layout.css`，无需注册元素。它与明暗主题、皮肤独立，可用于普通 HTML。
+
+```html
+<section class="ui-stack" data-ui-density="compact">
+  <div class="ui-row"><button type="button">预览</button><button type="button">保存</button></div>
+  <div class="ui-grid" style="--ui-grid-min: 16rem"><article>正文</article><article>说明</article></div>
+</section>
+```
+
+- `.ui-stack` 单列，`.ui-row` 横排且允许换行，`.ui-grid` 按可用宽度自动分列，默认最小列宽 12rem，窄容器收为一列。局部 CSS 变量 `--ui-layout-gap` 可覆盖间距。
+- `data-ui-density` 在组合根设置。auto 跟随皮肤，间距为行高减 16px，限定为 4–12px。compact 使用 4px 间距，comfortable 使用 12px。密度仅改变组合留白，保留控件自身高度、命中区域与虚拟列表行高。
+- 八套 Composition 蓝图支持预览调节，切换时保留控件状态。复制 HTML、CLI 命令和代码区使用当前密度。CLI 示例为 `itharbors-ui blueprint tab-panels --density compact --json` 或 `itharbors-ui build "标签页" --density comfortable --json`。MCP 的 ui_get_blueprint、ui_compose_kit 同样接受 density。编辑器专用蓝图保留原有布局。

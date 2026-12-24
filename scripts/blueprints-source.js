@@ -1360,9 +1360,10 @@ function composition({ markup, styles, ...meta }) {
     return {
         ...meta, elements,
         category: 'Composition',
+        densities: ['auto', 'compact', 'comfortable'],
         recommendedSkin: 'modern',
         packages: ['@itharbors/ui-core', '@itharbors/ui-themes', '@itharbors/ui-primitives'],
-        imports: ["import '@itharbors/ui-core/theme.css';", "import '@itharbors/ui-themes/modern.css';", ...imports],
+        imports: ["import '@itharbors/ui-core/theme.css';", "import '@itharbors/ui-themes/modern.css';", "import '@itharbors/ui-themes/layout.css';", ...imports],
         code: `<!DOCTYPE html>
 <html lang="zh-CN" data-ui-skin="modern">
 <head>
@@ -1371,8 +1372,9 @@ function composition({ markup, styles, ...meta }) {
 <title>${meta.titleZh}</title>
 ${IMPORT_MAP_HEAD}
 <style>body { background: var(--ui-color-bg); }</style>
+<link rel="stylesheet" href="${asset('themes', 'layout.css')}" />
 <style data-recipe>
-.ui-recipe { margin: auto; padding: 1rem; max-width: 32rem; color: var(--ui-color-text); font: 1rem/1.6 system-ui; }
+.ui-recipe { margin: auto; padding: calc(2 * var(--ui-layout-gap)); max-width: 32rem; color: var(--ui-color-text); font: 1rem/1.6 system-ui; }
 ${styles}
 </style>
 <script type="module">
@@ -1381,13 +1383,13 @@ ${recipeScript(meta.behavior)}
 </script>
 </head>
 <body>
-<div class="ui-recipe">${markup}</div>
+<div class="ui-recipe" data-ui-density="auto">${markup}</div>
 </body>
 </html>`,
     };
 }
 
-const controlsStyle = `.ui-recipe :is([role=tablist],[role=toolbar]) { display:flex; gap:.5rem; margin-block:.75rem; }
+const controlsStyle = `.ui-recipe :is([role=tablist],[role=toolbar]) { margin-block:var(--ui-layout-gap); }
 .ui-recipe button { font:inherit; padding:.25em .75em; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:inherit; cursor:pointer; }
 .ui-recipe button:is([aria-selected=true],[aria-pressed=true]) { background:var(--ui-color-surface-selected); border-color:var(--ui-color-primary); box-shadow:inset 0 -2px var(--ui-color-primary); }
 .ui-recipe button:focus-visible { outline:2px solid var(--ui-color-primary); outline-offset:2px; }
@@ -1396,7 +1398,7 @@ const controlsStyle = `.ui-recipe :is([role=tablist],[role=toolbar]) { display:f
 .ui-recipe .underline { text-decoration:underline; }`;
 
 function formatToolbar(label, text) {
-    return `<div role="toolbar" aria-label="${label}">
+    return `<div class="ui-row" role="toolbar" aria-label="${label}">
       <button type="button" data-format="bold" aria-pressed="false">加粗</button>
       <button type="button" data-format="italic" aria-pressed="false">斜体</button>
       <button type="button" data-format="underline" aria-pressed="false">下划线</button>
@@ -1417,10 +1419,10 @@ BLUEPRINTS_SOURCE.push(
         guardrails: ['Keep visible status text alongside color. Use a polite live region for routine updates.'],
         styles: `.ui-recipe .status-badge { display:inline-flex; align-items:center; gap:.5em; padding:0 .6em; border:1px solid currentColor; border-radius:2em; }
 .ui-recipe .status-badge::before { content:""; width:.5em; height:.5em; background:currentColor; border-radius:50%; }
-.ui-recipe summary { cursor:pointer; margin-top:.6em; }`,
+.ui-recipe summary { cursor:pointer; margin-top:var(--ui-layout-gap); }`,
         markup: `
   <v-panel bordered>
-    <div role="status">
+    <div class="ui-row" role="status">
       <v-text class="status-badge" type="warn" size="sm">离线</v-text>
       <v-text>同步已暂停</v-text>
     </div>
@@ -1440,7 +1442,7 @@ BLUEPRINTS_SOURCE.push(
         synonyms: { en: ['segmented control', 'empty state'], zh: ['分段选择'] },
         elementRoles: { 'v-panel': 'Frames results', 'v-text': 'Explains empty results' },
         guardrails: ['Use a unique radio name per group. Use for filters, not tab navigation. CSS :has() is required.'],
-        styles: `.ui-recipe fieldset { border:0; padding:0; margin:0 0 1em; min-width:0; }
+        styles: `.ui-recipe fieldset { border:0; padding:0; margin:0 0 var(--ui-layout-gap); min-width:0; }
 .ui-recipe .segments { display:inline-flex; flex-wrap:wrap; }
 .ui-recipe .segments label { position:relative; cursor:pointer; }
 .ui-recipe .segments input { position:absolute; opacity:0; width:1px; height:1px; }
@@ -1474,7 +1476,7 @@ BLUEPRINTS_SOURCE.push(
         synonyms: { en: ['text area'], zh: ['文本域'] },
         elementRoles: { 'v-text': 'Styles label and persistent hint' },
         guardrails: ['Keep label and textarea in the same DOM tree. Give each instance unique control and hint IDs.'],
-        styles: `.ui-recipe textarea { display:block; width:100%; box-sizing:border-box; margin:.5em 0; padding:.6em; font:inherit; color:inherit; background:var(--ui-color-surface); border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); resize:vertical; }
+        styles: `.ui-recipe textarea { display:block; width:100%; box-sizing:border-box; margin:var(--ui-layout-gap) 0; padding:.6em; font:inherit; color:inherit; background:var(--ui-color-surface); border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); resize:vertical; }
 .ui-recipe textarea:user-invalid { border-color:var(--ui-color-danger); }`,
         markup: `
   <label for="note-body"><v-text weight="medium">备注（必填）</v-text></label>
@@ -1492,27 +1494,26 @@ BLUEPRINTS_SOURCE.push(
         elementRoles: { 'v-popup': 'Positions each layer', 'v-button': 'Opens or dismisses a layer' },
         guardrails: ['Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.'],
         behavior: 'popup',
-        styles: `.ui-recipe .layers { display:flex; gap:.75rem; flex-wrap:wrap; }
-.ui-recipe .surface { display:grid; gap:.4rem; max-width:min(16rem,80vw); max-height:60dvh; overflow:auto; padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
+        styles: `.ui-recipe .surface { max-width:min(16rem,80vw); max-height:60dvh; overflow:auto; padding:.75rem; border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); background:var(--ui-color-surface); color:var(--ui-color-text); }
 .ui-recipe .surface button { color:inherit; font:inherit; text-align:start; background:transparent; border:0; padding:.3rem; cursor:pointer; }
 .ui-recipe .surface button:focus { outline:2px solid var(--ui-color-primary); }`,
         markup: `
-  <div class="layers">
+  <div class="layers ui-row">
     <v-popup data-kind="tooltip" placement="top">
       <v-button slot="anchor" aria-describedby="sync-tip">同步说明</v-button>
-      <div class="surface" role="tooltip" id="sync-tip">恢复连接后自动同步</div>
+      <div class="surface ui-stack" role="tooltip" id="sync-tip">恢复连接后自动同步</div>
     </v-popup>
     <v-popup data-kind="popover">
       <v-button slot="anchor" aria-controls="sync-info">详情</v-button>
-      <div class="surface" id="sync-info">所有修改已保存<v-button data-initial-focus data-dismiss>关闭</v-button></div>
+      <div class="surface ui-stack" id="sync-info">所有修改已保存<v-button data-initial-focus data-dismiss>关闭</v-button></div>
     </v-popup>
     <v-popup data-kind="menu">
       <v-button slot="anchor" aria-haspopup="menu" aria-controls="sort-menu">排序</v-button>
-      <div class="surface" id="sort-menu" role="menu" aria-label="排序">
+      <div class="surface ui-stack" id="sort-menu" role="menu" aria-label="排序">
         <button type="button" role="menuitem" tabindex="-1">按名称</button>
         <v-popup data-kind="menu" placement="right">
           <button slot="anchor" type="button" role="menuitem" tabindex="-1" aria-haspopup="menu" aria-controls="sort-order">顺序 ›</button>
-          <div class="surface" role="menu" id="sort-order" aria-label="顺序">
+          <div class="surface ui-stack" role="menu" id="sort-order" aria-label="顺序">
             <button type="button" role="menuitem" tabindex="-1">升序</button>
             <button type="button" role="menuitem" tabindex="-1">降序</button>
           </div>
@@ -1558,7 +1559,7 @@ BLUEPRINTS_SOURCE.push(
         behavior: 'actions',
         styles: `.ui-recipe dialog { background:var(--ui-color-surface); color:var(--ui-color-text); border:1px solid var(--ui-color-border); border-radius:var(--ui-radius); }
 .ui-recipe dialog button { font:inherit; }
-.ui-recipe [role=status] { margin-top:1em; }`,
+.ui-recipe [role=status] { margin-top:var(--ui-layout-gap); }`,
         markup: `
   <p><code>project/example</code></p>
   <v-button data-copy>复制路径</v-button>
@@ -1602,7 +1603,7 @@ BLUEPRINTS_SOURCE.push(
         styles: controlsStyle,
         markup: `
   <v-panel bordered>
-    <div role="tablist" aria-label="文稿">
+    <div class="ui-row" role="tablist" aria-label="文稿">
       <button type="button" role="tab" id="draft-tab" aria-controls="draft-body" aria-selected="true">正文</button>
       <button type="button" role="tab" id="info-tab" aria-controls="info-body" aria-selected="false" tabindex="-1">说明</button>
     </div>

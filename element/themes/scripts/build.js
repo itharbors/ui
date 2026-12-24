@@ -75,6 +75,10 @@ const exec = async function () {
     }
 
     // 2. Build standalone single-theme CSS bundles (modern.css, cyber.css, ide.css) + dynamic switcher skins.css
+    const layout = await esbuild.transform(readFileSync(join(SOURCE_DIR, 'layout.css'), 'utf8'), {
+        loader: 'css', minify: true,
+    });
+    writeFileSync(join(BUNDLE_DIR, 'layout.css'), layout.code);
     const rawSkinBodies = [];
     for (const skin of SKINS) {
         const raw = readFileSync(join(SOURCE_DIR, `${skin}.css`), 'utf8');

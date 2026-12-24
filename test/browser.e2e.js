@@ -1021,6 +1021,44 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         assert.equal(await tools.locator('[aria-pressed=true]').count(), 2);
         assert.ok(await tools.locator('p.bold.underline').isVisible());
 
+        const density = page.locator('#bp-density');
+        const gap = () => tools.locator('.ui-row').evaluate(el => getComputedStyle(el).gap);
+        assert.equal(await gap(), '6px');
+        await density.selectOption('compact');
+        assert.equal(await gap(), '4px');
+        await density.selectOption('comfortable');
+        assert.equal(await gap(), '12px');
+        assert.ok(await tools.locator('p.bold.underline').isVisible());
+        assert.ok(await tools.evaluate(el => el.scrollWidth <= el.clientWidth));
+        const code = await page.locator('.bp-code-pre code').textContent();
+        assert.ok(code.includes('data-ui-density="comfortable"'));
+        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: { writeText: async text => { window.copied = text; } },
+        }));
+        await page.click('#bp-copy-code-top');
+        assert.equal(await page.evaluate(() => window.copied), code);
+        await page.click('#bp-copy-cli');
+        assert.equal(await page.evaluate(() => window.copied), 'npx @itharbors/ui-cli blueprint toggle-toolbar --density comfortable');
+        await density.selectOption('auto');
+        assert.equal(await gap(), '6px');
+        const grid = await page.evaluate(() => {
+            const host = document.createElement('div');
+            host.className = 'ui-grid';
+            host.dataset.uiDensity = 'compact';
+            host.innerHTML = '<div>A</div><div>B</div>';
+            document.body.append(host);
+            host.style.width = '600px';
+            // auto-fit keeps collapsed 0px tracks in the computed grid template.
+            const columns = () => new Set(Array.from(host.children, el => el.getBoundingClientRect().left)).size;
+            const wide = columns();
+            host.style.width = '120px';
+            const narrow = columns();
+            const overflow = host.scrollWidth > host.clientWidth;
+            host.remove();
+            return [wide, narrow, overflow];
+        });
+        assert.deepEqual(grid, [2, 1, false]);
+
         const tabs = await openRecipe('tab-panels');
         const draft = tabs.locator('#draft-tab');
         await draft.press('Tab');
@@ -1128,6 +1166,10 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                 assert.ok(await page.getByRole('menu').isVisible());
             }
             if (bp.id === 'split-layout') assert.equal(await page.locator('v-divider').getAttribute('aria-valuenow'), '40');
+            if (bp.densities) {
+                const padding = await page.locator('.ui-recipe').evaluate(el => getComputedStyle(el).paddingTop);
+                assert.equal(padding, '24px', bp.id);
+            }
             if (bp.behavior === 'controls') {
                 await page.locator('[data-format=bold]').click();
                 assert.ok(await page.locator('p.bold').isVisible());

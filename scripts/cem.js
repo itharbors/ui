@@ -2083,6 +2083,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
             lines.push(`### \`${bp.id}\` — ${bp.title} (${bp.titleZh})`);
             lines.push(`- **Recommended Skin**: \`${bp.recommendedSkin}\` | **Combined Net Gzip**: \`~${bp.estimatedGzipKB} KB\` | **Packages**: ${bp.packages.map((p) => `\`${p}\``).join(', ')}`);
             lines.push(`- **Elements**: ${bp.elements.map((e) => `\`<${e}>\``).join(', ')}`);
+            if (bp.densities) lines.push(`- **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density ${bp.densities.join('|')} or MCP density.`);
             lines.push(`- **Summary**: ${bp.summary}`);
             lines.push(`- **Key Guardrails**: ${bp.guardrails.join(' ')}`);
             lines.push('');
