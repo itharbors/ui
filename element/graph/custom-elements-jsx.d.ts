@@ -33,32 +33,46 @@ export interface GraphElementJSXProps extends Omit<UiGraphBaseHTMLAttributes<Gra
     /** Automatically deletes selected lines/nodes on Delete/Backspace unless delete-requested is preventDefault()ed */
     'auto-delete'?: boolean | 'true' | 'false' | '';
     'onnode-unselected'?: (event: CustomEvent<NodeUnselectedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-unselected. */
     onNodeUnselected?: (event: CustomEvent<NodeUnselectedDetail>) => void;
     'onnode-removed'?: (event: CustomEvent<NodeRemovedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-removed. */
     onNodeRemoved?: (event: CustomEvent<NodeRemovedDetail>) => void;
     'onnode-changed'?: (event: CustomEvent<NodeChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-changed. */
     onNodeChanged?: (event: CustomEvent<NodeChangedDetail>) => void;
     'online-unselected'?: (event: CustomEvent<LineUnselectedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use online-unselected. */
     onLineUnselected?: (event: CustomEvent<LineUnselectedDetail>) => void;
     'online-removed'?: (event: CustomEvent<LineRemovedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use online-removed. */
     onLineRemoved?: (event: CustomEvent<LineRemovedDetail>) => void;
     'online-changed'?: (event: CustomEvent<LineChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use online-changed. */
     onLineChanged?: (event: CustomEvent<LineChangedDetail>) => void;
     'onselection-changed'?: (event: CustomEvent<GraphSelectionChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onselection-changed. */
     onSelectionChanged?: (event: CustomEvent<GraphSelectionChangedDetail>) => void;
     'onnode-selected'?: (event: CustomEvent<NodeSelectedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-selected. */
     onNodeSelected?: (event: CustomEvent<NodeSelectedDetail>) => void;
     'online-selected'?: (event: CustomEvent<LineSelectedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use online-selected. */
     onLineSelected?: (event: CustomEvent<LineSelectedDetail>) => void;
     'onnode-connected'?: (event: CustomEvent<NodeConnectedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-connected. */
     onNodeConnected?: (event: CustomEvent<NodeConnectedDetail>) => void;
     'onnode-added'?: (event: CustomEvent<NodeAddedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-added. */
     onNodeAdded?: (event: CustomEvent<NodeAddedDetail>) => void;
     'online-added'?: (event: CustomEvent<LineAddedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use online-added. */
     onLineAdded?: (event: CustomEvent<LineAddedDetail>) => void;
     'ondelete-requested'?: (event: CustomEvent<GraphDeleteRequestedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use ondelete-requested. */
     onDeleteRequested?: (event: CustomEvent<GraphDeleteRequestedDetail>) => void;
     'onnode-position-changed'?: (event: CustomEvent<NodePositionChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onnode-position-changed. */
     onNodePositionChanged?: (event: CustomEvent<NodePositionChangedDetail>) => void;
 }
 

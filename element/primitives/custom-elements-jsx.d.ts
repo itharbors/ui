@@ -107,6 +107,7 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     oninput?: (event: CustomEvent<InputValueDetail>) => void;
     onInput?: (event: CustomEvent<InputValueDetail>) => void;
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
+    /** @deprecated React does not bind this spelling. Use onclear. */
     onClear?: (event: CustomEvent<Record<string, never>>) => void;
 }
 
@@ -202,12 +203,28 @@ export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     placement?: string;
     options?: SelectOption[];
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
+    /** @deprecated React does not bind this spelling. Use onclear. */
     onClear?: (event: CustomEvent<Record<string, never>>) => void;
     onchange?: (event: CustomEvent<SelectChangeDetail>) => void;
     onChange?: (event: CustomEvent<SelectChangeDetail>) => void;
     'onopen-changed'?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onopen-changed. */
     onOpenChanged?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
 }
+
+type ReactFieldProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void
+            ? (event: Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+                currentTarget: E;
+                target: EventTarget;
+                nativeEvent: T;
+                isDefaultPrevented(): boolean;
+                isPropagationStopped(): boolean;
+                persist(): void;
+            }) => void : never
+        : P[K];
+};
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -243,12 +260,12 @@ declare global {
                 'v-panel': PanelElementJSXProps;
                 'v-divider': DividerElementJSXProps;
                 'v-button': ButtonElementJSXProps;
-                'v-input': InputElementJSXProps;
-                'v-number': NumberElementJSXProps;
-                'v-checkbox': CheckboxElementJSXProps;
-                'v-switch': SwitchElementJSXProps;
+                'v-input': ReactFieldProps<InputElementJSXProps, InputElement>;
+                'v-number': ReactFieldProps<NumberElementJSXProps, NumberElement>;
+                'v-checkbox': ReactFieldProps<CheckboxElementJSXProps, CheckboxElement>;
+                'v-switch': ReactFieldProps<SwitchElementJSXProps, SwitchElement>;
                 'v-popup': PopupElementJSXProps;
-                'v-select': SelectElementJSXProps;
+                'v-select': ReactFieldProps<SelectElementJSXProps, SelectElement>;
             }
         }
     }

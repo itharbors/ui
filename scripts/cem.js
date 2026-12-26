@@ -1862,6 +1862,9 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
             }
             if (!emittedKeys.has(react19Handler)) {
                 emittedKeys.add(react19Handler);
+                if (ev.name !== 'input' && ev.name !== 'change') {
+                    lines.push(`    /** @deprecated React does not bind this spelling. Use ${lowerHandler}. */`);
+                }
                 lines.push(`    ${react19Handler}?: (event: ${evType}) => void;`);
             }
         }
@@ -1871,6 +1874,23 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
         jsxEntries.push({ tag, className: el.className, propsInterfaceName });
     }
 
+    // Keep generic JSX independent of React. Only React wraps input/change.
+    if (pkgFolder === 'primitives') {
+        lines.push(`type ReactFieldProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void
+            ? (event: Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+                currentTarget: E;
+                target: EventTarget;
+                nativeEvent: T;
+                isDefaultPrevented(): boolean;
+                isPropagationStopped(): boolean;
+                persist(): void;
+            }) => void : never
+        : P[K];
+};`);
+        lines.push('');
+    }
     lines.push('declare global {');
     lines.push('    interface HTMLElementTagNameMap {');
     for (const item of jsxEntries) {
@@ -1888,7 +1908,10 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     lines.push('        namespace JSX {');
     lines.push('            interface IntrinsicElements {');
     for (const item of jsxEntries) {
-        lines.push(`                '${item.tag}': ${item.propsInterfaceName};`);
+        const props = pkgFolder === 'primitives' && elementsByTag[item.tag].events.some(e => ['input', 'change'].includes(e.name))
+            ? `ReactFieldProps<${item.propsInterfaceName}, ${item.className}>`
+            : item.propsInterfaceName;
+        lines.push(`                '${item.tag}': ${props};`);
     }
     lines.push('            }');
     lines.push('        }');
@@ -1986,6 +2009,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '   - Pass structured data & controlled values via JS Properties / Methods: `$input.value`, `$number.value`, `$select.options = [...]`, `$popup.anchorElement = el`, `$tree.setTreeData(items)`, `$graph.importGraph(data)` / `$graph.addNode(node)` / `$graph.addLine(line)`.',
         '3. **Event Payloads, Silent Programmatic Updates & `<v-graph>` Non-Bubbling Host Isolation**:',
         '   - Read payloads from `event.detail` (e.g. `e.detail.value`, `e.detail.checked`, `e.detail.selectedIds`). Programmatic property/method writes NEVER misfire user `change` / `selection-changed` events.',
+        '   - In React 19 use exact names (oninput, onchange, onclear, onopen-changed). React wraps onInput/onChange, so read event.nativeEvent.detail there. Do not bind both forms to one action.',
         '   - **All `<v-graph>` events have `bubbles: false`** and are dispatched directly on the `<v-graph>` host element. Bind listeners directly with `$graph.addEventListener(...)`, never via ancestor delegation.',
         '   - **Controlled Intent Events**: `<v-graph>` `node-connected` requires calling `$graph.addLine(e.detail.line)` to commit; `<v-tree draggable-items>` `item-drop` requires reordering data and calling `$tree.setTreeData(nextTree)`.',
         '4. **TypeScript & React 19 JSX Types**:',

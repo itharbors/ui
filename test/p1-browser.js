@@ -105,6 +105,7 @@ async function reactControls(context) {
                 import '@itharbors/ui-primitives/button';
                 import '@itharbors/ui-primitives/select';
                 window.received = [];
+                window.selectEvents = [];
                 const record = (handler, event) => {
                     window.received.push([handler, event.type, event.detail.value]);
                 };
@@ -127,6 +128,10 @@ async function reactControls(context) {
                         <v-input ref={ref} name="title" required value={text} {...listen(setText)}/>
                         <v-number value={number} {...listen(setNumber)}/>
                         <v-select value={selected} onchange={e => setSelected(e.detail.value)}
+                            onopen-changed={e => window.selectEvents.push(e.detail.open)}
+                            onclear={() => window.selectEvents.push('clear')}
+                            onOpenChanged={() => window.selectEvents.push('wrong-open')}
+                            onClear={() => window.selectEvents.push('wrong-clear')}
                             options={[{ label:'One', value:'one' }, { label:'Two', value:'two' }]}/>
                         <output data-number={number}>{text + '/' + selected}</output>
                         <v-button disabled={!text} onClick={() => { setText(''); setSelected('one'); ref.current.focus(); }}>Clear</v-button>
@@ -181,6 +186,8 @@ async function reactControls(context) {
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');
         assert.equal(await page.locator('output').textContent(), '示例/two');
+        await page.locator('v-select').evaluate(el => el.clear());
+        assert.deepEqual(await page.evaluate(() => window.selectEvents), [true, false, 'clear']);
         await page.getByText('Cancel submit').click();
         const submit = page.locator('fieldset v-button');
         await submit.press('Space');

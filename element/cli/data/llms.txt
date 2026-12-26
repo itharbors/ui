@@ -26,6 +26,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
    - Pass structured data & controlled values via JS Properties / Methods: `$input.value`, `$number.value`, `$select.options = [...]`, `$popup.anchorElement = el`, `$tree.setTreeData(items)`, `$graph.importGraph(data)` / `$graph.addNode(node)` / `$graph.addLine(line)`.
 3. **Event Payloads, Silent Programmatic Updates & `<v-graph>` Non-Bubbling Host Isolation**:
    - Read payloads from `event.detail` (e.g. `e.detail.value`, `e.detail.checked`, `e.detail.selectedIds`). Programmatic property/method writes NEVER misfire user `change` / `selection-changed` events.
+   - In React 19 use exact names (oninput, onchange, onclear, onopen-changed). React wraps onInput/onChange, so read event.nativeEvent.detail there. Do not bind both forms to one action.
    - **All `<v-graph>` events have `bubbles: false`** and are dispatched directly on the `<v-graph>` host element. Bind listeners directly with `$graph.addEventListener(...)`, never via ancestor delegation.
    - **Controlled Intent Events**: `<v-graph>` `node-connected` requires calling `$graph.addLine(e.detail.line)` to commit; `<v-tree draggable-items>` `item-drop` requires reordering data and calling `$tree.setTreeData(nextTree)`.
 4. **TypeScript & React 19 JSX Types**:

@@ -35,22 +35,29 @@ export interface TreeElementJSXProps extends Omit<UiTreeBaseHTMLAttributes<TreeE
     /** Row height in pixels used for virtual scroll pool math */
     'line-height'?: number | string;
     'onselection-changed'?: (event: CustomEvent<SelectionChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onselection-changed. */
     onSelectionChanged?: (event: CustomEvent<SelectionChangedDetail>) => void;
     'onfold-changed'?: (event: CustomEvent<FoldChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onfold-changed. */
     onFoldChanged?: (event: CustomEvent<FoldChangedDetail>) => void;
     'onitem-click'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-click. */
     onItemClick?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-dblclick'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-dblclick. */
     onItemDblclick?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-contextmenu'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-contextmenu. */
     onItemContextmenu?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-drop'?: (event: CustomEvent<ItemDropDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-drop. */
     onItemDrop?: (event: CustomEvent<ItemDropDetail>) => void;
 }
 
 export interface TreeItemElementJSXProps extends Omit<UiTreeBaseHTMLAttributes<TreeItemElement>, never> {
     root?: HTMLElement | ShadowRoot;
     'onchange-fold'?: (event: CustomEvent<DetailChangeFold>) => void;
+    /** @deprecated React does not bind this spelling. Use onchange-fold. */
     onChangeFold?: (event: CustomEvent<DetailChangeFold>) => void;
 }
 
