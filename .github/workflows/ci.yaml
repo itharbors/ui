@@ -24,5 +24,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Check documentation
+        run: |
+          npm run check:docs
+          node --test test/check-docs.test.js
+
       - name: Run CI
         run: npm run ci

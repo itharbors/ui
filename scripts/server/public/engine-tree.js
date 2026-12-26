@@ -207,7 +207,10 @@ export function renderTreeStudio(container) {
     const pushLog = (ev, msg) => {
         const div = document.createElement('div');
         div.className = 'console-line';
-        div.innerHTML = `<span class="console-ts">${ts()}</span><span class="console-ev">${ev}</span> | ${msg}`;
+        div.innerHTML = '<span class="console-ts"></span><span class="console-ev"></span>';
+        div.firstElementChild.textContent = ts();
+        div.lastElementChild.textContent = ev;
+        div.append(' | ', msg);
         $logList.prepend(div);
         while ($logList.children.length > 40) $logList.lastChild.remove();
     };
@@ -262,7 +265,7 @@ export function renderTreeStudio(container) {
 
         el.addEventListener('selection-changed', (e) => {
             const ids = e.detail?.selectedIds || [];
-            const first = e.detail?.items?.[0];
+            const first = e.detail?.selectedItems?.[0];
             $inspId.textContent = ids.length ? ids.join(', ') : 'none';
             $inspName.textContent = first?.name || '—';
             pushLog('selection-changed', `[${ids.length}] ${ids.slice(0, 3).join(', ')}`);
@@ -271,7 +274,8 @@ export function renderTreeStudio(container) {
             pushLog('fold-changed', `${e.detail?.id} fold=${e.detail?.fold}`);
         });
         el.addEventListener('item-drop', (e) => {
-            pushLog('item-drop', `${e.detail?.dragIds?.join(',')} → ${e.detail?.targetId} (${e.detail?.position})`);
+            const { sourceIds, targetId, position } = e.detail;
+            pushLog('item-drop', `${sourceIds.join(',')} → ${targetId} (${position})`);
         });
 
         requestAnimationFrame(() => updateMetrics(totalCount));

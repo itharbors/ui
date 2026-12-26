@@ -1,6 +1,7 @@
 # `@itharbors/ui-graph` 数据模型与事件协议
 
-- **设计状态**：已定稿并已落地实施
+- **设计状态**：现行
+- **归属**：graph
 - **关联架构文档**：[`@itharbors/ui-graph` 节点图核心架构设计](./graph.md)
 
 ---
@@ -8,7 +9,7 @@
 ## 1. 核心数据模型（`interface.ts`）
 
 ### 1.1 图序列化结构（`GraphInfo`）
-供 `exportGraph()` 与 `importGraph(data)` 导入导出使用：
+[类型定义](../../element/graph/source/interface.ts)供 `exportGraph()` 与 `importGraph(data)` 使用。导出的 `option` 取自当前类型的注册配置，导入不会应用该字段。需要恢复配置时用 `registerGraphOption` 注册，并设置宿主 `type`。
 
 ```ts
 export interface GraphInfo {
@@ -69,6 +70,8 @@ export interface LineInfo {
 | `type` | `string` | `'default'` | 激活的图类型命名空间（如 `'flow-chart'`、`'class-diagram'`） |
 | `auto-delete` | `boolean`（布尔属性） | `false` | 当画布聚焦按下 `Delete / Backspace` 且 `delete-requested` 未被 `preventDefault()` 时，是否自动删除当前选中连线与节点 |
 
+[图引擎](../../element/graph/source/element/graph/index.ts)将节点标识写入 `<v-graph-node>` 的 `node-uuid` 属性。[节点连接逻辑](../../element/graph/source/element/graph-node.ts)读取该值来定位起点。应用通过图的数据接口维护节点，避免直接修改内部元素的标识。
+
 #### `<v-graph-node-param>` 端口 Attributes
 | Attribute | 取值范围 | 说明 |
 | :--- | :--- | :--- |
@@ -83,7 +86,7 @@ export interface LineInfo {
 
 `<v-graph>` 严格保持双层事件隔离：
 1. **内部协调事件（派发目标：`graph.shadowRoot`）**：`bubbles: false`，仅供内部子元素与画布状态机通信，不向外部泄露。
-2. **外部公开通知事件（派发目标：`<v-graph>` 宿主元素）**：**所有对外状态通知（含单击、框选、批量清空取消选中、级联删除）一律统一由 `<v-graph>` 宿主元素派发**，杜绝事件分散在内部子节点或 `shadowRoot` 上的不一致行为；且所有单实体事件统一携带 `id: string` 字段。
+2. **外部公开通知事件（派发目标：`<v-graph>` 宿主元素）**：**所有对外状态通知（含单击、框选、批量清空取消选中、级联删除）一律统一由 `<v-graph>` 宿主元素派发**，杜绝事件分散在内部子节点或 `shadowRoot` 上的不一致行为；宿主事件默认 `bubbles: false`、`cancelable: false`，请直接监听宿主。仅 `delete-requested` 可取消。`node-connected` 是受控意图，载荷仅含 `line`，校验后由消费方调用 `addLine`。详见[事件类型](../../element/graph/source/element/event-interface.ts)。
 
 ```mermaid
 flowchart LR
@@ -120,7 +123,7 @@ flowchart LR
 
 | 事件名 | `event.detail` 类型签名 | 触发时机 |
 | :--- | :--- | :--- |
-| `line-added` | `{ id: string, line: LineInfo }` | `addLine()` 通过 `lineFilter` 校验并生效后触发 |
+| `line-added` | `{ id: string, line: LineInfo }` | `addLine()` 通过校验且完成帧内连线渲染后触发。取得排队 ID 不保证通过校验 |
 | `line-changed` | `{ id: string, line: LineInfo }` | 调用 `setLineDetail(id, details)` 更新连线详情后触发 |
 | `line-removed` | `{ id: string, line: LineInfo }` | `removeLine(id)` 或删除节点级联清理连线后触发 |
 | `line-selected` | `{ id: string, line: LineInfo }` | 连线从非选中变为选中状态时触发 |
@@ -140,10 +143,10 @@ flowchart LR
 | `select-node` | `{ target: GraphNodeElement, clearLines: boolean, clearNodes: boolean }` | 请求选中目标节点，并按标志位清空其他已选节点/连线 |
 | `unselect-node` | `{ target: GraphNodeElement }` | 请求取消目标节点的选中状态 |
 | `clear-select-node` | `{}` | 请求清空所有已选中的节点 |
-| `move-node` | `{ node: GraphNodeElement }` | 启动对当前已选节点集合的指针跟随拖拽会话 |
+| `move-node` | `{ node: GraphNodeElement, pointerEvent?: PointerEvent \| MouseEvent }` | 启动对当前已选节点集合的指针跟随拖拽会话 |
 | `interrupt-move-node` | `{}` | 强制中断正在进行的节点拖拽会话 |
-| `connect-node` | `{ lineType: string, node: string, param?: string, paramDirection?: 'input' \| 'output', details?: Record<string, any> }` | 启动或完成一次交互式连线操作 |
+| `connect-node` | `{ lineType: string, node: string, param?: string, paramDirection?: 'input' \| 'output', details?: Record<string, any>, pointerEvent?: PointerEvent \| MouseEvent }` | 启动或完成一次交互式连线操作 |
 | `interrupt-connect-node` | `{}` | 中断当前未完成的交互连线 |
-| `select-line` | `{ target: SVGGElement }` | 请求选中目标 SVG 连线组 |
+| `select-line` | `{ target: SVGGElement, additive?: boolean }` | 请求选中目标 SVG 连线组 |
 | `unselect-line` | `{ target: SVGGElement }` | 请求取消目标 SVG 连线组的选中状态 |
 | `clear-select-line` | `{}` | 请求清空所有已选中的连线 |

@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md) · [LLM Reference (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [Blueprints (`blueprints.json`)](./blueprints.json)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [Documentation](./docs/README.md) · [AI & Dev Guardrails (`AGENTS.md`)](./AGENTS.md) · [LLM Reference (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [Blueprints (`blueprints.json`)](./blueprints.json)
 
 **Zero-dependency, framework-agnostic, Skeleton-first (Wireframe Baseline) native Web Components (`<v-*>`) UI framework & heavy interactive engines (`<v-tree>`, `<v-graph>`).**
 
@@ -18,8 +18,8 @@
 | Package | Directory | Elements / Scope | Net Gzip (`own` / `+core`) | Budget Gate |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`, `ShadowCache`, `DataManager`, `registerStyle`, `setTheme`, static `./theme.css` (`0.43 KB`, `@layer ui-base`) | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 atomic wireframe UI primitives (`<v-text>` .. `<v-select>`), subpath, `./pure` & `./jsx` exports | `8.65 KB` (`11.44 KB`) | `<= 10.00 KB` |
-| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 wireframe primitives (`<v-text>` .. `<v-select>`), component subpaths, `./pure`, `./jsx` & `./behaviors/*` exports | `8.65 KB` (`11.44 KB`) | `<= 10.00 KB` |
+| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `layout.css` + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.06 KB` (`8.93 KB`) | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.24 KB` (`18.07 KB`) | `<= 16.50 KB` |
 | `@itharbors/ui-cli` | [`element/cli`](./element/cli) | Zero-dependency Agent-Ready CLI (`itharbors-ui`) & local `stdio` MCP Server (`search`, `component`, `blueprint`, `build`, `init`, `mcp`) | Node CLI (`0 deps`) | — |
@@ -31,7 +31,7 @@
 | Subpath | Tag | Category | Focus Model | Net Gzip | Core Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `./text` | `<v-text>` | Display | `Non-Focusable` | `0.60 KB` | Semantic color tokens, size/weight scale, inline `code`, single-line `truncate` |
-| `./panel` | `<v-panel>` | Layout | `Non-Focusable` | `0.78 KB` | `header / body / footer` box with auto-hidden empty slots & `padding="none"` bare container |
+| `./panel` | `<v-panel>` | Layout | `Non-Focusable` | `0.77 KB` | `header / body / footer` box with auto-hidden empty slots & `padding="none"` bare container |
 | `./divider` | `<v-divider>` | Layout | `Non-Focusable` | `0.69 KB` | Horizontal/vertical separator (`role="separator"`), dashed stroke & embedded label |
 | `./button` | `<v-button>` | Action | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` activation, `disabled`/`loading` guards & host `<form>` `submit`/`reset` |
 | `./input` | `<v-input>` | Form 4A | `Delegated-Focus` | `1.49 KB` | Controlled/uncontrolled value sync, `prefix`/`suffix` slots, `clearable` & state reflection |
@@ -39,7 +39,7 @@
 | `./checkbox` | `<v-checkbox>` | Form 4B | `Host-Focusable` | `1.10 KB` | Tri-state (`checked` / `indeterminate`), `Space` toggle & `aria-checked="mixed"` |
 | `./switch` | `<v-switch>` | Form 4B | `Host-Focusable` | `0.99 KB` | Binary track/thumb switch (`role="switch"`) with `Space` & `Enter` keyboard toggle |
 | `./popup` | `<v-popup>` | Overlay | `Non-Focusable` | `1.85 KB` | Zero-dep anchor positioning, Top-Layer `popover="manual"` escape, auto `flip` & `shift` |
-| `./select` | `<v-select>` | Form 4B | `Host-Focusable` | `2.49 KB` | Combobox/listbox built on `<v-popup>`, declarative `<option>` or JS `options`, full keyboard nav |
+| `./select` | `<v-select>` | Form 4B | `Host-Focusable` (inner trigger) | `2.49 KB` | Combobox/listbox built on `<v-popup>`, declarative `<option>` or JS `options`, full keyboard nav |
 
 ### Three Import Granularities
 
@@ -48,7 +48,7 @@
 import '@itharbors/ui-primitives/button';
 import '@itharbors/ui-primitives/select';
 
-// 2. Side-effect-free pure classes & explicit registration (100% Tree-shakeable in ESM & CJS, ideal for subclassing)
+// 2. Side-effect-free pure classes & explicit registration (ESM supports tree shaking and subclassing)
 import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure';
 defineButton();
 
@@ -95,7 +95,7 @@ setSkin('ide');
 
 ## IDE & Editor Blueprints + Agent-Ready CLI / MCP (`@itharbors/ui-cli`)
 
-[`blueprints.json`](./blueprints.json) ships **13 runnable UI compositions** built strictly on the 15 registered `<v-*>` elements and `@itharbors/ui-themes` (all mounted live at `http://localhost:4000/#/blueprints`):
+[`blueprints.json`](./blueprints.json) contains five editor examples and eight composable recipes. They use native HTML alongside the library’s custom elements. Browse all 13 at `http://localhost:4000/#/blueprints`.
 
 - **`ide-workbench-shell`**: Three-Column Web IDE Workbench (Left `<v-tree>` explorer + Center `<v-graph>` canvas & toolbar + Right `<v-panel>` synchronized inspector).
 - **`property-inspector`**: Precision Property Inspector (`<v-panel>` + `<v-divider>` groups, `<v-number scrub>` axis drag-scrubbing, `<v-input clearable>` `[invalid]` validation, `<v-select>`, `<v-switch>`, `<v-checkbox>`).
@@ -106,9 +106,9 @@ setSkin('ide');
 - **`toggle-toolbar` · `tab-panels`** — Tabs and toggle toolbars share keyboard navigation.
 - **`popup-controls` · `split-layout` · `confirm-copy`** — Popup controls, resizable panes, native confirmation and clipboard feedback.
 
-Use the optional [layout CSS](./docs/architecture/composition.md) for rows, stacks and responsive grids. Try `npx @itharbors/ui-cli blueprint tab-panels --density compact --json`.
+Use the optional [layout CSS](./docs/architecture/composition.md#布局与局部密度) for rows, stacks and responsive grids. Try `npx @itharbors/ui-cli blueprint tab-panels --density compact --json`.
 
-Combine recipes at `#/blueprints` or run `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`. Repeated IDs create independent instances.
+Combine the eight Composition recipes at `#/blueprints` or run `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`. Repeated IDs create independent instances.
 
 ### Zero-Dependency CLI & Local `stdio` MCP Server
 
@@ -196,22 +196,12 @@ The local preview site (`scripts/server.js`) serves:
 
 ## Documentation (`docs/` SSOT) & AI Guardrails
 
-The [`docs/`](./docs/README.md) directory is the **Single Source of Truth (SSOT)** for architecture, taxonomy, styling contracts, component specs, and roadmap planning:
-
-- **AI & Developer Guardrails**: [`AGENTS.md`](./AGENTS.md)
-- **SSOT Index & Governance**: [`docs/README.md`](./docs/README.md)
-- **Architecture & Standards**:
-  - [System Architecture & Engineering Conventions](./docs/architecture/overview.md)
-  - [Node/Element Taxonomy & Focus Behavioral Matrix](./docs/architecture/taxonomy.md)
-  - [4-Layer Open Styling Contract & Bundle Size Budgets](./docs/architecture/styling-contract.md)
-  - [Local Preview & Documentation Site Specification](./docs/architecture/preview-site.md)
-- **Component Specifications**:
-  [`@itharbors/ui-core`](./docs/components/core.md) · [`@itharbors/ui-primitives`](./docs/components/primitives.md) · [`@itharbors/ui-tree`](./docs/components/tree.md) · [`@itharbors/ui-graph` Architecture](./docs/components/graph.md) · [`@itharbors/ui-graph` Data & Events](./docs/components/graph-events.md)
-- **Roadmap**: [Competitive Landscape & Evolution Roadmap](./docs/roadmap/evolution.md)
+Start with the [documentation index](./docs/README.md) for package ownership and design contracts. See [preview routes](./docs/tooling/preview.md), [CLI and MCP](./docs/tooling/cli-mcp.md) and [contributor guardrails](./AGENTS.md).
 
 ## Testing & CI
 
 ```bash
+pnpm check:docs      # Or npm run check:docs, no installation required
 npm test             # Run all Mocha unit & CEM/JSX contract test suites across element/* & test/
 npm run test:browser # Run real headless Chromium E2E, 4-layer computed style & keyboard a11y suite
 npm run test:packages # Offline installation and export checks for all six tarballs

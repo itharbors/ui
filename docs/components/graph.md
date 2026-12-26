@@ -1,6 +1,8 @@
 # `@itharbors/ui-graph` 节点图核心架构设计
 
-- **设计状态**：已定稿并已落地实施
+- **设计状态**：现行
+- **归属**：graph
+- **关联规范**：[数据模型与事件协议](./graph-events.md) · [公开导出](../../element/graph/source/index.ts)
 - **源码目标位置**：`element/graph/source/`
 - **注册标签**：`<v-graph>`（图画布）、`<v-graph-node>`（节点容器）、`<v-graph-node-param>`（端口锚点）
 - **职责定位**：面向流程图（`flow-chart`）、UML 类图（`class-diagram`）、动画状态机与蓝图/材质节点编辑器的高性能可扩展图画布组件，基于 `@itharbors/ui-core` 实现**三层混合渲染**、**内存几何缓存**、**邻接边实时增量更新**与**二级通配符插件体系**。
@@ -70,17 +72,17 @@ classDiagram
     class BaseElement
     class GraphElement {
         +convertCoordinate(sx, sy) Position
-        +generateNode(type) NodeInfo
+        +generateNode(type?) NodeInfo
         +addNode(node, id?) string
-        +removeNode(id) NodeInfo
-        +getNode(id) NodeInfo
+        +removeNode(id) NodeInfo | undefined
+        +getNode(id) NodeInfo | undefined
         +setNodeDetail(id, details)
         +getNodeDetail(id)
         +queryNodeElement(id)
-        +generateLine(type, details?) LineInfo
+        +generateLine(type?, details?) LineInfo
         +addLine(line, id?) string | undefined
-        +removeLine(id) LineInfo
-        +getLine(id) LineInfo
+        +removeLine(id) LineInfo | undefined
+        +getLine(id) LineInfo | undefined
         +setLineDetail(id, details)
         +getLineDetails(id)
         +queryLineElement(id)
@@ -93,15 +95,15 @@ classDiagram
         +getSelectedLineList() SelectLineInfo[]
         +clearAllBlockSelected()
         +clearAllLineSelected()
-        +startConnect(lineType, nodeUUID, paramName?, paramDirection?, details?)
+        +startConnect(lineType, nodeUUID, paramName?, paramDirection?, details?, pointerEvent?)
         +hasConnect() boolean
         +stopConnect()
     }
     class GraphNodeElement {
-        +getHost() Element
-        +startMove()
+        +getHost() Element | undefined
+        +startMove(pointerEvent?)
         +stopMove()
-        +startConnect(type, param?, paramDirection?, details?)
+        +startConnect(type, param?, paramDirection?, details?, pointerEvent?)
         +hasConnect() boolean
         +stopConnect()
         +select(option)
@@ -109,6 +111,7 @@ classDiagram
         +clearOtherSelected()
         +bindDefaultParamEvent()
         +bindDefaultMoveEvent()
+        +forceReloadSkin()
         +onUpdate()
     }
     class GraphNodeParamElement {
@@ -129,15 +132,15 @@ classDiagram
 
 | 注册 API | 查询回退链（Fallback Chain） | 职责 |
 | :--- | :--- | :--- |
-| `registerGraphOption(graphType, option)` | `graphType` -> `'*'` -> `{}` | 定义图背景、网格、缩放上下限与网格吸附配置 |
+| `registerGraphOption(graphType, option)` | 以指定图类型的配置覆盖 `'*'` 的同名字段，缺省为 `{}` | 定义图背景、网格、缩放上下限与网格吸附配置 |
 | `registerNode(graphType, nodeType, option)` | `(graphType, nodeType)` -> `('*', nodeType)` -> `('*', '*')` | 定义节点 `template`、`style` 及 `onInit` / `onUpdate`（内部通过 `applyShadowContent(..., "${graphType}:${nodeType}")` 共享 `CSSStyleSheet`） |
 | `registerLine(graphType, lineType, option)` | `(graphType, lineType)` -> `('*', lineType)` -> `('*', '*')` | 定义连线 SVG `template`、`style` 及 `updateSVGPath` |
-| `registerGraphFilter(graphType, filter)` | `graphType.lineFilter` -> `'*'.lineFilter` | 连线合法性校验（默认 `*` 校验两端端口存在类型时 `input.type === output.type`） |
+| `registerGraphFilter(graphType, filter)` | `graphType.lineFilter` -> `'*'.lineFilter` | 连线合法性校验（默认 `*` 在两端端口信息均存在时要求 `input.type === output.type`） |
 
 ### 3.3 内置通用骨架节点、连线器与安全主题
 - **三种全局内置通用节点类型（`*` 命名空间，零强皮肤绑定）**：
-  1. **`node`（通用卡片骨架节点）**：支持 `{ title?: string, content?: string, inputs?: Array<{name: string, label?: string, type?: string}>, outputs?: Array<{name: string, label?: string, type?: string}> }`，暴露 `part="base|header|body|ports"`，全部采用 `--ui-color-surface` / `--ui-color-border` / `--ui-color-text` 极简线框令牌，开箱即可搭建通用节点图。
-  2. **`text`（通用文本/批注节点）**：透明无框线轻量排版节点，支持 `{ text?: string, label?: string }`，暴露 `part="base|text"`，用于在画布任意坐标放置说明文字或分组标题。
+  1. **`node`（通用卡片骨架节点）**：标题取 `title ?? label`，正文取 `content`。`inputs` 与 `outputs` 均接受字符串或 `{ name: string, label?: string, type?: string, role?: string }` 组成的数组，暴露 `base`、`header`、`body`、`ports` 四个部件，全部采用 `--ui-color-surface` / `--ui-color-border` / `--ui-color-text` 极简线框令牌，开箱即可搭建通用节点图。
+  2. **`text`（通用文本/批注节点）**：透明无框线轻量排版节点，支持 `{ text?: string, label?: string }`，暴露 `base`、`text` 两个部件，用于在画布任意坐标放置说明文字或分组标题。
   3. `unknown`：未注册节点类型的安全降级兜底显示。
 - **三种全局内置连线类型（`*`）**：
   1. `straight`：直线连接（起止为同一节点时自动渲染右上角自环圆弧），带方向箭头。
@@ -168,12 +171,13 @@ classDiagram
 1. `addNode(node, id?)` 同步写入 `nodes[uuid]` 并触发 `requestRender()`，立即返回 `uuid`。
 2. `addLine(line, id?)`：
    - 若起止节点及端口元数据已在内存/DOM 就绪，立即同步执行 `lineFilter`：不通过则返回 `undefined`；通过则同步写入 `lines[uuid]`、更新邻接表并触发 `requestRender()`。
-   - 若起止节点属于同一同步代码块内刚通过 `addNode` 添加、尚未完成首次 DOM 挂载的节点，先登记入 `_pendingLines` 队列并返回 `uuid`。
-3. 在同一帧 `onRender` 中严格按固定四步顺序执行：
+   - 若起止节点属于同一同步代码块内刚通过 `addNode` 添加、尚未完成首次 DOM 挂载的节点，先登记入 `_deferredLinesQueue` 并返回 `uuid`。此时 ID 仅表示已排队，需等 `line-added` 确认。
+3. [`onRender`](../../element/graph/source/element/graph/index.ts) 按以下顺序处理变更：
+   - **Step 0（视口与网格）**：有视口变更时，先更新 `#dom-box` 的缩放和平移变量、画布尺寸与网格，保证后续测量使用当前比例。
    - **Step 1（节点同步）**：增删更新 `<v-graph-node>` DOM 并派发新增节点的 `node-added`。
    - **Step 2（几何测量）**：对本帧新增或模板变更的节点读取一次初始尺寸与端口偏移写入 `GeometryCache`。
-   - **Step 3（连线校验与更新）**：冲刷 `_pendingLines` 执行 `lineFilter`（未通过者剔除，通过者派发 `line-added`），随后对新增或标脏的连线执行 `renderLine`。
-   - **Step 4（视口与网格）**：若 `offset / scale / type / resize` 标脏，更新 `#dom-box` CSS 变量并调用 `renderMesh`。
+   - **Step 3（连线校验与更新）**：处理待定队列，跳过端点缺失或 `lineFilter` 拒绝的项。全量或增量执行 `renderLine`，再为已加入的非预览线派发 `line-added`。
+   - **Step 4（框选）**：若 `selectBox` 改变，更新选区并同步选中状态。
 
 ---
 
@@ -222,9 +226,11 @@ sequenceDiagram
 | :--- | :--- |
 | `fitView(padding?: number): void` | 计算所有节点的整体世界包围盒，自动调整 `scale` 与 `offset` 使全图留白 `padding`（默认 `40px`）居中显示 |
 | `focusNode(id: string): boolean` | 保持当前 `scale` 不变，平移 `offset` 将指定节点的几何中心对齐至视口中心 |
-| `exportGraph(): GraphInfo` | 导出纯 JSON 图快照 `{ version: 1, scale, offset, option, nodes, lines }`（深拷贝并剔除临时预览线） |
-| `importGraph(data: GraphInfo): void` | 清空当前图数据并在单帧内确定性恢复 `scale`、`offset`（若有）、`nodes` 与 `lines` |
+| `exportGraph(): GraphInfo` | 导出纯 JSON 图快照 `{ version: 1, scale, offset, option, nodes, lines }`（深拷贝并剔除临时预览线，包含当前帧仍待校验的连线） |
+| `importGraph(data: GraphInfo): void` | 清空当前图数据并在单帧内确定性恢复 `scale`、`offset`（缺省归零）、`nodes` 与 `lines`。`option` 仅供导出记录，导入不改注册表，图类型仍由宿主 `type` 决定 |
 
 ## 按需加载预设
 
-通过 `@itharbors/ui-graph/flow-chart` 和 `@itharbors/ui-graph/class-diagram` 注册预设。ESM 子路径在 bundle 下使用对应的 .preset.js，并从同目录 ui-graph.esm.js 导入注册函数。CommonJS 使用 dist/theme，对应 dist/index。两种模块格式分别共享各自主入口的注册表。原有 .esm.js 独立主题包仍可单独加载。
+导入 `@itharbors/ui-graph/flow-chart` 使用[流程图节点](../../element/graph/source/theme/flow-chart.ts)（图类型 `flow-chart`，节点类型 `node`）。导入 `@itharbors/ui-graph/class-diagram` 使用[类图节点](../../element/graph/source/theme/class-diagram.ts)（图类型 `class-diagram`，节点类型 `class-node`）。
+
+[子路径导出](../../element/graph/package.json)中，ESM 预设使用 `bundle/*.preset.js`，从同目录 `ui-graph.esm.js` 导入注册函数。CommonJS 使用 `dist/theme`，对应 `dist/index`。两种模块格式分别共享各自主入口的注册表。原有 `*.esm.js` 独立主题包仍可单独加载。

@@ -1,6 +1,9 @@
 # 竞品对标、架构技术债与演进路线图
 
-本文档记录 `@itharbors/ui` 在同类技术生态中的定位边界、当前源码已知局限（技术债基线），以及分阶段架构演进计划。所有重构与新特性开发均以本路线图为输入，落地后同步更新 `docs/components/` 下的规范文档。
+- **设计状态**：规划
+- **归属**：跨包演进
+
+本文档记录 `@itharbors/ui` 在同类技术生态中的定位边界、早期版本局限（历史基线），以及分阶段架构演进计划。下方对标、包体和测试数为阶段记录。现行实现见[归属索引](../README.md)。未勾选的标签名是候选，需按[组合准入规则](../architecture/composition.md)重新评估。
 
 ---
 
@@ -67,7 +70,7 @@
   - `ui-core`（`3.50 KB gzip`）已扩展 `BaseElement.registerStyle` / `registerClassStyle` 与 `reflectState` 宿主状态属性反射。
   - `ui-graph` 全局 `*` 命名空间已内置无皮肤绑定的通用骨架节点 `node` 与 `text`。
   - 已新建 `@itharbors/ui-primitives`（支持 `./<component>` 子路径直引、`./pure` 纯类 Tree-shaking 与构建期 Gzip 体积校验），全部落地首批 10 个组件（`<v-text>`、`<v-panel>`、`<v-divider>`、`<v-button>`、`<v-input>`、`<v-number>`、`<v-checkbox>`、`<v-switch>`、`<v-popup>`、`<v-select>`），**10 个组件全量合计仅 `8.43 KB gzip`**，全仓 62 项 Mocha 单测全绿，并配备一键外部 CSS 换肤交互演示台。
-- [ ] **Batch 2：容器布局、模态弹窗与菜单导航**（待 Batch 1 完成后定稿）：
+- [ ] **Batch 2：容器布局、模态弹窗与菜单导航**（候选标签，已有部分组合替代方案）：
   - `<v-dialog>` / `<v-drawer>`（模态焦点陷阱、`Esc` 关闭栈）
   - `<v-menu>` / `<v-dropdown>`（含右键上下文菜单 `<v-context-menu>`，可直接与 `<v-tree>` / `<v-graph>` 组合）
   - `<v-tooltip>` / `<v-popover>`（复用 `<v-popup>` 底座）
@@ -87,4 +90,5 @@
 - [x] **IDE / 可视化编辑器领域组合蓝图（`blueprints.json`）与零依赖 Agent-Ready CLI / 本地 MCP Server（`@itharbors/ui-cli`）**（**已落地实施**）：
   - 基于当前已发布的 15 个真实 `<v-*>` 元素建立同源 [`blueprints.json`](../../blueprints.json)（同步索引至 `llms.txt` 与预览站 `/blueprints.json` 及 `#/blueprints/<id>` 实时可交互舞台），落地 `ide-workbench-shell`、`property-inspector`、`tree-graph-sync`、`floating-command-toolbar`、`schema-flow-builder` 5 套高密度编辑器组合样板。
   - 新建 100% 零第三方运行时依赖的 `element/cli`（`@itharbors/ui-cli` `0.1.0`，`bin: itharbors-ui`），内置构建期自动同步的自包含 `data/` 契约快照与本地 `node_modules/@itharbors/ui-*` 版本对齐感知，提供 `search`、`component`、`tokens`、`themes`、`blueprint`、`build`（中英文自然语言组合套件生成）、`init`（`AGENTS.md` 受管标记块幂等注入）与 `mcp`（兼容换行分隔 JSON-RPC 与 `Content-Length` 帧格式的本地 `stdio` MCP Server）。
+- [x] **`2c38f1f` 通用组合与交付工具**：在首批 5 套编辑器示例之外新增 8 套 [Composition 蓝图](../architecture/composition.md#首批可运行参考)。原生 textarea、dialog、button 与现有元素配合五个独立行为模块，覆盖部分 Batch 2 / 3 的使用场景。补齐布局、局部密度、预览拼装、[CLI 和 MCP](../tooling/cli-mcp.md) 重复实例、离线安装和多浏览器复测入口。
 - [ ] **`<v-graph>` 高阶大规模与编辑辅助能力**：视口外裁剪（Viewport Culling）、拖拽智能对齐参考线（Alignment Guides）、可插拔 Undo/Redo 历史栈、子图分组嵌套、`<v-graph-minimap>` 小地图及 `elkjs` / `dagre` 自动布局集成范例。
