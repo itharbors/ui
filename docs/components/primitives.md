@@ -94,6 +94,8 @@ element/primitives/source/
 - **Parts**：`base`、`header`（设计要求在无标题且无 header 插槽内容时隐藏）、`body`、`footer`（无 footer 插槽时自动隐藏）
 - **Slots**：`header`、默认 `<slot>`（body 内容）、`footer`
 
+> **已知偏差**　[单测](../../element/primitives/test/base.spec.js#L601-L612)要求空标题栏隐藏。[当前实现](../../element/primitives/source/panel/element.ts#L35-L48)用 `assignedNodes({ flatten: true })` 判断插槽是否有内容，浏览器会把模板中的空 `<span>` 也算进去。初始未提供标题、移除 `title` 或移除最后一个 `slot="header"` 节点时，标题栏仍占空间。复测时分别检查这三种状态下 `header.hidden` 是否为 `true`、标题栏高度是否为零。
+
 ### 3.3 `<v-divider>` —— 分割线
 - **Observed Attributes**：
   - `orientation`: `'horizontal' | 'vertical'`（默认 `'horizontal'`，设置 `role="separator"` 与 `aria-orientation`）
