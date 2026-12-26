@@ -62,14 +62,14 @@ element/primitives/source/
 | `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.77 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
 | `./divider` | `<v-divider>` | 布局原语 | `<= 0.8 KB` | `0.69 KB` | 水平/垂直分割线与嵌字分割线 |
 | `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.50 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
-| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.49 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
+| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.41 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
 | `./number` | `<v-number>` | 录入原语 | `<= 2.0 KB` | `2.00 KB` | 数值解析、`min/max/step/precision` 约束、上下键/按钮步进与横向拖拽微调（Scrub） |
-| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `1.10 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
-| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.99 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
+| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `0.98 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
+| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.86 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.70 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.48 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.57 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.97 KB gzip`）。
 
 ---
 
@@ -197,3 +197,25 @@ element/primitives/source/
 - **Parts**：`base`、`trigger`、`prefix`、`value`、`clear`、`arrow`、`popup`、`listbox`、`option`、`empty`
 - **Slots**：`prefix`、默认 `<slot>`（可选声明式 `<option>`）
 - **外部事件**：`change`（`{ value: string, option: SelectOption | null }`）、`open-changed`（`{ open: boolean }`）、`clear`（`{}`）。直接写 `value` 或 `open` 不派发用户事件。`clear()` 在未禁用时派发 `clear`，原值非空时再派发 `change`。
+
+## 字段关联与提交
+
+使用已有输入、选择和开关，配合原生 form、label 和可选的行为模块。无需额外表单容器。浏览器支持表单关联自定义元素时，五个字段都支持 name、form（外部表单 ID）、required、disabled 和禁用 fieldset。没有 ElementInternals 时仍可使用事件和属性，原生表单关联需由宿主补充。通过 form.checkValidity()、reportValidity() 和 FormData 访问校验和提交值。
+
+| 元素 | 提交与必填 | form.reset() 还原值 |
+| --- | --- | --- |
+| v-input | 字符串，沿用内部原生 input 的 validity | value 属性或空串 |
+| v-number | 归一化数值的字符串，null 缺省，0 有效 | value 属性或 null |
+| v-checkbox、v-switch | 勾选时提交 value（默认 on），未勾选缺省，required 检查勾选 | 首次挂载的 checked 和复选框 indeterminate |
+| v-select | 字符串，空串表示未选择，非空未知 ID 保留 | value 属性，或声明式 selected 选项，或空串 |
+
+重置和程序赋值不派发用户事件。受控场景还须在表单 reset 时同步应用状态。禁用字段不提交，readonly 仅适用于文本与数值，可复制并参与提交。布尔控件忽略组字和长按重复键。数值输入允许空串，input 载荷已按 step 推断的精度或显式 precision 舍入并限制到 min/max，显示在提交时格式化。无效草稿不会产生新的数值，确认时恢复上次提交。需区分非法原串和合法空值时用 `<v-input inputmode="numeric" enterkeyhint="done">` 并自行验证。两种输入都支持 enterkeyhint 和 aria-label。invalid 属性只控制样式。
+
+```js
+import { bindForm, bindField } from '@itharbors/ui-primitives/behaviors/form';
+const entry = bindForm(form);
+const association = bindField(field, { label, description, error });
+// 在卸载时调用 association.dispose() 和 entry.dispose()
+```
+
+bindField 接收挂载后的字段和可见节点，为 label 建立 for 关联，把说明与非空且未隐藏的错误关联到实际焦点，错误区域默认 role=alert。动态更新文本或 hidden 自动刷新，也可调用 refresh()。业务错误由应用决定，不能替代提交校验。bindForm 只为关联的 v-input、v-number 加入 Enter 提交。组字、重复键和 preventDefault() 均跳过。有显式提交按钮时按 form.elements 顺序激活首个原生 submit 或 v-button[type=submit]，保留 click 取消与禁用语义。无此按钮时仅为单个输入请求提交。原生控件沿用浏览器默认提交。统一从 form 的 submit 处理保存，勿同时在 change 中保存同一次提交。

@@ -1,6 +1,7 @@
 'use strict';
 
-import { BaseElement, registerElement } from '@itharbors/ui-core';
+import { registerElement } from '@itharbors/ui-core';
+import { FormElement } from '@itharbors/ui-core/form';
 
 export interface NumberValueDetail {
     value: number | null;
@@ -11,21 +12,21 @@ const HTML = /*html*/`<div part="base"><i part="prefix"><slot name="prefix"></sl
 
 const STYLE = /*css*/`
 :host { display: inline-block; vertical-align: middle; min-width: 110px; }
-:host([disabled]) aside, :host([readonly]) aside, :host([controls="false"]) aside { display: none; }
+:host(:is(:disabled,[readonly],[controls="false"])) aside { display: none; }
 div {
     display: flex; align-items: center; min-height: var(--ui-line-height);
     border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
     background: var(--ui-color-surface); color: var(--ui-color-text); font-size: var(--ui-font-size);
     overflow: hidden;
 }
-:host([focused]) div, :host([scrubbing]) div { outline: 1px solid var(--ui-color-primary); }
+:host(:is([focused],[scrubbing])) div { outline: 1px solid var(--ui-color-primary); }
 :host([invalid]) div { border-color: var(--ui-color-danger); }
-:host([disabled]) { opacity: .45; }
-:host([disabled]) * { cursor: not-allowed; }
+:host(:disabled) { opacity: .45; }
+:host(:disabled) * { cursor: not-allowed; }
 i, b, button { color: var(--ui-color-text-secondary); }
 i, b { font: inherit; user-select: none; }
 i { padding-left: 6px; }
-:host([scrub]:not([disabled]):not([readonly])) i { cursor: ew-resize; }
+:host([scrub]:not(:disabled,[readonly])) i { cursor: ew-resize; }
 input, button { flex: 1; border: 0; background: transparent; }
 input { min-width: 0; outline: 0; color: inherit; font: inherit; padding: 2px 6px; }
 b { padding-right: 6px; }
@@ -52,9 +53,9 @@ export function normalizeNumericValue(
     return rounded;
 }
 
-export class NumberElement extends BaseElement {
+export class NumberElement extends FormElement {
     static get observedAttributes(): string[] {
-        return ['value', 'min', 'max', 'step', 'precision', 'placeholder', 'disabled', 'readonly', 'invalid', 'controls', 'scrub'];
+        return ['value', 'min', 'max', 'step', 'precision', 'placeholder', 'disabled', 'readonly', 'invalid', 'controls', 'scrub', 'required', 'enterkeyhint', 'aria-label'];
     }
 
     protected get HTMLTemplate(): string {
@@ -99,15 +100,13 @@ export class NumberElement extends BaseElement {
         const p = this.#clp(v);
         // Controlled echoes must not acknowledge an uncommitted edit.
         if (p !== this.#val) this.#com = p;
+        else if (this.hasAttribute('focused')) return;
         this.#write(p);
-    }
-
-    #locked() {
-        return this.hasAttribute('disabled') || this.hasAttribute('readonly');
     }
 
     #write(p: number | null) {
         this.#val = p;
+        this.setFieldValue(p);
 
         if (this.#in) {
             const fixed = p?.toFixed(this.#precision() ?? 0);
@@ -116,19 +115,18 @@ export class NumberElement extends BaseElement {
     }
 
     #change(originalEvent?: Event) {
-        if (this.value !== this.#com) this.dispatch('change', { detail: { value: (this.#com = this.value), originalEvent } });
+        if (this.#val !== this.#com) this.dispatch('change', { detail: { value: (this.#com = this.#val), originalEvent } });
     }
 
     // Scrubbing always uses the initial value. Discrete steps commit immediately.
     #move(steps: number, from?: number | null) {
-        if (this.#locked()) return;
-        const prev = this.value;
-        const commit = from === undefined;
-        if (commit) from = this.#com = prev;
-        this.#write(this.#clp((from ?? this.#num('min') ?? 0) + steps * this.#stp()));
-        if (prev === this.value) return;
-        this.dispatch('input', { detail: { value: this.value } });
-        if (commit) this.#change();
+        if (this.locked) return;
+        const prev = this.#val;
+        if (from === undefined) this.#com = prev;
+        this.#write(this.#clp(((from === undefined ? prev : from) ?? this.#num('min') ?? 0) + steps * this.#stp()));
+        if (prev === this.#val) return;
+        this.dispatch('input', { detail: { value: this.#val } });
+        if (from === undefined) this.#change();
     }
 
     public stepUp(): void {
@@ -153,7 +151,7 @@ export class NumberElement extends BaseElement {
         this.#drag = undefined;
         this.reflectState('scrubbing', false);
         if (commit) this.#change();
-        else this.#com = this.value;
+        else this.#com = this.#val;
     }
 
     protected onRemoved() {
@@ -162,18 +160,21 @@ export class NumberElement extends BaseElement {
 
     protected onInit(): void {
         const $in = (this.#in = this.shadowRoot.querySelector('input')!);
-        const canScrub = () => !this.#locked() && this.hasAttribute('scrub');
-        const sync = (value: number | null) => {
-            this.value = value;
-            if (this.#locked()) this.#com = this.value;
-            $in.disabled = this.hasAttribute('disabled');
-            $in.readOnly = this.hasAttribute('readonly');
+        const canScrub = () => !this.locked && this.hasAttribute('scrub');
+        const sync = () => {
             if (!canScrub()) this.#stop();
-            $in.placeholder = this.getAttribute('placeholder') ?? '';
+            if (this.locked) this.#com = this.#val;
+            this.setFieldValue(this.#val);
         };
-
-        for (const a of NumberElement.observedAttributes) {
-            this.data.addAttributeListener(a, () => sync(a === 'value' ? this.#num(a) : this.value));
+        const reset = () => {
+            this.#stop();
+            this.#write(this.#com = this.#clp(this.#num('value')));
+        };
+        this.bindText($in, sync, reset);
+        this.data.addAttributeListener('value', reset);
+        this.data.addAttributeListener('scrub', sync);
+        for (const a of ['min', 'max', 'step', 'precision']) {
+            this.data.addAttributeListener(a, () => this.value = this.#val);
         }
 
         const commit = (originalEvent: Event) => {
@@ -183,17 +184,15 @@ export class NumberElement extends BaseElement {
             this.#change(originalEvent);
         };
 
-        $in.addEventListener('focus', () => ((this.#com = this.value), this.reflectState('focused', true)));
-        $in.addEventListener('blur', (e: Event) => (this.reflectState('focused', false), commit(e)));
-        $in.addEventListener('input', (originalEvent: Event) => {
-            originalEvent.stopPropagation();
+        this.bindFocus($in, () => this.#com = this.#val, commit);
+        this.bindInput($in, originalEvent => {
             const r = $in.value.trim();
             if (!r.endsWith('.') && isFinite(+r)) {
-                this.#val = this.#clp(r);
+                this.setFieldValue(this.#val = this.#clp(r));
                 this.dispatch('input', { detail: { value: this.#val, originalEvent } });
             }
         });
-        $in.addEventListener('keydown', (e: KeyboardEvent) => {
+        this.bindKeys($in, e => {
             if (e.key === 'Enter') commit(e);
             else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                 e.preventDefault();
@@ -202,14 +201,13 @@ export class NumberElement extends BaseElement {
         });
 
         this.shadowRoot.querySelectorAll('button').forEach((b, i) => {
-            b.addEventListener('pointerdown', (e) => e.preventDefault());
-            b.addEventListener('click', () => this.#move(i ? -1 : 1));
+            this.bindAction(b, () => this.#move(i ? -1 : 1));
         });
 
         this.shadowRoot.querySelector('i')!.addEventListener('pointerdown', (e) => {
             if (e.button || this.#drag || !canScrub()) return;
             e.preventDefault();
-            const prev = this.#com = this.value;
+            const prev = this.#com = this.#val;
             this.#drag = new AbortController();
             this.reflectState('scrubbing', true);
             const handle = (ev: PointerEvent) => {
@@ -224,7 +222,7 @@ export class NumberElement extends BaseElement {
                 document.addEventListener(type, handle, { capture: true, signal: this.#drag.signal });
         });
         // BaseElement replays the initial value attribute after onInit.
-        sync(this.value);
+        this.#write(this.#val);
     }
 }
 

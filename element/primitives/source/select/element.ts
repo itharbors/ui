@@ -1,6 +1,7 @@
 'use strict';
 
-import { BaseElement, registerElement } from '@itharbors/ui-core';
+import { registerElement } from '@itharbors/ui-core';
+import { FormElement } from '@itharbors/ui-core/form';
 import { definePopup } from '../popup/element';
 import type { PopupElement } from '../popup/element';
 
@@ -27,31 +28,31 @@ const STYLE = /*css*/`
 :host { display: inline-flex; vertical-align: middle; min-width: 140px; }
 [hidden], b { display: none; }
 :host([filled][clearable]:not([disabled])) b { display: inline; }
-[part="base"], v-popup, header { display: inline-flex; width: 100%; }
+div[part=base], v-popup, header { display: inline-flex; width: 100%; }
 header, section { border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); background: var(--ui-color-surface); color: var(--ui-color-text); font-size: var(--ui-font-size); box-sizing: border-box; }
-header, [part="option"], b { cursor: pointer; user-select: none; }
-em, [part="option"] { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header, [role=option], b { cursor: pointer; user-select: none; }
+em, [role=option] { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header { align-items: center; gap: 6px; min-height: var(--ui-line-height); padding: 0 8px; outline: 0; }
 :host([focused]) header, :host([open]) header { border-color: var(--ui-color-primary); }
 :host([invalid]) header { border-color: var(--ui-color-danger); }
-:host([disabled]) { opacity: .45; }
-:host([disabled]) header { cursor: not-allowed; }
+:host(:disabled) { opacity: .45; }
+:host(:disabled) header { cursor: not-allowed; }
 em { flex: 1; min-width: 0; }
-:host([empty]) em, b, i, [part="empty"] { color: var(--ui-color-text-secondary); }
+:host([empty]) em, b, i, [part=empty] { color: var(--ui-color-text-secondary); }
 b { font-weight: 400; padding: 0 2px; }
 i { font-style: normal; transition: .2s; }
 :host([open]) i { transform: rotate(180deg); }
 section { max-height: 220px; overflow: auto; padding: 4px 0; }
-[part="option"] { padding: 5px 10px; white-space: pre-line; }
-[part="option"][active], [part="option"]:hover { background: var(--ui-color-surface-hover); }
-[part="option"][selected] { background: var(--ui-color-surface-selected); }
-[part="option"][disabled] { opacity: .45; cursor: not-allowed; background: none; }
-[part="empty"] { padding: 8px 10px; }
+[role=option] { padding: 5px 10px; white-space: pre-line; }
+[role=option][active], [role=option]:hover { background: var(--ui-color-surface-hover); }
+[role=option][selected] { background: var(--ui-color-surface-selected); }
+[role=option][disabled] { opacity: .45; cursor: not-allowed; background: none; }
+[part=empty] { padding: 8px 10px; }
 `;
 
-export class SelectElement extends BaseElement {
+export class SelectElement extends FormElement {
     static get observedAttributes(): string[] {
-        return ['value', 'placeholder', 'disabled', 'clearable', 'invalid', 'open', 'placement'];
+        return ['value', 'placeholder', 'disabled', 'clearable', 'invalid', 'open', 'placement', 'required'];
     }
 
     protected get HTMLTemplate(): string {
@@ -94,7 +95,7 @@ export class SelectElement extends BaseElement {
     }
 
     public set value(v: string) {
-        this.#v = v == null ? '' : `${v}`;
+        this.#v = String(v ?? '');
         this.#exp = true;
         this.#up?.();
     }
@@ -108,7 +109,7 @@ export class SelectElement extends BaseElement {
     }
 
     public clear(): void {
-        if (this.hasAttribute('disabled')) return;
+        if (this.unavailable) return;
         const had = this.#v !== '';
         this.value = '';
         this.dispatch('clear', { detail: {} });
@@ -125,7 +126,6 @@ export class SelectElement extends BaseElement {
 
     protected onInit(): void {
         const q = (s: string) => this.shadowRoot.querySelector(s) as any;
-        const dis = () => this.hasAttribute('disabled');
         const $pop = q('v-popup') as PopupElement;
         const $tr = (this.#tr = q('header') as HTMLElement);
         const $val = q('em') as HTMLElement;
@@ -164,7 +164,8 @@ export class SelectElement extends BaseElement {
                     });
                 }
             }
-            const f = this.#v !== '';
+            this.setFieldValue(this.#v);
+            const f = !!this.#v;
             const hit = f && this.#opts.find((o) => o.value === this.#v);
             this.reflectState('filled', f);
             this.reflectState('empty', !f);
@@ -172,9 +173,8 @@ export class SelectElement extends BaseElement {
             $pop.setAttribute('placement', this.getAttribute('placement') || '');
             $pop.open = this.open;
             $tr.setAttribute('aria-expanded', `${this.open}`);
-            $tr.tabIndex = dis() ? -1 : 0;
-            $tr.setAttribute('aria-disabled', String(dis()));
-            const list = $lb.querySelectorAll('[part="option"]');
+            this.syncFocusable($tr);
+            const list = $lb.querySelectorAll('[role=option]');
             for (let i = 0; i < list.length; i++) {
                 const el = list[i];
                 const sel = !!(this.#v && this.#opts[i]?.value === this.#v);
@@ -185,7 +185,7 @@ export class SelectElement extends BaseElement {
         });
 
         const setOpen = (this.#so = (next: boolean, emit: boolean) => {
-            if ((next && dis()) || this.open === next) return;
+            if ((next && this.unavailable) || this.open === next) return;
             this.reflectState('open', next);
             if (next) {
                 const s = this.#opts.findIndex((o) => o.value === this.#v && !o.disabled);
@@ -197,7 +197,7 @@ export class SelectElement extends BaseElement {
 
         const pick = (i: number) => {
             const o = this.#opts[i];
-            if (!o || o.disabled || dis()) return;
+            if (!o || o.disabled || this.unavailable) return;
             const chg = this.#v !== o.value;
             this.value = o.value;
             setOpen(false, true);
@@ -215,21 +215,26 @@ export class SelectElement extends BaseElement {
             }
             up(true);
         };
+        const sync = () => { if (this.unavailable) setOpen(false, false); up(); };
+        this.bindControl($tr, sync, () => {
+            this.#exp = this.hasAttribute('value');
+            this.#v = this.getAttribute('value') || '';
+            setOpen(false, false);
+            ref();
+        });
         ref();
         q('slot[hidden]')?.addEventListener('slotchange', ref);
 
         this.data.addAttributeListener('value', (v) => this.#v !== v && (this.value = v));
-        for (const a of ['placeholder', 'disabled', 'open', 'placement']) {
-            this.data.addAttributeListener(a, () => (dis() && setOpen(false, false), up()));
+        for (const a of ['placeholder', 'open', 'placement']) {
+            this.data.addAttributeListener(a, sync);
         }
 
-        $tr.addEventListener('focus', () => !dis() && this.reflectState('focused', true));
-        $tr.addEventListener('blur', () => this.reflectState('focused', false));
-        $tr.addEventListener('click', () => !dis() && setOpen(!this.open, true));
-        for (const x of [$cl, $lb]) x.addEventListener('pointerdown', (e: Event) => e.preventDefault());
-        $cl.addEventListener('click', (e: Event) => (e.stopPropagation(), this.clear()));
-        $tr.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (dis() || e.isComposing) return;
+        this.bindFocus($tr);
+        $tr.addEventListener('click', () => setOpen(!this.open, true));
+        this.bindAction($lb);
+        this.bindAction($cl, e => (e.stopPropagation(), this.clear()));
+        this.bindKeys($tr, e => {
             const k = e.key;
             if (k === 'ArrowDown' || k === 'ArrowUp') {
                 e.preventDefault();
@@ -239,9 +244,11 @@ export class SelectElement extends BaseElement {
                 if (n >= 0) ((idx = n), up());
             } else if (k === 'Enter' || k === ' ') {
                 e.preventDefault();
+                if (e.repeat) return;
                 !this.open ? setOpen(true, true) : idx >= 0 && pick(idx);
             } else if (k === 'Escape' && this.open) {
                 e.preventDefault();
+                e.stopPropagation();
                 setOpen(false, true);
             } else if (!k[1] && !e.ctrlKey && !e.metaKey) {
                 const h = this.#opts.findIndex((o) => !o.disabled && o.label.toLowerCase().startsWith(k.toLowerCase()));

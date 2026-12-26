@@ -11,9 +11,9 @@
     },
     "primitives": {
       "package": "@itharbors/ui-primitives",
-      "ownGzipKB": "8.70",
-      "ownMinKB": "32.71",
-      "standaloneGzipKB": "11.48",
+      "ownGzipKB": "8.57",
+      "ownMinKB": "31.34",
+      "standaloneGzipKB": "11.97",
       "budgetGzipKB": "10.00"
     },
     "tree": {
@@ -1267,6 +1267,20 @@
               "description": "Accessible input name"
             },
             {
+              "name": "inputmode",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native keyboard hint without numeric coercion"
+            },
+            {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native virtual keyboard Enter hint"
+            },
+            {
               "name": "form",
               "type": {
                 "text": "string"
@@ -1428,11 +1442,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3687,
-              "ownGzipBytes": 1521,
-              "ownMinKB": "3.60",
-              "ownGzipKB": "1.49",
-              "standaloneGzipKB": "4.49",
+              "ownMinBytes": 3460,
+              "ownGzipBytes": 1442,
+              "ownMinKB": "3.38",
+              "ownGzipKB": "1.41",
+              "standaloneGzipKB": "5.21",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1447,12 +1461,13 @@
               "readonly",
               "required",
               "autocomplete",
-              "aria-label"
+              "aria-label",
+              "inputmode",
+              "enterkeyhint"
             ],
             "reflectedStates": [
               "filled",
               "empty",
-              "focused",
               "clearable",
               "invalid",
               "disabled",
@@ -1629,6 +1644,43 @@
               },
               "default": "false",
               "description": "Drag the prefix with one pointer. Locking or cancelling ends the drag without committing."
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Requires a value or checked state for form validation"
+            },
+            {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string"
+              },
+              "description": "Native virtual keyboard Enter hint"
+            },
+            {
+              "name": "aria-label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible input name"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form data key"
             }
           ],
           "members": [
@@ -1778,11 +1830,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4925,
+              "ownMinBytes": 4801,
               "ownGzipBytes": 2046,
-              "ownMinKB": "4.81",
+              "ownMinKB": "4.69",
               "ownGzipKB": "2.00",
-              "standaloneGzipKB": "4.99",
+              "standaloneGzipKB": "5.78",
               "budgetGzipKB": "2.00"
             },
             "observedAttributes": [
@@ -1796,15 +1848,18 @@
               "readonly",
               "invalid",
               "controls",
-              "scrub"
+              "scrub",
+              "required",
+              "enterkeyhint",
+              "aria-label"
             ],
             "reflectedStates": [
               "scrubbing",
-              "focused",
               "disabled",
               "readonly",
               "invalid",
-              "scrub"
+              "scrub",
+              "required"
             ],
             "exportparts": [],
             "eventContracts": [
@@ -1918,6 +1973,21 @@
               },
               "default": "'on'",
               "description": "Form value descriptor"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Requires a value or checked state for form validation"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -2028,11 +2098,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3129,
-              "ownGzipBytes": 1128,
-              "ownMinKB": "3.06",
-              "ownGzipKB": "1.10",
-              "standaloneGzipKB": "4.18",
+              "ownMinBytes": 2634,
+              "ownGzipBytes": 1006,
+              "ownMinKB": "2.57",
+              "ownGzipKB": "0.98",
+              "standaloneGzipKB": "4.90",
               "budgetGzipKB": "1.20"
             },
             "observedAttributes": [
@@ -2040,13 +2110,14 @@
               "indeterminate",
               "disabled",
               "name",
-              "value"
+              "value",
+              "required"
             ],
             "reflectedStates": [
               "checked",
               "indeterminate",
               "disabled",
-              "focused"
+              "required"
             ],
             "exportparts": [],
             "eventContracts": [
@@ -2140,6 +2211,21 @@
               },
               "default": "'on'",
               "description": "Form value descriptor"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Requires a value or checked state for form validation"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
             }
           ],
           "members": [
@@ -2240,23 +2326,24 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 2549,
-              "ownGzipBytes": 1011,
-              "ownMinKB": "2.49",
-              "ownGzipKB": "0.99",
-              "standaloneGzipKB": "4.06",
+              "ownMinBytes": 2050,
+              "ownGzipBytes": 884,
+              "ownMinKB": "2.00",
+              "ownGzipKB": "0.86",
+              "standaloneGzipKB": "4.79",
               "budgetGzipKB": "1.00"
             },
             "observedAttributes": [
               "checked",
               "disabled",
               "name",
-              "value"
+              "value",
+              "required"
             ],
             "reflectedStates": [
               "checked",
               "disabled",
-              "focused"
+              "required"
             ],
             "exportparts": [],
             "eventContracts": [
@@ -2584,6 +2671,29 @@
               },
               "default": "'bottom-start'",
               "description": "Popup side and alignment"
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "true | false"
+              },
+              "default": "false",
+              "description": "Requires a value or checked state for form validation"
+            },
+            {
+              "name": "form",
+              "type": {
+                "text": "string"
+              },
+              "description": "ID of the associated form"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Form data key"
             }
           ],
           "members": [
@@ -2777,11 +2887,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 6226,
-              "ownGzipBytes": 2546,
-              "ownMinKB": "6.08",
+              "ownMinBytes": 6163,
+              "ownGzipBytes": 2551,
+              "ownMinKB": "6.02",
               "ownGzipKB": "2.49",
-              "standaloneGzipKB": "6.90",
+              "standaloneGzipKB": "7.69",
               "budgetGzipKB": "2.50"
             },
             "observedAttributes": [
@@ -2791,16 +2901,17 @@
               "clearable",
               "invalid",
               "open",
-              "placement"
+              "placement",
+              "required"
             ],
             "reflectedStates": [
               "open",
               "filled",
               "empty",
-              "focused",
               "disabled",
               "clearable",
-              "invalid"
+              "invalid",
+              "required"
             ],
             "exportparts": [
               "popup"

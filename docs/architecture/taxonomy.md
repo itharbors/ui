@@ -118,3 +118,7 @@ flowchart TD
      2. **一句话职责与行为说明**：说明该元素提供什么结构骨架、封装了哪些键盘/指针/定位能力。
      3. **实时可操作展示区（Live Interactive Demo）**：直接渲染真实可交互的组件实例（覆盖常规态、变体属性、禁用/只读/错误等状态，方便直接用鼠标和 `Tab`/方向键测试焦点表现）。
      4. **样式解剖速查（Anatomy & Contract）**：列出该元素开放的 `part` 名称、核心属性及对外事件。
+
+### 表单焦点补充
+
+关联的 label 激活时，v-input、v-number、v-select 聚焦内部 input 或 trigger，宿主不增加 Tab 停靠点。v-checkbox 和 v-switch 聚焦宿主并切换一次，Space 重复键不再次切换。组合输入及兼容键码 229 不激活控件或提交表单。fieldset 的有效禁用与显式 disabled 均阻止交互，解除父级禁用后保留自身 disabled。可选组合见[字段关联与提交](../components/primitives.md#字段关联与提交)。

@@ -815,6 +815,32 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         assert.deepStrictEqual(changes, [18]);
     });
 
+    it('IME, legacy 229 and repeated activation never toggle or commit', () => {
+        require('../dist/index.js');
+        for (const tag of ['v-number', 'v-checkbox', 'v-switch']) {
+            const field = document.createElement(tag);
+            document.body.appendChild(field);
+            let count = 0;
+            field.addEventListener('change', () => count++);
+            const input = tag === 'v-number' ? field.shadowRoot.querySelector('[part="input"]') : field;
+            const key = tag === 'v-checkbox' ? ' ' : 'Enter';
+            const send = extra => input.dispatchEvent(Object.assign(new env.MockEvent('keydown', { key }), extra));
+            if (field !== input) {
+                field.focus();
+                input.value = '12';
+                input.dispatchEvent(new env.MockEvent('input'));
+            }
+            send({ isComposing: true });
+            send({ keyCode: 229 });
+            if (field !== input) send({ key: 'ArrowUp', isComposing: true });
+            else send({ repeat: true });
+            assert.strictEqual(count, 0);
+            send({});
+            send({ repeat: true });
+            assert.strictEqual(count, 1);
+        }
+    });
+
     it('6. <v-checkbox> 半选 (indeterminate) 切换与 <v-switch> 键盘无障碍切换', () => {
         require('../dist/checkbox/index.js');
         require('../dist/switch/index.js');

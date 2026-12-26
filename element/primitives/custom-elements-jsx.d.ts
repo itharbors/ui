@@ -100,6 +100,10 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     autocomplete?: string;
     /** Accessible input name */
     'aria-label'?: string;
+    /** Native keyboard hint without numeric coercion */
+    inputmode?: string;
+    /** Native virtual keyboard Enter hint */
+    enterkeyhint?: string;
     /** ID of the associated form */
     form?: string;
     onchange?: (event: CustomEvent<InputValueDetail>) => void;
@@ -134,6 +138,16 @@ export interface NumberElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     controls?: boolean | 'true' | 'false' | '';
     /** Drag the prefix with one pointer. Locking or cancelling ends the drag without committing. */
     scrub?: boolean | 'true' | 'false' | '';
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** Native virtual keyboard Enter hint */
+    enterkeyhint?: string;
+    /** Accessible input name */
+    'aria-label'?: string;
+    /** ID of the associated form */
+    form?: string;
+    /** Form data key */
+    name?: string;
     onchange?: (event: CustomEvent<NumberValueDetail>) => void;
     onChange?: (event: CustomEvent<NumberValueDetail>) => void;
     oninput?: (event: CustomEvent<NumberValueDetail>) => void;
@@ -151,6 +165,10 @@ export interface CheckboxElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttrib
     name?: string;
     /** Form value descriptor */
     value?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<CheckboxChangeDetail>) => void;
     onChange?: (event: CustomEvent<CheckboxChangeDetail>) => void;
 }
@@ -164,6 +182,10 @@ export interface SwitchElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     name?: string;
     /** Form value descriptor */
     value?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<SwitchChangeDetail>) => void;
     onChange?: (event: CustomEvent<SwitchChangeDetail>) => void;
 }
@@ -201,6 +223,12 @@ export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     open?: boolean | 'true' | 'false' | '';
     /** Popup side and alignment */
     placement?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
+    /** Form data key */
+    name?: string;
     options?: SelectOption[];
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
     /** @deprecated React does not bind this spelling. Use onclear. */

@@ -229,3 +229,7 @@ sequenceDiagram
 
 ### 7.3 可复用宿主样式预设（`style` 导出对象）
 保持导出 `style.solid`、`style.hollow`、`style.line` CSS 片段，支持宿主通过 `color="primary|success|danger|warn"`、`[disabled]`、`[readonly]` 声明状态外观。
+
+## 可选的表单基类
+
+`@itharbors/ui-core/form` 导出的 `FormElement` 继承同一份 `BaseElement`，按需加载，不自动注册元素。静态 `formAssociated` 启用浏览器的表单关联，实例用 ElementInternals 同步提交值和约束。在 onInit 绑定控件、焦点、键盘和复位逻辑，fieldset 的有效禁用状态由 `:disabled` 判断，不能写回宿主 disabled 属性。表单控件的值、复位基线和键盘规则见[原语规范](./primitives.md#字段关联与提交)。

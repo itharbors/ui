@@ -1,6 +1,6 @@
 {
   "name": "@itharbors/ui-primitives",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency, wireframe-first Web Components UI primitives (<v-text>, <v-panel>, <v-divider>, <v-button>, <v-input>, <v-number>, <v-checkbox>, <v-switch>, <v-popup>, <v-select>).",
   "main": "./dist/index.js",
   "module": "./bundle/ui-primitives.esm.js",
@@ -33,6 +33,7 @@
     "./behaviors/textarea": { "types": "./behaviors/textarea.d.mts", "import": "./behaviors/textarea.mjs" },
     "./behaviors/dialog": { "types": "./behaviors/dialog.d.mts", "import": "./behaviors/dialog.mjs" },
     "./behaviors/popup": { "types": "./behaviors/popup.d.mts", "import": "./behaviors/popup.mjs" },
+    "./behaviors/form": { "types": "./behaviors/form.d.mts", "import": "./behaviors/form.mjs" },
     "./behaviors/split": { "types": "./behaviors/split.d.mts", "import": "./behaviors/split.mjs" },
     ".": {
       "types": "./dist/index.d.ts",
@@ -112,6 +113,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@itharbors/ui-core": "^1.1.0"
+    "@itharbors/ui-core": "^1.2.0"
   }
 }

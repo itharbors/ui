@@ -1402,6 +1402,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         });
     });
 
+    it('Associated fields, labels, keyboard submission, reset and validity', () => require('./forms-browser').forms(context));
     const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
     it('v-input and v-number commit user edits once and ignore programmatic updates', () => fieldCommits(context));
     it('9. React 19 controlled values, refs, keyboard and form cancellation', () => reactControls(context));
