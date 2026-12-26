@@ -31,7 +31,7 @@
 | 子路径 | 标签名 | 所属分类 | 焦点模型 | 净 Gzip | 核心封装能力 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `./text` | `<v-text>` | 排版与展示 | `Non-Focusable` | `0.60 KB` | 语义色阶映射、字号/字重梯度、内联等宽 `code`、单行省略 `truncate` |
-| `./panel` | `<v-panel>` | 布局与容器 | `Non-Focusable` | `0.78 KB` | `header / body / footer` 三段式容器框，空插槽自动隐藏，支持 `padding="none"` 纯弹性盒 |
+| `./panel` | `<v-panel>` | 布局与容器 | `Non-Focusable` | `0.77 KB` | `header / body / footer` 三段式容器框，空插槽自动隐藏，支持 `padding="none"` 纯弹性盒 |
 | `./divider` | `<v-divider>` | 布局与容器 | `Non-Focusable` | `0.69 KB` | 水平/垂直分割线（`role="separator"`）、`dashed` 虚线及居中嵌字标签 |
 | `./button` | `<v-button>` | 动作触发 | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` 键盘激活、`disabled`/`loading` 硬拦截、宿主 `<form>` 原生提交/重置联动 |
 | `./input` | `<v-input>` | 表单录入 4A | `Delegated-Focus` | `1.49 KB` | 受控/非受控值同步、`prefix`/`suffix` 插槽、一键清空 `clearable` 与焦点/校验状态反射 |

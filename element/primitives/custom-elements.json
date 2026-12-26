@@ -278,11 +278,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 1778,
-              "ownGzipBytes": 801,
-              "ownMinKB": "1.74",
-              "ownGzipKB": "0.78",
-              "standaloneGzipKB": "3.87",
+              "ownMinBytes": 1766,
+              "ownGzipBytes": 792,
+              "ownMinKB": "1.72",
+              "ownGzipKB": "0.77",
+              "standaloneGzipKB": "3.86",
               "budgetGzipKB": "0.80"
             },
             "observedAttributes": [

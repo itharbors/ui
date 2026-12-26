@@ -34,7 +34,8 @@ export class PanelElement extends BaseElement {
 
     private has(n: string): boolean {
         const s = this.shadowRoot.querySelector(`slot[name="${n}"]`) as HTMLSlotElement | null;
-        return s?.assignedNodes ? s.assignedNodes({ flatten: true }).length > 0 : !!this.querySelector(`[slot="${n}"]`);
+        // Flattening would count the header's fallback span even without a title.
+        return s?.assignedNodes ? s.assignedNodes().length > 0 : !!this.querySelector(`[slot="${n}"]`);
     }
 
     protected onInit(): void {

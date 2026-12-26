@@ -569,6 +569,46 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         await page.close();
     });
 
+    it('v-panel hides empty sections after title and slot changes', async () => {
+        const page = await context.newPage();
+        await page.goto(baseUrl);
+        const states = await page.evaluate(async () => {
+            await customElements.whenDefined('v-panel');
+            const panel = document.createElement('v-panel');
+            document.body.append(panel);
+            const header = panel.shadowRoot.querySelector('[part="header"]');
+            const footer = panel.shadowRoot.querySelector('[part="footer"]');
+            const snapshots = [];
+            const measure = async () => {
+                await new Promise(requestAnimationFrame);
+                snapshots.push({
+                    headerHidden: header.hidden,
+                    hasHeight: header.offsetHeight > 0,
+                    footerHidden: footer.hidden,
+                });
+            };
+            await measure();
+            panel.title = 'Inspector';
+            await measure();
+            panel.removeAttribute('title');
+            await measure();
+            panel.innerHTML = '<b slot="header">Custom</b><span slot="footer">Actions</span>';
+            await measure();
+            panel.replaceChildren();
+            await measure();
+            return snapshots;
+        });
+        await page.close();
+        const empty = { headerHidden: true, hasHeight: false, footerHidden: true };
+        assert.deepStrictEqual(states, [
+            empty,
+            { headerHidden: false, hasHeight: true, footerHidden: true },
+            empty,
+            { headerHidden: false, hasHeight: true, footerHidden: false },
+            empty,
+        ]);
+    });
+
     it('5. 重交互引擎真机渲染：<v-tree> 十万节点恒定 DOM 池 + 键盘漫游，<v-graph> 三层挂载 + 端口几何非零 + bubbles:false 隔离', async () => {
         const page = await context.newPage();
 
@@ -595,6 +635,19 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         assert.ok(treeRoving.selectedIds.length === 1);
         assert.strictEqual(treeRoving.focusedItemId, treeRoving.selectedIds[0]);
         assert.strictEqual(treeRoving.ariaSelected, 'true');
+
+        // The preview must render the real selection and drop events from the tree.
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Enter');
+        assert.strictEqual(await page.textContent('#t-insp-id'), 'docs/overview');
+        assert.strictEqual(await page.textContent('#t-insp-name'), 'overview.md');
+        const source = page.locator('#t-stage-wrap v-tree-item[data-item-id="docs/overview"]');
+        const target = page.locator('#t-stage-wrap v-tree-item[data-item-id="docs/taxonomy"]');
+        await source.dispatchEvent('dragstart');
+        await target.dispatchEvent('dragover');
+        await target.dispatchEvent('drop');
+        await source.dispatchEvent('dragend');
+        assert.match(await page.textContent('#t-log-list .console-line:first-child'), /item-drop .*docs\/overview → docs\/taxonomy/);
 
         // Switch to 100k Virtual Scroll stress scenario
         await page.click('[data-tscen="stress"]');

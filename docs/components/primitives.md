@@ -59,7 +59,7 @@ element/primitives/source/
 | 子路径 | 标签名 | 类别 | 单组件 Gzip 预算 | 实测 Gzip（不含 `core`） | 核心封装职责 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `./text` | `<v-text>` | 排版原语 | `<= 0.6 KB` | `0.60 KB` | 语义文本色阶、字号层级、等宽代码体、单行截断 |
-| `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.78 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
+| `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.77 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
 | `./divider` | `<v-divider>` | 布局原语 | `<= 0.8 KB` | `0.69 KB` | 水平/垂直分割线与嵌字分割线 |
 | `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.50 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
 | `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.49 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
@@ -91,10 +91,10 @@ element/primitives/source/
   - `title`: `string`（可选快捷标题；若同时提供了 `slot="header"` 则以插槽为准）
   - `bordered`: 布尔属性（存在时渲染 `1px solid var(--ui-color-border)` 线框）
   - `padding`: `'none' | 'sm' | 'md' | 'lg'`（默认 `'md'`，控制 `part="body"` 内边距；设为 `'none'` 时可作为无内边距的布局容器）
-- **Parts**：`base`、`header`（设计要求在无标题且无 header 插槽内容时隐藏）、`body`、`footer`（无 footer 插槽时自动隐藏）
+- **Parts**：`base`、`header`（无标题且无 header 插槽内容时自动隐藏）、`body`、`footer`（无 footer 插槽时自动隐藏）
 - **Slots**：`header`、默认 `<slot>`（body 内容）、`footer`
 
-> **已知偏差**　[单测](../../element/primitives/test/base.spec.js#L601-L612)要求空标题栏隐藏。[当前实现](../../element/primitives/source/panel/element.ts#L35-L48)用 `assignedNodes({ flatten: true })` 判断插槽是否有内容，浏览器会把模板中的空 `<span>` 也算进去。初始未提供标题、移除 `title` 或移除最后一个 `slot="header"` 节点时，标题栏仍占空间。复测时分别检查这三种状态下 `header.hidden` 是否为 `true`、标题栏高度是否为零。
+标题栏仅在有非空 `title` 或外部节点分配到 `header` 插槽时显示。[插槽判断](../../element/primitives/source/panel/element.ts)忽略模板中用于显示标题的后备元素。[浏览器回归](../../test/browser.e2e.js)覆盖初始空面板、设置和移除标题、添加和移除具名插槽内容，确认空标题栏不占高度。
 
 ### 3.3 `<v-divider>` —— 分割线
 - **Observed Attributes**：

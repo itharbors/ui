@@ -78,7 +78,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Reflected Host States**: `[code]`, `[truncate]`, `[disabled]`
 
 ### `<v-panel>` (`PanelElement`)
-- **Package**: `@itharbors/ui-primitives` | **Category**: Layout | **Focus Model**: `Non-Focusable` | **Net Gzip**: `0.78 KB`
+- **Package**: `@itharbors/ui-primitives` | **Category**: Layout | **Focus Model**: `Non-Focusable` | **Net Gzip**: `0.77 KB`
 - **Import**: `import '@itharbors/ui-primitives/panel';` (Pure tree-shakeable: `import { PanelElement, definePanel } from '@itharbors/ui-primitives/pure';`)
 - **Summary**: Three-section header/body/footer container box with auto-collapsing optional slots and padding="none" bare box mode.
 - **Attributes**: `title` (string = ''), `bordered` (true | false = false), `padding` ('none' | 'sm' | 'md' | 'lg' = 'md')
@@ -230,13 +230,13 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.
 
 ### `ide-workbench-shell` — Three-Column Web IDE Workbench (三栏 Web IDE 工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.18 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.17 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-button>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-switch>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Full three-column visual IDE shell combining a left <v-tree> resource outline, a center <v-graph> node canvas with action toolbar, and a right <v-panel> property inspector synchronized via silent programmatic updates.
 - **Key Guardrails**: Bind all <v-graph> listeners (selection-changed, node-connected, node-position-changed, node-removed) directly on the <v-graph> host element because bubbles is false. Pass tree hierarchy via $tree.setTreeData(items) and graph topology via $graph.importGraph(snapshot) — never JSON.stringify objects into HTML attributes. Programmatic calls like $tree.setSelectedIds([id]) and $input.value = title update view state silently without re-firing user change events, preventing infinite sync loops. Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line).
 
 ### `property-inspector` — Precision Property Inspector Panel (高精度属性检查器面板（Inspector）)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~16.98 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~16.97 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-checkbox>`, `<v-switch>`, `<v-button>`
 - **Summary**: Compact editor property inspector built with <v-panel> + <v-divider> sections, <v-number scrub> horizontal axis drag-scrubbing, <v-input clearable> identifier validation ([invalid]), <v-select> blend modes, and <v-switch> / <v-checkbox> state controls.
 - **Key Guardrails**: Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot="prefix">X</span>. Read numeric changes from e.detail.value (number | null) rather than parsing string attributes. Reflect validation errors cleanly by toggling $input.toggleAttribute("invalid", !isValid) — never pierce Shadow DOM to color internal <input> borders. Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field.
@@ -254,20 +254,20 @@ Combine Composition IDs in order, including repeats, with `itharbors-ui blueprin
 - **Key Guardrails**: <v-popup> renders its overlay inside [part="popup"] with native popover="manual", escaping ancestor overflow:hidden and z-index stacking traps without portal hacks. Project the reference trigger into slot="anchor" (or assign $popup.anchorElement = targetEl for virtual/dynamic anchors) and call $popup.reposition() when anchor layout changes. Style the floating container externally via v-popup::part(popup) — never reach into shadowRoot.
 
 ### `schema-flow-builder` — Visual Flowchart / UML Modeler & JSON Serializer (可视化流程图 / 类图建模与 JSON 序列化工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.94 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.93 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-button>`, `<v-select>`, `<v-switch>`, `<v-text>`, `<v-graph>`
 - **Summary**: Domain diagramming & schema builder switching between flow-chart and class-diagram presets on <v-graph>, supporting dynamic node/edge editing, exportGraph() / importGraph() JSON round-trip serialization, and live setTheme() + setSkin() switching.
 - **Key Guardrails**: Render UML generic signatures (such as Map<string, Node>) safely via textContent inside node templates — never assign unescaped user strings to innerHTML. Use $graph.exportGraph() and $graph.importGraph(snapshot) for deterministic deep-cloned serialization (temporary preview connection lines are automatically excluded). Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false).
 
 ### `status-feedback` — Status Banner & Badge (状态提示与徽标)
-- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.86 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-text>`
 - **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Combine a status dot, badge, banner and native disclosure.
 - **Key Guardrails**: Keep visible status text alongside color. Use a polite live region for routine updates.
 
 ### `segmented-filter` — Segmented Filter & Empty State (分段筛选与空状态)
-- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.87 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.86 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`, `<v-text>`
 - **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Filter a list with a native radio group and show an empty state.
@@ -288,7 +288,7 @@ Combine Composition IDs in order, including repeats, with `itharbors-ui blueprin
 - **Key Guardrails**: Use unique IDs. Keep tooltips noninteractive. Dispose each binding before unmounting. Bind each nested menu separately. Use ArrowRight to enter and ArrowLeft to return.
 
 ### `split-layout` — Resizable Split Pane (可拖拽分栏)
-- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.96 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.95 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-divider>`, `<v-panel>`
 - **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Resize columns with pointer capture or keyboard controls.
@@ -309,7 +309,7 @@ Combine Composition IDs in order, including repeats, with `itharbors-ui blueprin
 - **Key Guardrails**: Keep button names stable and expose each state with aria-pressed.
 
 ### `tab-panels` — Tabs with a Nested Toolbar (标签页与嵌套工具栏)
-- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.27 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
+- **Recommended Skin**: `modern` | **Combined Net Gzip**: `~4.26 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`
 - **Elements**: `<v-panel>`
 - **Layout**: @itharbors/ui-themes/layout.css (.ui-row, .ui-stack, .ui-grid). CLI --density auto|compact|comfortable or MCP density.
 - **Summary**: Automatic tab activation for local panels with independent toolbar focus.

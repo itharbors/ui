@@ -31,7 +31,7 @@
 | Subpath | Tag | Category | Focus Model | Net Gzip | Core Capabilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `./text` | `<v-text>` | Display | `Non-Focusable` | `0.60 KB` | Semantic color tokens, size/weight scale, inline `code`, single-line `truncate` |
-| `./panel` | `<v-panel>` | Layout | `Non-Focusable` | `0.78 KB` | `header / body / footer` box with auto-hidden empty slots & `padding="none"` bare container |
+| `./panel` | `<v-panel>` | Layout | `Non-Focusable` | `0.77 KB` | `header / body / footer` box with auto-hidden empty slots & `padding="none"` bare container |
 | `./divider` | `<v-divider>` | Layout | `Non-Focusable` | `0.69 KB` | Horizontal/vertical separator (`role="separator"`), dashed stroke & embedded label |
 | `./button` | `<v-button>` | Action | `Host-Focusable` | `1.50 KB` | `Enter`/`Space` activation, `disabled`/`loading` guards & host `<form>` `submit`/`reset` |
 | `./input` | `<v-input>` | Form 4A | `Delegated-Focus` | `1.49 KB` | Controlled/uncontrolled value sync, `prefix`/`suffix` slots, `clearable` & state reflection |

@@ -25,7 +25,7 @@
 - [Tree](../../scripts/server/public/engine-tree.js) 有大纲、虚拟滚动、自定义模板三种场景。压测可选 1k、10k、100k，定位按钮取索引 50000 或最后一行。大纲页监听 `item-drop` 记录日志。要验证消费方重排，使用 `#/blueprints/tree-graph-sync`，该示例将 `before` 插到目标前，另两种位置插到目标后，再重建平铺顺序。
 - [Graph](../../scripts/server/public/engine-graph.js) 有骨架、流程图、类图、端口过滤和压测五种场景。骨架和压测使用 `wireframe-studio`，压测可选 100、500、1000 个节点。检查器编辑节点，工具栏支持连线类型、吸附、自动删除、Fit View 和 JSON。站内预设由演示代码注册，验证包子路径另用[离线安装测试](../../scripts/test-packages.js)。
 
-> **已知偏差**　[工作台](../../scripts/server/public/engine-tree.js#L263-L275)读取 `items` 和 `dragIds`，而 [Tree 事件](../components/tree.md)提供 `selectedItems` 和 `sourceIds`。在大纲场景选中 `docs` 时，检查器能显示 ID，名称却显示为「—」。把 `docs/overview` 拖到 `docs/taxonomy` 上时，日志的来源显示为 `undefined`。复测时核对名称和来源是否分别显示为 `docs` 和 `docs/overview`。
+Tree [工作台](../../scripts/server/public/engine-tree.js)按[事件契约](../components/tree.md)从 `selection-changed` 的 `selectedIds` 和 `selectedItems` 显示选中 ID 与首个节点的名称，从 `item-drop` 的 `sourceIds`、`targetId` 与 `position` 记录拖拽。[浏览器回归](../../test/browser.e2e.js)核对检查器中的名称与日志中的来源和目标。
 
 ## 蓝图生命周期
 
