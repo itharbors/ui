@@ -42,14 +42,16 @@ element/primitives/source/
 
 ## 独立行为模块
 
-[包导出表](../../element/primitives/package.json)另提供五个 `@itharbors/ui-primitives/behaviors/<name>` 子路径，分别指向 [behaviors/](../../element/primitives/behaviors) 中的 `.mjs` 与 `.d.mts`。这些模块仅提供 ESM 导入和类型，独立于主入口和 `./pure`，不注册标签。
+[包导出表](../../element/primitives/package.json)另提供七个 `@itharbors/ui-primitives/behaviors/<name>` 子路径，分别指向 [behaviors/](../../element/primitives/behaviors) 中的 `.mjs` 与 `.d.mts`。这些模块仅提供 ESM 导入和类型，独立于主入口和 `./pure`，不注册标签。
 
 | 子路径尾段 | 导出 | 释放与刷新 |
 | --- | --- | --- |
 | `controls` | `bindRovingFocus`、`bindToggle` | 前者返回 `refresh / dispose`，后者返回清理函数 |
 | `textarea` | `bindTextarea` | `refresh / dispose` |
 | `dialog` | `bindDialog` | `open / close / dispose` |
-| `popup` | `bindPopup` | 返回清理函数 |
+| `popup` | `bindPopup` | 可调用清理函数，另有 `open / close / refresh / dispose` |
+| `form` | `bindField`、`bindForm` | 前者有 `refresh / dispose`，后者有 `dispose` |
+| `search` | `bindSearch` | `open / close / refresh / dispose` |
 | `split` | `bindSplit` | 返回清理函数 |
 
 示例与焦点边界见[组合规范](../architecture/composition.md#行为模块)。`./jsx` 提供类型，`./custom-elements.json` 提供标签契约。
@@ -113,7 +115,7 @@ element/primitives/source/
 - **状态反射**：`[disabled]`、`[loading]`、`[focused]`、`[active]`
 - **Parts**：`base`、`prefix`、`label`、`suffix`、`spinner`
 - **Slots**：`prefix`、默认 `<slot>`、`suffix`
-- **交互规范**：默认 `tabindex="0"`，`role="button"`。显式 tabindex（含 -1）优先。禁用、禁用 fieldset 或加载期间强制 -1，全部解除后恢复调用方最新值。移除显式值恢复默认 0；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。
+- **交互规范**：默认 `tabindex="0"`，`role="button"`。显式 tabindex（含 -1）优先。禁用、禁用 fieldset 或加载期间强制 -1，全部解除后恢复调用方最新值。移除显式值恢复默认 0；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。粗指针环境由按钮宿主接收触摸命中，base 和普通插槽内容仅供展示。将点击、指针监听和悬停状态绑定到宿主，不在按钮内嵌其他交互控件。
 
 ### 3.5 `<v-input>` —— 单行文本输入框
 
@@ -176,11 +178,11 @@ element/primitives/source/
 - **层级逃逸（Top Layer）**：
   - 在支持原生 Popover API（`HTMLElement.prototype.showPopover`）的现代浏览器中，浮层容器采用 `popover="manual"` + `position: fixed` 升入浏览器 Top Layer，**彻底免疫任何祖先容器的 `overflow: hidden` 或 `z-index` 层叠上下文限制**；不支持的环境自动降级为 `position: fixed; z-index: 9999`。
 - **自动跟随**：在 `open === true` 期间，监听窗口滚动（捕获阶段）、窗口缩放、`visualViewport` 的滚动与缩放。DOM 锚点另由 `ResizeObserver` 监听尺寸，关闭或卸载时解除监听。
-- **Parts**：`anchor`、`popup`
+- **Parts**：`anchor`、`popup`。可选退出阶段由 [bindPopup 行为](../architecture/composition.md#菜单委托与可选退出过渡) 提供。
 - **Slots**：`anchor`（触发锚点）、默认 `<slot>`（浮层内容）
 
 ### 3.9 `<v-select>` —— 下拉选择框骨架
-内部组合 `<v-popup sync-width="min" exportparts="popup">` 构建：
+内部组合 `<v-popup sync-width="min" exportparts="popup">`。锚点是 `::part(trigger)` 的边框盒，最小宽度跟随该盒，默认距离 4px，位置取整。给宿主设置内边距会让触发器小于外框。要让列表与可见字段对齐，把字段边框和内边距放在 trigger 上，避免覆盖 popup 的 min-width。
 - **Observed Attributes & Properties**：
   - `value`: `string`（JS `$select.value` 读写当前选中值）
   - `placeholder`、`disabled`、`clearable`、`invalid`、`open`

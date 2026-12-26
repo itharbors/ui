@@ -13,7 +13,7 @@
     "primitives": {
       "package": "@itharbors/ui-primitives",
       "ownGzipKB": "8.53",
-      "ownMinKB": "31.20",
+      "ownMinKB": "31.28",
       "standaloneGzipKB": "11.99",
       "budgetGzipKB": "10.00"
     },
@@ -1100,9 +1100,9 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3823,
-              "ownGzipBytes": 1532,
-              "ownMinKB": "3.73",
+              "ownMinBytes": 3907,
+              "ownGzipBytes": 1534,
+              "ownMinKB": "3.82",
               "ownGzipKB": "1.50",
               "standaloneGzipKB": "5.33",
               "budgetGzipKB": "1.50"

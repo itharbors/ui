@@ -131,3 +131,33 @@ search.open();
 - 标签、错误说明、原生表单的键盘提交见[字段关联与提交](../components/primitives.md#字段关联与提交)。表单保存只绑定 submit。搜索拦截的 Enter 不再提交。
 - bindDialog 与 bindPopup 共同支持 `beforeClose(reason)`、`onOpenChange(open, reason)` 和 fallbackFocus。由控制器 open()/close() 管理开合，close() 返回是否允许关闭。同步返回 false 可拒绝关闭，应用可在异步确认完成后解除拒关条件并再次调用 close()。面向弹窗的表单应在 submit 中 preventDefault，再走控制器，直接调用原生 dialog.close()、method="dialog" 或直接写 popup.open 会绕过关闭策略。销毁时调用 dispose()，bindPopup 原来的可调用清理函数仍然有效。
 - 模态范围由 showModal() 保证。将子弹层放在所属 dialog 内。Esc 和外点按打开次序只退出最上层，程序触发多层关闭时从子层开始清理。应用不要在捕获阶段抢先执行全局取消。浏览器历史、目标权限、忙碌状态和保存策略由应用持有。菜单在窄屏使用可滚动内容，图标按钮提供可访问名称。禁止用禁用外观代替真正的 disabled。
+
+### 菜单委托与可选退出过渡
+
+`bindPopup` 管理宿主和一个直接内容容器，触发器使用 `slot="anchor"`。直接写 `v-popup.open = false` 仍立即隐藏。需要展示退出效果时用控制器驱动开合，保持内容挂载到退出完成。样式由应用提供，过渡时长与 `exitDuration`（毫秒）一致。
+
+```js
+import { bindPopup } from '@itharbors/ui-primitives/behaviors/popup';
+const menu = bindPopup(popup, 'menu', {
+    exitDuration: 140,
+    deferDismiss: true,
+    beforeClose: () => !busy,
+    onOpenChange: (open, reason) => updateState(open, reason),
+    onAfterClose: () => removeItems(),
+});
+// 若打开时尚无菜单项，在渲染出菜单项后调用 menu.refresh()
+// 组件卸载前调用 menu.dispose()，原有 menu() 也可清理
+```
+
+```css
+v-popup::part(popup) { transition: opacity 140ms ease-out; }
+v-popup[data-exiting]::part(popup) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    v-popup::part(popup) { transition: none; }
+}
+```
+
+- 直接调用 open() 的原因是 api。方向键打开为 keyboard，ArrowUp 聚焦末项，ArrowDown 和子菜单 ArrowRight 聚焦首项。触发器 click（含 Enter 或 Space 激活）为 trigger。触发器和内容容器先挂载，允许在 onOpenChange 同步渲染选项。refresh() 只补做尚未完成的初始定位，跳过禁用项。
+- 直接监听菜单项 click 时默认在原生冒泡阶段处理关闭。使用委托并可能同步卸载时设置 deferDismiss 为 true，行为在下一任务处理 dismiss。委托监听器可用 preventDefault() 取消该次自动关闭。原始 click 只处理一次，不额外合成动作。退出延迟与委托时序独立。
+- beforeClose 同步返回 false 时保留当前层和子层，不触发退出、关闭通知或主动还焦。通过后即时移出交互栈、更新 aria-expanded、按现有规则还焦并通知 onOpenChange(false, reason)。配置正数时长后，退出期间 popup.open 暂为 true，宿主有 data-exiting，内容容器 inert。不要把逻辑状态反写给 open 属性。延迟结束隐藏后调用 onAfterClose(reason)。不配置、时长为零或减少动态效果时立即完成。退出中启用减少动态效果也会提前完成。
+- 退出期间 open() 会撤销旧定时器和完成通知，恢复内容原始 inert 状态。父级关闭时先完成子层隐藏，避免残留在顶层。dispose() 立即清理且不发业务通知。原生 dialog 仍由 bindDialog 控制，子菜单 Esc 仅关闭菜单。若原生对话框先关闭，其内部弹层强制收起。dialog 自身需要退出动画时，调用方应在允许关闭后、执行控制器 close() 或卸载前完成，原生 close 事件之后无法播放仍处于模态的动画。

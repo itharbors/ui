@@ -1405,6 +1405,10 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
     it('Independent tree actions, external split width and textarea drafts', () => require('./compositions-browser')(context));
     it('Search refresh, IME, selection, clear and focus fallback', () => require('./layers-browser').search(context));
     it('Nested dialogs, selections and popups close one layer with veto', () => require('./layers-browser').layers(context));
+    it('Touch menu delegates one action and retains synchronous default hiding', () => require('./integration-browser').touchMenu(browser));
+    it('React delegated menu action precedes dismissal, including lazy items', () => require('./integration-browser').delegatedMenu(context));
+    it('Optional popup exit respects veto, nested focus, reopen, reduced motion and disposal', () => require('./integration-browser').popupExit(context));
+    it('Select uses the trigger border box inside a narrow dialog', () => require('./integration-browser').selectAnchor(context));
     it('React tab order, native keyboard and delegated pointer and context events', () => require('./integration-browser').button(context));
     it('Associated fields, labels, keyboard submission, reset and validity', () => require('./forms-browser').forms(context));
     const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
