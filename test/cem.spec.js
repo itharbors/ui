@@ -178,6 +178,17 @@ tree.setTreeData([{ id: '1', name: 'Root' }]);
 const graph = document.querySelector('v-graph')!;
 graph.fitView(32);
 
+const action: React.JSX.IntrinsicElements['v-button'] = {
+    onkeydown: e => {
+        e.currentTarget.loading = e.isComposing;
+        // @ts-expect-error Native keyboard events do not have a React wrapper
+        e.nativeEvent;
+    },
+    onkeyup: e => e.code,
+    onPointerDown: e => e.currentTarget.setPointerCapture(e.pointerId),
+    onPointerUpCapture: e => e.nativeEvent.pointerType,
+    onContextMenu: e => { e.preventDefault(); e.nativeEvent.clientX; },
+};
 const field: React.JSX.IntrinsicElements['v-input'] = {
     ref: instance => instance?.select(),
     oninput: e => e.detail.value.trim(),

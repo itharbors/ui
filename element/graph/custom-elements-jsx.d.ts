@@ -20,7 +20,29 @@ export interface UiGraphBaseHTMLAttributes<E extends HTMLElement> {
     ref?: ((instance: E | null) => void) | { current: E | null } | null;
     onClick?: (event: MouseEvent) => void;
     onclick?: (event: MouseEvent) => void;
+    onkeydown?: (event: KeyboardEvent & { currentTarget: E }) => void;
+    onkeyup?: (event: KeyboardEvent & { currentTarget: E }) => void;
     onKeyDown?: (event: KeyboardEvent) => void;
+    onContextMenu?: (event: MouseEvent) => void;
+    onContextMenuCapture?: (event: MouseEvent) => void;
+    onPointerDown?: (event: PointerEvent) => void;
+    onPointerDownCapture?: (event: PointerEvent) => void;
+    onPointerMove?: (event: PointerEvent) => void;
+    onPointerMoveCapture?: (event: PointerEvent) => void;
+    onPointerUp?: (event: PointerEvent) => void;
+    onPointerUpCapture?: (event: PointerEvent) => void;
+    onPointerCancel?: (event: PointerEvent) => void;
+    onPointerCancelCapture?: (event: PointerEvent) => void;
+    onPointerEnter?: (event: PointerEvent) => void;
+    onPointerLeave?: (event: PointerEvent) => void;
+    onPointerOver?: (event: PointerEvent) => void;
+    onPointerOverCapture?: (event: PointerEvent) => void;
+    onPointerOut?: (event: PointerEvent) => void;
+    onPointerOutCapture?: (event: PointerEvent) => void;
+    onGotPointerCapture?: (event: PointerEvent) => void;
+    onGotPointerCaptureCapture?: (event: PointerEvent) => void;
+    onLostPointerCapture?: (event: PointerEvent) => void;
+    onLostPointerCaptureCapture?: (event: PointerEvent) => void;
     onFocus?: (event: FocusEvent) => void;
     onBlur?: (event: FocusEvent) => void;
     [attr: `data-${string}`]: any;
@@ -92,6 +114,35 @@ export interface GraphNodeParamElementJSXProps extends Omit<UiGraphBaseHTMLAttri
     type?: string;
 }
 
+type ReactEvent<E, T> = Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' |
+    'eventPhase' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+    currentTarget: E;
+    target: EventTarget;
+    nativeEvent: T;
+    isDefaultPrevented(): boolean;
+    isPropagationStopped(): boolean;
+    persist(): void;
+};
+
+type ReactMouse<E, T> = ReactEvent<E, T> & Pick<MouseEvent, 'altKey' | 'button' | 'buttons' | 'clientX' |
+    'clientY' | 'ctrlKey' | 'detail' | 'getModifierState' | 'metaKey' | 'movementX' | 'movementY' |
+    'pageX' | 'pageY' | 'relatedTarget' | 'screenX' | 'screenY' | 'shiftKey'> & {
+    view: Window & { styleMedia: StyleMedia };
+};
+
+type ReactPointer<E> = ReactMouse<E, PointerEvent> & Pick<PointerEvent, 'pointerId' | 'pressure' |
+    'tangentialPressure' | 'tiltX' | 'tiltY' | 'twist' | 'width' | 'height' | 'isPrimary'> & {
+    pointerType: 'mouse' | 'pen' | 'touch';
+};
+
+type ReactProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void ? (event: ReactEvent<E, T>) => void : never
+        : K extends 'onContextMenu' | 'onContextMenuCapture' ? (event: ReactMouse<E, MouseEvent>) => void
+        : K extends `onPointer${string}` | `onGotPointerCapture${string}` | `onLostPointerCapture${string}` ? (event: ReactPointer<E>) => void
+        : P[K];
+};
+
 declare global {
     interface HTMLElementTagNameMap {
         'v-graph': GraphElement;
@@ -108,9 +159,9 @@ declare global {
     namespace React {
         namespace JSX {
             interface IntrinsicElements {
-                'v-graph': GraphElementJSXProps;
-                'v-graph-node': GraphNodeElementJSXProps;
-                'v-graph-node-param': GraphNodeParamElementJSXProps;
+                'v-graph': ReactProps<GraphElementJSXProps, GraphElement>;
+                'v-graph-node': ReactProps<GraphNodeElementJSXProps, GraphNodeElement>;
+                'v-graph-node-param': ReactProps<GraphNodeParamElementJSXProps, GraphNodeParamElement>;
             }
         }
     }

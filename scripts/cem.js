@@ -1833,7 +1833,17 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     lines.push('    ref?: ((instance: E | null) => void) | { current: E | null } | null;');
     lines.push('    onClick?: (event: MouseEvent) => void;');
     lines.push('    onclick?: (event: MouseEvent) => void;');
+    lines.push('    onkeydown?: (event: KeyboardEvent & { currentTarget: E }) => void;');
+    lines.push('    onkeyup?: (event: KeyboardEvent & { currentTarget: E }) => void;');
     lines.push('    onKeyDown?: (event: KeyboardEvent) => void;');
+    const delegated = ['ContextMenu', 'PointerDown', 'PointerMove', 'PointerUp', 'PointerCancel',
+        'PointerEnter', 'PointerLeave', 'PointerOver', 'PointerOut', 'GotPointerCapture', 'LostPointerCapture'];
+    for (const name of delegated) {
+        const event = name === 'ContextMenu' ? 'MouseEvent' : 'PointerEvent';
+        lines.push(`    on${name}?: (event: ${event}) => void;`);
+        if (!['PointerEnter', 'PointerLeave'].includes(name))
+            lines.push(`    on${name}Capture?: (event: ${event}) => void;`);
+    }
     lines.push('    onFocus?: (event: FocusEvent) => void;');
     lines.push('    onBlur?: (event: FocusEvent) => void;');
     lines.push('    [attr: `data-${string}`]: any;');
@@ -1895,23 +1905,36 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
         jsxEntries.push({ tag, className: el.className, propsInterfaceName });
     }
 
-    // Keep generic JSX independent of React. Only React wraps input/change.
-    if (pkgFolder === 'primitives') {
-        lines.push(`type ReactFieldProps<P, E> = {
+    // No React import is needed for global JSX or projects without @types/react.
+    lines.push(`type ReactEvent<E, T> = Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' |
+    'eventPhase' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+    currentTarget: E;
+    target: EventTarget;
+    nativeEvent: T;
+    isDefaultPrevented(): boolean;
+    isPropagationStopped(): boolean;
+    persist(): void;
+};
+
+type ReactMouse<E, T> = ReactEvent<E, T> & Pick<MouseEvent, 'altKey' | 'button' | 'buttons' | 'clientX' |
+    'clientY' | 'ctrlKey' | 'detail' | 'getModifierState' | 'metaKey' | 'movementX' | 'movementY' |
+    'pageX' | 'pageY' | 'relatedTarget' | 'screenX' | 'screenY' | 'shiftKey'> & {
+    view: Window & { styleMedia: StyleMedia };
+};
+
+type ReactPointer<E> = ReactMouse<E, PointerEvent> & Pick<PointerEvent, 'pointerId' | 'pressure' |
+    'tangentialPressure' | 'tiltX' | 'tiltY' | 'twist' | 'width' | 'height' | 'isPrimary'> & {
+    pointerType: 'mouse' | 'pen' | 'touch';
+};
+
+type ReactProps<P, E> = {
     [K in keyof P]: K extends 'onInput' | 'onChange'
-        ? NonNullable<P[K]> extends (event: infer T) => void
-            ? (event: Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
-                currentTarget: E;
-                target: EventTarget;
-                nativeEvent: T;
-                isDefaultPrevented(): boolean;
-                isPropagationStopped(): boolean;
-                persist(): void;
-            }) => void : never
+        ? NonNullable<P[K]> extends (event: infer T) => void ? (event: ReactEvent<E, T>) => void : never
+        : K extends 'onContextMenu' | 'onContextMenuCapture' ? (event: ReactMouse<E, MouseEvent>) => void
+        : K extends \`onPointer\${string}\` | \`onGotPointerCapture\${string}\` | \`onLostPointerCapture\${string}\` ? (event: ReactPointer<E>) => void
         : P[K];
 };`);
-        lines.push('');
-    }
+    lines.push('');
     lines.push('declare global {');
     lines.push('    interface HTMLElementTagNameMap {');
     for (const item of jsxEntries) {
@@ -1929,9 +1952,7 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     lines.push('        namespace JSX {');
     lines.push('            interface IntrinsicElements {');
     for (const item of jsxEntries) {
-        const props = pkgFolder === 'primitives' && elementsByTag[item.tag].events.some(e => ['input', 'change'].includes(e.name))
-            ? `ReactFieldProps<${item.propsInterfaceName}, ${item.className}>`
-            : item.propsInterfaceName;
+        const props = `ReactProps<${item.propsInterfaceName}, ${item.className}>`;
         lines.push(`                '${item.tag}': ${props};`);
     }
     lines.push('            }');
