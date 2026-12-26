@@ -7,14 +7,14 @@
       "ownGzipKB": "3.49",
       "ownMinKB": "9.57",
       "budgetGzipKB": "3.50",
-      "formGzipKB": "1.09",
+      "formGzipKB": "1.11",
       "themeCssGzipKB": "0.43"
     },
     "primitives": {
       "package": "@itharbors/ui-primitives",
-      "ownGzipKB": "8.55",
-      "ownMinKB": "31.33",
-      "standaloneGzipKB": "11.96",
+      "ownGzipKB": "8.53",
+      "ownMinKB": "31.20",
+      "standaloneGzipKB": "11.99",
       "budgetGzipKB": "10.00"
     },
     "tree": {
@@ -972,6 +972,14 @@
               "description": "Cancel-aware submit/reset for ancestor or associated form"
             },
             {
+              "name": "tabindex",
+              "type": {
+                "text": "integer"
+              },
+              "default": "0",
+              "description": "Author tab order restored after disabled or loading; -1 allows focus without a Tab stop"
+            },
+            {
               "name": "form",
               "type": {
                 "text": "string"
@@ -1092,11 +1100,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3951,
-              "ownGzipBytes": 1536,
-              "ownMinKB": "3.86",
+              "ownMinBytes": 3823,
+              "ownGzipBytes": 1532,
+              "ownMinKB": "3.73",
               "ownGzipKB": "1.50",
-              "standaloneGzipKB": "4.54",
+              "standaloneGzipKB": "5.33",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1105,13 +1113,13 @@
               "size",
               "disabled",
               "loading",
-              "type"
+              "type",
+              "tabindex"
             ],
             "reflectedStates": [
               "disabled",
               "loading",
-              "active",
-              "focused"
+              "active"
             ],
             "exportparts": [],
             "eventContracts": [
@@ -1447,7 +1455,7 @@
               "ownGzipBytes": 1442,
               "ownMinKB": "3.38",
               "ownGzipKB": "1.41",
-              "standaloneGzipKB": "5.21",
+              "standaloneGzipKB": "5.23",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1835,7 +1843,7 @@
               "ownGzipBytes": 2044,
               "ownMinKB": "4.66",
               "ownGzipKB": "2.00",
-              "standaloneGzipKB": "5.78",
+              "standaloneGzipKB": "5.79",
               "budgetGzipKB": "2.00"
             },
             "observedAttributes": [
@@ -2103,7 +2111,7 @@
               "ownGzipBytes": 1006,
               "ownMinKB": "2.57",
               "ownGzipKB": "0.98",
-              "standaloneGzipKB": "4.90",
+              "standaloneGzipKB": "4.92",
               "budgetGzipKB": "1.20"
             },
             "observedAttributes": [
@@ -2331,7 +2339,7 @@
               "ownGzipBytes": 884,
               "ownMinKB": "2.00",
               "ownGzipKB": "0.86",
-              "standaloneGzipKB": "4.79",
+              "standaloneGzipKB": "4.81",
               "budgetGzipKB": "1.00"
             },
             "observedAttributes": [
@@ -2892,7 +2900,7 @@
               "ownGzipBytes": 2554,
               "ownMinKB": "6.04",
               "ownGzipKB": "2.49",
-              "standaloneGzipKB": "7.68",
+              "standaloneGzipKB": "7.70",
               "budgetGzipKB": "2.50"
             },
             "observedAttributes": [

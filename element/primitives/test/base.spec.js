@@ -622,6 +622,28 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         assert.strictEqual($div.getAttribute('aria-orientation'), 'vertical');
     });
 
+    it('v-button preserves explicit tab order and updates while blocked', () => {
+        require('../dist/button/index.js');
+        const button = document.createElement('v-button');
+        const tab = () => button.getAttribute('tabindex');
+        button.setAttribute('tabindex', '-1');
+        document.body.appendChild(button);
+        assert.equal(tab(), '-1');
+        button.disabled = button.loading = true;
+        button.setAttribute('tabindex', '2');
+        assert.equal(tab(), '-1');
+        button.disabled = false;
+        assert.equal(tab(), '-1');
+        button.loading = false;
+        assert.equal(tab(), '2');
+        button.loading = true;
+        button.setAttribute('tabindex', '-1');
+        button.loading = false;
+        assert.equal(tab(), '-1');
+        button.removeAttribute('tabindex');
+        assert.equal(tab(), '0');
+    });
+
     it('3. <v-button> 键盘 Enter/Space 激活、disabled/loading 拦截与宿主 <form> 提交联动', async () => {
         require('../dist/button/index.js');
 

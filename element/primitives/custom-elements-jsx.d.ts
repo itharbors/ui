@@ -71,6 +71,8 @@ export interface ButtonElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     loading?: boolean | 'true' | 'false' | '';
     /** Cancel-aware submit/reset for ancestor or associated form */
     type?: 'button' | 'submit' | 'reset' | (string & {});
+    /** Author tab order restored after disabled or loading; -1 allows focus without a Tab stop */
+    tabindex?: number | string;
     /** ID of the associated form */
     form?: string;
 }

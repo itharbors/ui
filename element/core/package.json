@@ -1,6 +1,6 @@
 {
   "name": "@itharbors/ui-core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Zero-dependency Web Components micro-kernel base element, dual-channel reactive DataManager, and SSR-safe theme tokens.",
   "main": "./dist/index.js",
   "module": "./bundle/ui-core.esm.js",
@@ -29,6 +29,11 @@
   "scripts": {
     "dev": "node ./scripts/dev",
     "build": "node ./scripts/build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itharbors/ui.git",
+    "directory": "element/core"
   },
   "author": "VisualSJ",
   "publishConfig": {

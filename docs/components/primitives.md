@@ -69,7 +69,7 @@ element/primitives/source/
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.55 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.96 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.53 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.99 KB gzip`）。
 
 ---
 
@@ -113,7 +113,7 @@ element/primitives/source/
 - **状态反射**：`[disabled]`、`[loading]`、`[focused]`、`[active]`
 - **Parts**：`base`、`prefix`、`label`、`suffix`、`spinner`
 - **Slots**：`prefix`、默认 `<slot>`、`suffix`
-- **交互规范**：默认 `tabindex="0"`，`role="button"`；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。
+- **交互规范**：默认 `tabindex="0"`，`role="button"`。显式 tabindex（含 -1）优先。禁用、禁用 fieldset 或加载期间强制 -1，全部解除后恢复调用方最新值。移除显式值恢复默认 0；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。
 
 ### 3.5 `<v-input>` —— 单行文本输入框
 

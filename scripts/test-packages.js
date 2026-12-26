@@ -17,6 +17,13 @@ try {
     assert.equal(packages.length, 6);
     fs.writeFileSync(path.join(cwd, 'package.json'), '{"private":true,"type":"module"}');
     npm(['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', ...packages.map(p => './' + p.filename)]);
+    for (const name of ['core', 'primitives']) {
+        const folder = path.join(cwd, 'node_modules/@itharbors/ui-' + name);
+        const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
+        assert.equal(pkg.repository.url, 'git+https://github.com/itharbors/ui.git');
+        assert.equal(pkg.repository.directory, 'element/' + name);
+        assert.deepEqual(fs.readFileSync(path.join(folder, 'LICENSE')), fs.readFileSync(path.join(root, 'LICENSE')));
+    }
     const blueprints = require('../blueprints.json').blueprints;
     for (const bp of blueprints) {
         for (const [, name, version, asset] of bp.code.matchAll(/https:\/\/unpkg.com\/(@itharbors\/ui-[\w-]+)@([\d.]+)\/(bundle\/[\w.-]+)/g)) {

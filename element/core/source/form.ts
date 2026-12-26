@@ -5,11 +5,11 @@ export abstract class FormElement extends BaseElement {
     static get formAssociated() { return true; }
     protected internals = this.attachInternals?.();
     #reset?: () => void;
-    #sync?: () => void;
+    protected syncControl?: () => void;
     #control?: HTMLElement;
 
     protected formResetCallback() { this.#reset?.(); }
-    protected formDisabledCallback() { this.#sync?.(); }
+    protected formDisabledCallback() { this.syncControl?.(); }
 
     protected get unavailable(): boolean {
         return this.hasAttribute('disabled') || !!this.matches?.(':disabled');
@@ -21,7 +21,7 @@ export abstract class FormElement extends BaseElement {
 
     protected bindControl(control: HTMLElement, sync: () => void, reset: () => void) {
         this.#control = control;
-        this.#sync = sync;
+        this.syncControl = sync;
         this.#reset = reset;
         this.data.addAttributeListener('required', sync);
         if (control !== this) {
@@ -75,9 +75,10 @@ export abstract class FormElement extends BaseElement {
         });
     }
 
-    protected syncFocusable(target: HTMLElement) {
+    protected syncFocusable(target: HTMLElement, tab = '0') {
         const disabled = this.unavailable;
-        target.setAttribute('tabindex', disabled ? '-1' : '0');
+        const value = disabled ? '-1' : tab;
+        if (target.getAttribute('tabindex') !== value) target.setAttribute('tabindex', value);
         if (disabled || target !== this) target.setAttribute('aria-disabled', String(disabled));
         else target.removeAttribute('aria-disabled');
     }

@@ -1,6 +1,7 @@
 'use strict';
 
-import { BaseElement, registerElement } from '@itharbors/ui-core';
+import { registerElement } from '@itharbors/ui-core';
+import { FormElement } from '@itharbors/ui-core/form';
 
 export type ButtonColor = 'default' | 'primary' | 'success' | 'warn' | 'danger';
 export type ButtonVariant = 'solid' | 'hollow' | 'ghost';
@@ -37,17 +38,21 @@ i { display: none; width: 12px; height: 12px; border: 1.5px solid; border-right-
 :host([loading]) i { display: block; }
 `;
 
-export class ButtonElement extends BaseElement {
-    static get formAssociated() { return true; }
-    #blocked?: boolean;
-    #sync?: () => void;
-    protected formDisabledCallback(value: boolean) {
-        this.#blocked = value;
-        this.#sync?.();
+export class ButtonElement extends FormElement {
+    #tab = '0';
+    #writing?: boolean;
+
+    // Same-value writes also matter when a blocked button already displays -1.
+    attributeChangedCallback(key: string, old: string | null, value: string | null) {
+        if (!this.#writing) {
+            if (key === 'tabindex') this.#tab = value ?? '0';
+            this.syncControl?.();
+        }
+        super.attributeChangedCallback(key, old, value);
     }
 
     static get observedAttributes(): string[] {
-        return ['color', 'variant', 'size', 'disabled', 'loading', 'type'];
+        return ['color', 'variant', 'size', 'disabled', 'loading', 'type', 'tabindex'];
     }
 
     protected get HTMLTemplate(): string {
@@ -75,38 +80,30 @@ export class ButtonElement extends BaseElement {
     }
 
     protected onInit(): void {
-        const internals = this.attachInternals?.();
         if (!this.hasAttribute('role')) this.setAttribute('role', 'button');
+        const active = () => this.reflectState('active', true);
         const off = () => this.reflectState('active', false);
-        const sync = this.#sync = () => {
+        const sync = this.syncControl = () => {
             this.loading ? this.setAttribute('aria-busy', 'true') : this.removeAttribute('aria-busy');
-            if (this.#isBlocked) {
-                this.setAttribute('aria-disabled', 'true');
-                this.setAttribute('tabindex', '-1');
-                off();
-            } else {
-                this.removeAttribute('aria-disabled');
-                this.setAttribute('tabindex', '0');
-            }
+            if (this.unavailable) off();
+            this.#writing = true;
+            this.syncFocusable(this, this.#tab);
+            this.#writing = false;
         };
 
-        this.data.addAttributeListener('disabled', sync);
-        this.data.addAttributeListener('loading', sync);
-
+        this.bindFocus(this, undefined, off);
+        this.bindKeys(this, e => {
+            if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                active();
+                if (e.key === 'Enter') this.click();
+            }
+        });
         const map: Record<string, (e: any) => void> = {
-            focus: () => !this.#isBlocked && this.reflectState('focused', true),
-            blur: () => (this.reflectState('focused', false), off()),
-            pointerdown: (e) => !this.#isBlocked && !e.button && this.reflectState('active', true),
+            pointerdown: (e) => !this.unavailable && !e.button && active(),
             pointerup: off,
             pointercancel: off,
             pointerleave: off,
-            keydown: (e) => {
-                if (!this.#isBlocked && !e.isComposing && !e.repeat && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    this.reflectState('active', true);
-                    if (e.key === 'Enter') this.click();
-                }
-            },
             keyup: (e) => {
                 if (e.key === ' ' && this.hasAttribute('active')) this.click();
                 if (e.key === 'Enter' || e.key === ' ') off();
@@ -117,16 +114,16 @@ export class ButtonElement extends BaseElement {
         this.addEventListener(
             'click',
             (e: any) => {
-                if (this.#isBlocked) {
+                if (this.unavailable) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     return;
                 }
                 const t = this.getAttribute('type');
                 if (t === 'submit' || t === 'reset') {
-                    const form = internals ? internals.form : this.closest('form');
+                    const form = this.internals ? this.internals.form : this.closest('form');
                     setTimeout(() => {
-                        if (e.defaultPrevented || this.#isBlocked || !this.isConnected) return;
+                        if (e.defaultPrevented || this.unavailable || !this.isConnected) return;
                         t === 'submit' ? form?.requestSubmit() : form?.reset();
                     });
                 }
@@ -136,12 +133,12 @@ export class ButtonElement extends BaseElement {
         sync();
     }
 
-    get #isBlocked() {
-        return this.#blocked || this.disabled || this.loading;
+    protected get unavailable() {
+        return this.loading || super.unavailable;
     }
 
     public click(): void {
-        if (!this.#isBlocked) super.click();
+        if (!this.unavailable) super.click();
     }
 }
 

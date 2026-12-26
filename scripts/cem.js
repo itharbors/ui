@@ -116,6 +116,7 @@ const ELEMENT_TAXONOMY_META = {
         summary: 'Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.',
         implicitAttributes: ['form'],
         attrMeta: {
+            tabindex: { type: 'number', values: 'integer', default: '0', description: 'Author tab order restored after disabled or loading; -1 allows focus without a Tab stop' },
             form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
             variant: { type: 'ButtonVariant', values: "'hollow' | 'solid' | 'ghost'", default: "'hollow'", description: 'Visual style variant' },
             color: { type: 'ButtonColor', values: "'default' | 'primary' | 'success' | 'warn' | 'danger'", default: "'default'", description: 'Semantic theme palette color' },
@@ -1970,7 +1971,7 @@ function buildBlueprintsManifest(elementsByTag, packageSizes) {
 
         // Estimate combined net Gzip footprint of core + distinct engine/primitive bundles used
         let gzipSum = parseFloat(packageSizes.core.ownGzipKB || '3.49');
-        if (bp.elements.some(tag => ['v-input', 'v-number', 'v-checkbox', 'v-switch', 'v-select'].includes(tag)))
+        if (bp.elements.some(tag => ['v-button', 'v-input', 'v-number', 'v-checkbox', 'v-switch', 'v-select'].includes(tag)))
             gzipSum += Number(packageSizes.core.formGzipKB);
         const countedBundles = new Set();
         for (const tag of bp.elements) {
