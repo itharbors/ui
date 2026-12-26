@@ -1,6 +1,7 @@
 'use strict';
 
-import { BaseElement, registerElement } from '@itharbors/ui-core';
+import { registerElement } from '@itharbors/ui-core';
+import { FormElement } from '@itharbors/ui-core/form';
 
 export interface CheckboxChangeDetail {
     checked: boolean;
@@ -16,8 +17,9 @@ const HTML = /*html*/`
 const STYLE = /*css*/`
 :host { display: inline-flex; vertical-align: middle; user-select: none; outline: none; }
 [part="base"] { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ui-color-text); font-size: var(--ui-font-size); line-height: 1.4; }
-:host([disabled]) { opacity: .45; }
-:host([disabled]) [part="base"] { cursor: not-allowed; }
+slot { display: inline; }
+:host(:disabled) { opacity: .45; }
+:host(:disabled) [part="base"] { cursor: not-allowed; }
 [part="control"] {
     display: inline-flex;
     align-items: center;
@@ -45,9 +47,9 @@ const STYLE = /*css*/`
 :host([indeterminate]) [part="indicator"] { display: block; width: 8px; height: 1.5px; background: #fff; }
 `;
 
-export class CheckboxElement extends BaseElement {
+export class CheckboxElement extends FormElement {
     static get observedAttributes(): string[] {
-        return ['checked', 'indeterminate', 'disabled', 'name', 'value'];
+        return ['checked', 'indeterminate', 'disabled', 'name', 'value', 'required'];
     }
 
     protected get HTMLTemplate(): string {
@@ -94,18 +96,13 @@ export class CheckboxElement extends BaseElement {
     }
 
     private syncAria(): void {
+        this.setFieldValue(this.checked ? this.value : null);
         this.setAttribute('aria-checked', this.indeterminate ? 'mixed' : this.checked ? 'true' : 'false');
-        if (this.disabled) {
-            this.setAttribute('aria-disabled', 'true');
-            this.setAttribute('tabindex', '-1');
-        } else {
-            this.removeAttribute('aria-disabled');
-            this.setAttribute('tabindex', '0');
-        }
+        this.syncFocusable(this);
     }
 
     private toggle(): void {
-        if (this.disabled) return;
+        if (this.unavailable) return;
         const next = this.indeterminate ? true : !this.checked;
         this.reflectState('indeterminate', false);
         this.reflectState('checked', next);
@@ -114,18 +111,7 @@ export class CheckboxElement extends BaseElement {
     }
 
     protected onInit(): void {
-        if (!this.hasAttribute('role')) this.setAttribute('role', 'checkbox');
-        for (const a of ['checked', 'indeterminate', 'disabled']) this.data.addAttributeListener(a, () => this.syncAria());
-        this.addEventListener('focus', () => !this.disabled && this.reflectState('focused', true));
-        this.addEventListener('blur', () => this.reflectState('focused', false));
-        this.addEventListener('click', (e) => (this.disabled ? e.preventDefault() : this.toggle()));
-        this.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (!this.disabled && e.key === ' ') {
-                e.preventDefault();
-                this.toggle();
-            }
-        });
-        this.syncAria();
+        this.bindToggle('checkbox', () => this.syncAria(), () => this.toggle());
     }
 }
 

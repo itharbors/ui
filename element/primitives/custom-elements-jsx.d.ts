@@ -20,7 +20,29 @@ export interface UiPrimitivesBaseHTMLAttributes<E extends HTMLElement> {
     ref?: ((instance: E | null) => void) | { current: E | null } | null;
     onClick?: (event: MouseEvent) => void;
     onclick?: (event: MouseEvent) => void;
+    onkeydown?: (event: KeyboardEvent & { currentTarget: E }) => void;
+    onkeyup?: (event: KeyboardEvent & { currentTarget: E }) => void;
     onKeyDown?: (event: KeyboardEvent) => void;
+    onContextMenu?: (event: MouseEvent) => void;
+    onContextMenuCapture?: (event: MouseEvent) => void;
+    onPointerDown?: (event: PointerEvent) => void;
+    onPointerDownCapture?: (event: PointerEvent) => void;
+    onPointerMove?: (event: PointerEvent) => void;
+    onPointerMoveCapture?: (event: PointerEvent) => void;
+    onPointerUp?: (event: PointerEvent) => void;
+    onPointerUpCapture?: (event: PointerEvent) => void;
+    onPointerCancel?: (event: PointerEvent) => void;
+    onPointerCancelCapture?: (event: PointerEvent) => void;
+    onPointerEnter?: (event: PointerEvent) => void;
+    onPointerLeave?: (event: PointerEvent) => void;
+    onPointerOver?: (event: PointerEvent) => void;
+    onPointerOverCapture?: (event: PointerEvent) => void;
+    onPointerOut?: (event: PointerEvent) => void;
+    onPointerOutCapture?: (event: PointerEvent) => void;
+    onGotPointerCapture?: (event: PointerEvent) => void;
+    onGotPointerCaptureCapture?: (event: PointerEvent) => void;
+    onLostPointerCapture?: (event: PointerEvent) => void;
+    onLostPointerCaptureCapture?: (event: PointerEvent) => void;
     onFocus?: (event: FocusEvent) => void;
     onBlur?: (event: FocusEvent) => void;
     [attr: `data-${string}`]: any;
@@ -71,6 +93,8 @@ export interface ButtonElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     loading?: boolean | 'true' | 'false' | '';
     /** Cancel-aware submit/reset for ancestor or associated form */
     type?: 'button' | 'submit' | 'reset' | (string & {});
+    /** Author tab order restored after disabled or loading; -1 allows focus without a Tab stop */
+    tabindex?: number | string;
     /** ID of the associated form */
     form?: string;
 }
@@ -100,6 +124,10 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     autocomplete?: string;
     /** Accessible input name */
     'aria-label'?: string;
+    /** Native keyboard hint without numeric coercion */
+    inputmode?: string;
+    /** Native virtual keyboard Enter hint */
+    enterkeyhint?: string;
     /** ID of the associated form */
     form?: string;
     onchange?: (event: CustomEvent<InputValueDetail>) => void;
@@ -107,6 +135,7 @@ export interface InputElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
     oninput?: (event: CustomEvent<InputValueDetail>) => void;
     onInput?: (event: CustomEvent<InputValueDetail>) => void;
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
+    /** @deprecated React does not bind this spelling. Use onclear. */
     onClear?: (event: CustomEvent<Record<string, never>>) => void;
 }
 
@@ -133,6 +162,16 @@ export interface NumberElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     controls?: boolean | 'true' | 'false' | '';
     /** Drag the prefix with one pointer. Locking or cancelling ends the drag without committing. */
     scrub?: boolean | 'true' | 'false' | '';
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** Native virtual keyboard Enter hint */
+    enterkeyhint?: string;
+    /** Accessible input name */
+    'aria-label'?: string;
+    /** ID of the associated form */
+    form?: string;
+    /** Form data key */
+    name?: string;
     onchange?: (event: CustomEvent<NumberValueDetail>) => void;
     onChange?: (event: CustomEvent<NumberValueDetail>) => void;
     oninput?: (event: CustomEvent<NumberValueDetail>) => void;
@@ -150,6 +189,10 @@ export interface CheckboxElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttrib
     name?: string;
     /** Form value descriptor */
     value?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<CheckboxChangeDetail>) => void;
     onChange?: (event: CustomEvent<CheckboxChangeDetail>) => void;
 }
@@ -163,6 +206,10 @@ export interface SwitchElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     name?: string;
     /** Form value descriptor */
     value?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
     onchange?: (event: CustomEvent<SwitchChangeDetail>) => void;
     onChange?: (event: CustomEvent<SwitchChangeDetail>) => void;
 }
@@ -200,14 +247,51 @@ export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     open?: boolean | 'true' | 'false' | '';
     /** Popup side and alignment */
     placement?: string;
+    /** Requires a value or checked state for form validation */
+    required?: boolean | 'true' | 'false' | '';
+    /** ID of the associated form */
+    form?: string;
+    /** Form data key */
+    name?: string;
     options?: SelectOption[];
+    'onopen-changed'?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onopen-changed. */
+    onOpenChanged?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
+    /** @deprecated React does not bind this spelling. Use onclear. */
     onClear?: (event: CustomEvent<Record<string, never>>) => void;
     onchange?: (event: CustomEvent<SelectChangeDetail>) => void;
     onChange?: (event: CustomEvent<SelectChangeDetail>) => void;
-    'onopen-changed'?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
-    onOpenChanged?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
 }
+
+type ReactEvent<E, T> = Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' |
+    'eventPhase' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+    currentTarget: E;
+    target: EventTarget;
+    nativeEvent: T;
+    isDefaultPrevented(): boolean;
+    isPropagationStopped(): boolean;
+    persist(): void;
+};
+
+type ReactMouse<E, T> = ReactEvent<E, T> & Pick<MouseEvent, 'altKey' | 'button' | 'buttons' | 'clientX' |
+    'clientY' | 'ctrlKey' | 'detail' | 'getModifierState' | 'metaKey' | 'movementX' | 'movementY' |
+    'pageX' | 'pageY' | 'relatedTarget' | 'screenX' | 'screenY' | 'shiftKey'> & {
+    view: Window & { styleMedia: StyleMedia };
+};
+
+type ReactPointer<E> = ReactMouse<E, PointerEvent> & Pick<PointerEvent, 'pointerId' | 'pressure' |
+    'tangentialPressure' | 'tiltX' | 'tiltY' | 'twist' | 'width' | 'height' | 'isPrimary'> & {
+    pointerType: 'mouse' | 'pen' | 'touch';
+};
+
+type ReactProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void ? (event: ReactEvent<E, T>) => void : never
+        : K extends 'onContextMenu' | 'onContextMenuCapture' ? (event: ReactMouse<E, MouseEvent>) => void
+        : K extends `onPointer${string}` | `onGotPointerCapture${string}` | `onLostPointerCapture${string}` ? (event: ReactPointer<E>) => void
+        : P[K];
+};
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -239,16 +323,16 @@ declare global {
     namespace React {
         namespace JSX {
             interface IntrinsicElements {
-                'v-text': TextElementJSXProps;
-                'v-panel': PanelElementJSXProps;
-                'v-divider': DividerElementJSXProps;
-                'v-button': ButtonElementJSXProps;
-                'v-input': InputElementJSXProps;
-                'v-number': NumberElementJSXProps;
-                'v-checkbox': CheckboxElementJSXProps;
-                'v-switch': SwitchElementJSXProps;
-                'v-popup': PopupElementJSXProps;
-                'v-select': SelectElementJSXProps;
+                'v-text': ReactProps<TextElementJSXProps, TextElement>;
+                'v-panel': ReactProps<PanelElementJSXProps, PanelElement>;
+                'v-divider': ReactProps<DividerElementJSXProps, DividerElement>;
+                'v-button': ReactProps<ButtonElementJSXProps, ButtonElement>;
+                'v-input': ReactProps<InputElementJSXProps, InputElement>;
+                'v-number': ReactProps<NumberElementJSXProps, NumberElement>;
+                'v-checkbox': ReactProps<CheckboxElementJSXProps, CheckboxElement>;
+                'v-switch': ReactProps<SwitchElementJSXProps, SwitchElement>;
+                'v-popup': ReactProps<PopupElementJSXProps, PopupElement>;
+                'v-select': ReactProps<SelectElementJSXProps, SelectElement>;
             }
         }
     }

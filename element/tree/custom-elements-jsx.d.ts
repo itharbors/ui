@@ -20,7 +20,29 @@ export interface UiTreeBaseHTMLAttributes<E extends HTMLElement> {
     ref?: ((instance: E | null) => void) | { current: E | null } | null;
     onClick?: (event: MouseEvent) => void;
     onclick?: (event: MouseEvent) => void;
+    onkeydown?: (event: KeyboardEvent & { currentTarget: E }) => void;
+    onkeyup?: (event: KeyboardEvent & { currentTarget: E }) => void;
     onKeyDown?: (event: KeyboardEvent) => void;
+    onContextMenu?: (event: MouseEvent) => void;
+    onContextMenuCapture?: (event: MouseEvent) => void;
+    onPointerDown?: (event: PointerEvent) => void;
+    onPointerDownCapture?: (event: PointerEvent) => void;
+    onPointerMove?: (event: PointerEvent) => void;
+    onPointerMoveCapture?: (event: PointerEvent) => void;
+    onPointerUp?: (event: PointerEvent) => void;
+    onPointerUpCapture?: (event: PointerEvent) => void;
+    onPointerCancel?: (event: PointerEvent) => void;
+    onPointerCancelCapture?: (event: PointerEvent) => void;
+    onPointerEnter?: (event: PointerEvent) => void;
+    onPointerLeave?: (event: PointerEvent) => void;
+    onPointerOver?: (event: PointerEvent) => void;
+    onPointerOverCapture?: (event: PointerEvent) => void;
+    onPointerOut?: (event: PointerEvent) => void;
+    onPointerOutCapture?: (event: PointerEvent) => void;
+    onGotPointerCapture?: (event: PointerEvent) => void;
+    onGotPointerCaptureCapture?: (event: PointerEvent) => void;
+    onLostPointerCapture?: (event: PointerEvent) => void;
+    onLostPointerCaptureCapture?: (event: PointerEvent) => void;
     onFocus?: (event: FocusEvent) => void;
     onBlur?: (event: FocusEvent) => void;
     [attr: `data-${string}`]: any;
@@ -35,24 +57,60 @@ export interface TreeElementJSXProps extends Omit<UiTreeBaseHTMLAttributes<TreeE
     /** Row height in pixels used for virtual scroll pool math */
     'line-height'?: number | string;
     'onselection-changed'?: (event: CustomEvent<SelectionChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onselection-changed. */
     onSelectionChanged?: (event: CustomEvent<SelectionChangedDetail>) => void;
     'onfold-changed'?: (event: CustomEvent<FoldChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onfold-changed. */
     onFoldChanged?: (event: CustomEvent<FoldChangedDetail>) => void;
     'onitem-click'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-click. */
     onItemClick?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-dblclick'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-dblclick. */
     onItemDblclick?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-contextmenu'?: (event: CustomEvent<ItemMouseEventDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-contextmenu. */
     onItemContextmenu?: (event: CustomEvent<ItemMouseEventDetail>) => void;
     'onitem-drop'?: (event: CustomEvent<ItemDropDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onitem-drop. */
     onItemDrop?: (event: CustomEvent<ItemDropDetail>) => void;
 }
 
 export interface TreeItemElementJSXProps extends Omit<UiTreeBaseHTMLAttributes<TreeItemElement>, never> {
     root?: HTMLElement | ShadowRoot;
     'onchange-fold'?: (event: CustomEvent<DetailChangeFold>) => void;
+    /** @deprecated React does not bind this spelling. Use onchange-fold. */
     onChangeFold?: (event: CustomEvent<DetailChangeFold>) => void;
 }
+
+type ReactEvent<E, T> = Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' |
+    'eventPhase' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+    currentTarget: E;
+    target: EventTarget;
+    nativeEvent: T;
+    isDefaultPrevented(): boolean;
+    isPropagationStopped(): boolean;
+    persist(): void;
+};
+
+type ReactMouse<E, T> = ReactEvent<E, T> & Pick<MouseEvent, 'altKey' | 'button' | 'buttons' | 'clientX' |
+    'clientY' | 'ctrlKey' | 'detail' | 'getModifierState' | 'metaKey' | 'movementX' | 'movementY' |
+    'pageX' | 'pageY' | 'relatedTarget' | 'screenX' | 'screenY' | 'shiftKey'> & {
+    view: Window & { styleMedia: StyleMedia };
+};
+
+type ReactPointer<E> = ReactMouse<E, PointerEvent> & Pick<PointerEvent, 'pointerId' | 'pressure' |
+    'tangentialPressure' | 'tiltX' | 'tiltY' | 'twist' | 'width' | 'height' | 'isPrimary'> & {
+    pointerType: 'mouse' | 'pen' | 'touch';
+};
+
+type ReactProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void ? (event: ReactEvent<E, T>) => void : never
+        : K extends 'onContextMenu' | 'onContextMenuCapture' ? (event: ReactMouse<E, MouseEvent>) => void
+        : K extends `onPointer${string}` | `onGotPointerCapture${string}` | `onLostPointerCapture${string}` ? (event: ReactPointer<E>) => void
+        : P[K];
+};
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -68,8 +126,8 @@ declare global {
     namespace React {
         namespace JSX {
             interface IntrinsicElements {
-                'v-tree': TreeElementJSXProps;
-                'v-tree-item': TreeItemElementJSXProps;
+                'v-tree': ReactProps<TreeElementJSXProps, TreeElement>;
+                'v-tree-item': ReactProps<TreeItemElementJSXProps, TreeItemElement>;
             }
         }
     }

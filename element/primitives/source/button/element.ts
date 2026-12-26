@@ -1,6 +1,7 @@
 'use strict';
 
-import { BaseElement, registerElement } from '@itharbors/ui-core';
+import { registerElement } from '@itharbors/ui-core';
+import { FormElement } from '@itharbors/ui-core/form';
 
 export type ButtonColor = 'default' | 'primary' | 'success' | 'warn' | 'danger';
 export type ButtonVariant = 'solid' | 'hollow' | 'ghost';
@@ -10,7 +11,7 @@ export type ButtonType = 'button' | 'submit' | 'reset';
 const HTML = /*html*/`<div part="base"><i part="spinner"></i><span part="prefix"><slot name="prefix"></slot></span><span part="label"><slot></slot></span><span part="suffix"><slot name="suffix"></slot></span></div>`;
 
 const STYLE = /*css*/`
-:host { --c: var(--ui-color-text); --b: var(--ui-color-border); --g: transparent; display: inline-flex; vertical-align: middle; user-select: none; outline: 0; }
+:host { --c: var(--ui-color-text); --b: var(--ui-color-border); --g: transparent; display: inline-flex; vertical-align: middle; user-select: none; cursor: pointer; outline: 0; }
 :host([color="primary"]) { --c: var(--ui-color-primary); --b: var(--ui-color-primary); }
 :host([color="success"]) { --c: var(--ui-color-success); --b: var(--ui-color-success); }
 :host([color="warn"]) { --c: var(--ui-color-warn); --b: var(--ui-color-warn); }
@@ -22,32 +23,36 @@ div {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
     min-height: var(--ui-line-height); padding: 2px 10px; font-size: var(--ui-font-size);
     border-radius: var(--ui-radius); border: 1px solid var(--b); background: var(--g); color: var(--c);
-    cursor: pointer; box-sizing: border-box;
+    box-sizing: border-box;
 }
 :host([size="sm"]) div { min-height: 20px; padding: 0 7px; font-size: calc(var(--ui-font-size) - 1px); }
 :host([size="lg"]) div { min-height: 30px; padding: 4px 14px; font-size: calc(var(--ui-font-size) + 2px); }
-:host(:not([aria-disabled]):not([variant="solid"]):hover) div { background: var(--ui-color-surface-hover); }
+:host(:not([aria-disabled],[variant="solid"]):hover) div { background: var(--ui-color-surface-hover); }
 :host([variant="solid"]:not([aria-disabled]):hover) div { filter: brightness(1.08); }
 :host([focused]) div { outline: 1px solid var(--ui-color-primary); outline-offset: 1px; }
 :host([active]) div { opacity: .85; }
-:host([aria-disabled]) { opacity: .45; }
-:host([aria-disabled]) div { cursor: not-allowed; }
+:host([aria-disabled]) { opacity: .45; cursor: not-allowed; }
 @keyframes s { to { transform: rotate(360deg); } }
 i { display: none; width: 12px; height: 12px; border: 1.5px solid; border-right-color: transparent; border-radius: 50%; animation: s .6s linear infinite; }
 :host([loading]) i { display: block; }
+@media (pointer: coarse) { div { pointer-events: none; } }
 `;
 
-export class ButtonElement extends BaseElement {
-    static get formAssociated() { return true; }
-    #blocked?: boolean;
-    #sync?: () => void;
-    protected formDisabledCallback(value: boolean) {
-        this.#blocked = value;
-        this.#sync?.();
+export class ButtonElement extends FormElement {
+    #tab?: string;
+    #writing?: boolean;
+
+    // Same-value writes also matter when a blocked button already displays -1.
+    attributeChangedCallback(key: string, old: string | null, value: string | null) {
+        if (!this.#writing) {
+            if (key === 'tabindex') this.#tab = value ?? undefined;
+            this.syncControl?.();
+        }
+        super.attributeChangedCallback(key, old, value);
     }
 
     static get observedAttributes(): string[] {
-        return ['color', 'variant', 'size', 'disabled', 'loading', 'type'];
+        return ['color', 'variant', 'size', 'disabled', 'loading', 'type', 'tabindex'];
     }
 
     protected get HTMLTemplate(): string {
@@ -75,73 +80,59 @@ export class ButtonElement extends BaseElement {
     }
 
     protected onInit(): void {
-        const internals = this.attachInternals?.();
         if (!this.hasAttribute('role')) this.setAttribute('role', 'button');
         const off = () => this.reflectState('active', false);
-        const sync = this.#sync = () => {
+        this.syncControl = () => {
             this.loading ? this.setAttribute('aria-busy', 'true') : this.removeAttribute('aria-busy');
-            if (this.#isBlocked) {
-                this.setAttribute('aria-disabled', 'true');
-                this.setAttribute('tabindex', '-1');
-                off();
-            } else {
-                this.removeAttribute('aria-disabled');
-                this.setAttribute('tabindex', '0');
+            if (this.unavailable) off();
+            this.#writing = true;
+            this.syncFocusable(this, this.#tab);
+            this.#writing = false;
+        };
+
+        this.bindFocus(this, undefined, off);
+        this.bindKeys(this, e => {
+            if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                this.reflectState('active', true);
+                if (e.key === 'Enter') this.click();
             }
-        };
-
-        this.data.addAttributeListener('disabled', sync);
-        this.data.addAttributeListener('loading', sync);
-
-        const map: Record<string, (e: any) => void> = {
-            focus: () => !this.#isBlocked && this.reflectState('focused', true),
-            blur: () => (this.reflectState('focused', false), off()),
-            pointerdown: (e) => !this.#isBlocked && !e.button && this.reflectState('active', true),
-            pointerup: off,
-            pointercancel: off,
-            pointerleave: off,
-            keydown: (e) => {
-                if (!this.#isBlocked && !e.isComposing && !e.repeat && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    this.reflectState('active', true);
-                    if (e.key === 'Enter') this.click();
-                }
-            },
-            keyup: (e) => {
-                if (e.key === ' ' && this.hasAttribute('active')) this.click();
-                if (e.key === 'Enter' || e.key === ' ') off();
-            },
-        };
-        for (const k in map) this.addEventListener(k, map[k]);
+        });
+        this.addEventListener('pointerdown', e => !this.unavailable && !e.button && this.reflectState('active', true));
+        for (const type of ['pointerup', 'pointercancel', 'pointerleave']) this.addEventListener(type, off);
+        this.addEventListener('keyup', e => {
+            if (e.key === ' ' && this.hasAttribute('active')) this.click();
+            if (e.key === 'Enter' || e.key === ' ') off();
+        });
 
         this.addEventListener(
             'click',
             (e: any) => {
-                if (this.#isBlocked) {
+                if (this.unavailable) {
                     e.preventDefault();
                     e.stopImmediatePropagation();
                     return;
                 }
                 const t = this.getAttribute('type');
                 if (t === 'submit' || t === 'reset') {
-                    const form = internals ? internals.form : this.closest('form');
+                    const form = this.internals ? this.internals.form : this.closest('form');
                     setTimeout(() => {
-                        if (e.defaultPrevented || this.#isBlocked || !this.isConnected) return;
+                        if (e.defaultPrevented || this.unavailable || !this.isConnected) return;
                         t === 'submit' ? form?.requestSubmit() : form?.reset();
                     });
                 }
             },
             true,
         );
-        sync();
+        this.syncControl();
     }
 
-    get #isBlocked() {
-        return this.#blocked || this.disabled || this.loading;
+    protected get unavailable() {
+        return this.loading || super.unavailable;
     }
 
     public click(): void {
-        if (!this.#isBlocked) super.click();
+        if (!this.unavailable) super.click();
     }
 }
 

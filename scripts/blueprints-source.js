@@ -1330,6 +1330,8 @@ ${IMPORT_MAP_HEAD}
 // Inline local sources so copied examples can run before a package release.
 function recipeScript(kind) {
     const source = file => require('fs').readFileSync(require('path').join(__dirname, file), 'utf8');
+    const layerSource = file => source('../element/primitives/behaviors/' + file + '.mjs')
+        .replace("import { layerFor } from './layers.mjs';", source('../element/primitives/behaviors/layers.mjs'));
     const root = `for (const root of document.querySelectorAll('[data-behavior="${kind}"]'))`;
     if (kind === 'controls') return [
         source('../element/primitives/behaviors/controls.mjs'),
@@ -1337,7 +1339,7 @@ function recipeScript(kind) {
         `${root} mountControls(root, bindRovingFocus, bindToggle);`,
     ].join('\n');
     if (kind === 'popup') return [
-        source('../element/primitives/behaviors/popup.mjs'),
+        layerSource('popup'),
         source('server/public/recipe-layers.mjs'),
         `${root} mountLayers(root, bindPopup);`,
     ].join('\n');
@@ -1346,7 +1348,7 @@ function recipeScript(kind) {
     if (kind === 'textarea') return source('../element/primitives/behaviors/textarea.mjs') +
         `\n${root} bindTextarea(root.querySelector('textarea'));`;
     if (kind === 'actions') return [
-        source('../element/primitives/behaviors/dialog.mjs'),
+        layerSource('dialog'),
         source('server/public/recipe-actions.mjs'),
         `${root} mountActions(root, bindDialog);`,
     ].join('\n');

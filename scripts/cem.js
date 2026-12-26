@@ -116,6 +116,7 @@ const ELEMENT_TAXONOMY_META = {
         summary: 'Interactive action trigger skeleton supporting keyboard activation (Enter/Space), loading guard, and native form submit/reset.',
         implicitAttributes: ['form'],
         attrMeta: {
+            tabindex: { type: 'number', values: 'integer', default: '0', description: 'Author tab order restored after disabled or loading; -1 allows focus without a Tab stop' },
             form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
             variant: { type: 'ButtonVariant', values: "'hollow' | 'solid' | 'ghost'", default: "'hollow'", description: 'Visual style variant' },
             color: { type: 'ButtonColor', values: "'default' | 'primary' | 'success' | 'warn' | 'danger'", default: "'default'", description: 'Semantic theme palette color' },
@@ -152,6 +153,8 @@ const ELEMENT_TAXONOMY_META = {
         summary: 'Single-line text field skeleton delegating focus to its internal <input> while reflecting [focused], [filled]/[empty], and [invalid] on the host.',
         implicitAttributes: ['form'],
         attrMeta: {
+            enterkeyhint: { type: 'string', values: 'string', default: '—', description: 'Native virtual keyboard Enter hint' },
+            inputmode: { type: 'string', values: 'string', default: '—', description: 'Native keyboard hint without numeric coercion' },
             form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
             value: { type: 'string', values: 'string', default: "''", description: 'Controlled or uncontrolled text value' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Placeholder text forwarded to inner input' },
@@ -196,7 +199,13 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/number/index.ts',
         bundleFile: 'element/primitives/bundle/number.esm.js',
         summary: 'Numeric field with floating-point safe clamping, precision formatting, arrow stepping, and horizontal prefix scrub-dragging.',
+        implicitAttributes: ['form', 'name'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Requires a value or checked state for form validation' },
+            name: { type: 'string', values: 'string', default: "''", description: 'Form data key' },
+            enterkeyhint: { type: 'string', values: 'string', default: '—', description: 'Native virtual keyboard Enter hint' },
+            'aria-label': { type: 'string', values: 'string', default: '—', description: 'Accessible input name' },
             value: { type: 'number | null', values: 'number | null', default: 'null', description: 'Parsed numeric value (empty string -> null)' },
             min: { type: 'number', values: 'number', default: '—', description: 'Inclusive minimum clamp bound' },
             max: { type: 'number', values: 'number', default: '—', description: 'Inclusive maximum clamp bound' },
@@ -240,7 +249,10 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/checkbox/index.ts',
         bundleFile: 'element/primitives/bundle/checkbox.esm.js',
         summary: 'Tri-state boolean control supporting checked, unchecked, and indeterminate states with Space activation and WAI-ARIA sync.',
+        implicitAttributes: ['form'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Requires a value or checked state for form validation' },
             checked: { type: 'boolean', values: 'true | false', default: 'false', description: 'Checked state reflected on host' },
             indeterminate: { type: 'boolean', values: 'true | false', default: 'false', description: 'Mixed state; auto-clears on user toggle' },
             disabled: { type: 'boolean', values: 'true | false', default: 'false', description: 'Sets tabindex="-1" and blocks toggling' },
@@ -273,7 +285,10 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/switch/index.ts',
         bundleFile: 'element/primitives/bundle/switch.esm.js',
         summary: 'Immediate binary toggle switch exposing role="switch", supporting Space and Enter activation, and reflecting [checked].',
+        implicitAttributes: ['form'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Requires a value or checked state for form validation' },
             checked: { type: 'boolean', values: 'true | false', default: 'false', description: 'On/off toggle state reflected on host' },
             disabled: { type: 'boolean', values: 'true | false', default: 'false', description: 'Sets tabindex="-1" and blocks toggling' },
             name: { type: 'string', values: 'string', default: "''", description: 'Optional form field identifier' },
@@ -337,7 +352,11 @@ const ELEMENT_TAXONOMY_META = {
         bundleEntry: 'element/primitives/source/select/index.ts',
         bundleFile: 'element/primitives/bundle/select.esm.js',
         summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with keyboard navigation, option descriptions and render callbacks.',
+        implicitAttributes: ['form', 'name'],
         attrMeta: {
+            form: { type: 'string', values: 'string', default: '—', description: 'ID of the associated form' },
+            required: { type: 'boolean', values: 'true | false', default: 'false', description: 'Requires a value or checked state for form validation' },
+            name: { type: 'string', values: 'string', default: "''", description: 'Form data key' },
             placement: { type: 'string', values: 'string', default: "'bottom-start'", description: 'Popup side and alignment' },
             value: { type: 'string', values: 'string', default: "''", description: 'Selected value. The empty string clears selection and displays the placeholder.' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Shown when value is empty' },
@@ -1289,6 +1308,7 @@ async function generateCEM(options = {}) {
 
     // 3. Measure package-level and element-level Gzip sizes
     const coreDisk = measureDiskFile('element/core/bundle/ui-core.esm.js');
+    const formDisk = measureDiskFile('element/core/bundle/form.esm.js');
     const coreThemeCssDisk = measureDiskFile('element/core/bundle/theme.css');
     const primitivesFullOwn = await measureOwnEntry('element/primitives/source/index.ts', null, true);
     const primitivesFullDisk = measureDiskFile('element/primitives/bundle/ui-primitives.esm.js');
@@ -1309,6 +1329,7 @@ async function generateCEM(options = {}) {
             ownGzipKB: coreDisk ? coreDisk.gzipKB : '3.50',
             ownMinKB: coreDisk ? coreDisk.minKB : '9.62',
             budgetGzipKB: '3.50',
+            formGzipKB: formDisk?.gzipKB ?? null,
             themeCssGzipKB: coreThemeCssDisk ? coreThemeCssDisk.gzipKB : null,
         },
         primitives: {
@@ -1812,7 +1833,17 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     lines.push('    ref?: ((instance: E | null) => void) | { current: E | null } | null;');
     lines.push('    onClick?: (event: MouseEvent) => void;');
     lines.push('    onclick?: (event: MouseEvent) => void;');
+    lines.push('    onkeydown?: (event: KeyboardEvent & { currentTarget: E }) => void;');
+    lines.push('    onkeyup?: (event: KeyboardEvent & { currentTarget: E }) => void;');
     lines.push('    onKeyDown?: (event: KeyboardEvent) => void;');
+    const delegated = ['ContextMenu', 'PointerDown', 'PointerMove', 'PointerUp', 'PointerCancel',
+        'PointerEnter', 'PointerLeave', 'PointerOver', 'PointerOut', 'GotPointerCapture', 'LostPointerCapture'];
+    for (const name of delegated) {
+        const event = name === 'ContextMenu' ? 'MouseEvent' : 'PointerEvent';
+        lines.push(`    on${name}?: (event: ${event}) => void;`);
+        if (!['PointerEnter', 'PointerLeave'].includes(name))
+            lines.push(`    on${name}Capture?: (event: ${event}) => void;`);
+    }
     lines.push('    onFocus?: (event: FocusEvent) => void;');
     lines.push('    onBlur?: (event: FocusEvent) => void;');
     lines.push('    [attr: `data-${string}`]: any;');
@@ -1862,6 +1893,9 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
             }
             if (!emittedKeys.has(react19Handler)) {
                 emittedKeys.add(react19Handler);
+                if (ev.name !== 'input' && ev.name !== 'change') {
+                    lines.push(`    /** @deprecated React does not bind this spelling. Use ${lowerHandler}. */`);
+                }
                 lines.push(`    ${react19Handler}?: (event: ${evType}) => void;`);
             }
         }
@@ -1871,6 +1905,36 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
         jsxEntries.push({ tag, className: el.className, propsInterfaceName });
     }
 
+    // No React import is needed for global JSX or projects without @types/react.
+    lines.push(`type ReactEvent<E, T> = Pick<Event, 'type' | 'bubbles' | 'cancelable' | 'defaultPrevented' |
+    'eventPhase' | 'preventDefault' | 'stopPropagation' | 'timeStamp' | 'isTrusted'> & {
+    currentTarget: E;
+    target: EventTarget;
+    nativeEvent: T;
+    isDefaultPrevented(): boolean;
+    isPropagationStopped(): boolean;
+    persist(): void;
+};
+
+type ReactMouse<E, T> = ReactEvent<E, T> & Pick<MouseEvent, 'altKey' | 'button' | 'buttons' | 'clientX' |
+    'clientY' | 'ctrlKey' | 'detail' | 'getModifierState' | 'metaKey' | 'movementX' | 'movementY' |
+    'pageX' | 'pageY' | 'relatedTarget' | 'screenX' | 'screenY' | 'shiftKey'> & {
+    view: Window & { styleMedia: StyleMedia };
+};
+
+type ReactPointer<E> = ReactMouse<E, PointerEvent> & Pick<PointerEvent, 'pointerId' | 'pressure' |
+    'tangentialPressure' | 'tiltX' | 'tiltY' | 'twist' | 'width' | 'height' | 'isPrimary'> & {
+    pointerType: 'mouse' | 'pen' | 'touch';
+};
+
+type ReactProps<P, E> = {
+    [K in keyof P]: K extends 'onInput' | 'onChange'
+        ? NonNullable<P[K]> extends (event: infer T) => void ? (event: ReactEvent<E, T>) => void : never
+        : K extends 'onContextMenu' | 'onContextMenuCapture' ? (event: ReactMouse<E, MouseEvent>) => void
+        : K extends \`onPointer\${string}\` | \`onGotPointerCapture\${string}\` | \`onLostPointerCapture\${string}\` ? (event: ReactPointer<E>) => void
+        : P[K];
+};`);
+    lines.push('');
     lines.push('declare global {');
     lines.push('    interface HTMLElementTagNameMap {');
     for (const item of jsxEntries) {
@@ -1888,7 +1952,8 @@ function buildPackageJsxDts(pkgFolder, prefix, elementsByTag) {
     lines.push('        namespace JSX {');
     lines.push('            interface IntrinsicElements {');
     for (const item of jsxEntries) {
-        lines.push(`                '${item.tag}': ${item.propsInterfaceName};`);
+        const props = `ReactProps<${item.propsInterfaceName}, ${item.className}>`;
+        lines.push(`                '${item.tag}': ${props};`);
     }
     lines.push('            }');
     lines.push('        }');
@@ -1927,6 +1992,8 @@ function buildBlueprintsManifest(elementsByTag, packageSizes) {
 
         // Estimate combined net Gzip footprint of core + distinct engine/primitive bundles used
         let gzipSum = parseFloat(packageSizes.core.ownGzipKB || '3.49');
+        if (bp.elements.some(tag => ['v-button', 'v-input', 'v-number', 'v-checkbox', 'v-switch', 'v-select'].includes(tag)))
+            gzipSum += Number(packageSizes.core.formGzipKB);
         const countedBundles = new Set();
         for (const tag of bp.elements) {
             const el = elementsByTag[tag];
@@ -1965,7 +2032,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '',
         '## 1. Packages & Measured Gzip Footprint',
         '',
-        `- \`@itharbors/ui-core\`: \`${packageSizes.core.ownGzipKB} KB gzip\` (budget <= ${packageSizes.core.budgetGzipKB} KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static \`@itharbors/ui-core/theme.css\` (SSR zero-FOUC).`,
+        `- \`@itharbors/ui-core\`: \`${packageSizes.core.ownGzipKB} KB gzip\` (budget <= ${packageSizes.core.budgetGzipKB} KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static \`@itharbors/ui-core/theme.css\` (SSR zero-FOUC). Optional \`@itharbors/ui-core/form\` adds \`${packageSizes.core.formGzipKB} KB gzip\` for form controls.`,
         `- \`@itharbors/ui-primitives\`: \`${packageSizes.primitives.ownGzipKB} KB gzip\` all 10 primitives (budget <= ${packageSizes.primitives.budgetGzipKB} KB) — Subpath auto-register (\`@itharbors/ui-primitives/<name>\`) & 100% tree-shakeable pure classes (\`@itharbors/ui-primitives/pure\`).`,
         `- \`@itharbors/ui-tree\`: \`${packageSizes.tree.ownGzipKB} KB gzip\` (budget <= ${packageSizes.tree.budgetGzipKB} KB) — \`<v-tree>\`, \`<v-tree-item>\` virtualized tree view.`,
         `- \`@itharbors/ui-graph\`: \`${packageSizes.graph.ownGzipKB} KB gzip\` (budget <= ${packageSizes.graph.budgetGzipKB} KB) — \`<v-graph>\`, \`<v-graph-node>\`, \`<v-graph-node-param>\`, plus \`flow-chart\` (\`${packageSizes.graph.presets['flow-chart'].ownGzipKB} KB\`) & \`class-diagram\` (\`${packageSizes.graph.presets['class-diagram'].ownGzipKB} KB\`) presets.`,
@@ -1986,6 +2053,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '   - Pass structured data & controlled values via JS Properties / Methods: `$input.value`, `$number.value`, `$select.options = [...]`, `$popup.anchorElement = el`, `$tree.setTreeData(items)`, `$graph.importGraph(data)` / `$graph.addNode(node)` / `$graph.addLine(line)`.',
         '3. **Event Payloads, Silent Programmatic Updates & `<v-graph>` Non-Bubbling Host Isolation**:',
         '   - Read payloads from `event.detail` (e.g. `e.detail.value`, `e.detail.checked`, `e.detail.selectedIds`). Programmatic property/method writes NEVER misfire user `change` / `selection-changed` events.',
+        '   - In React 19 use exact names (oninput, onchange, onclear, onopen-changed). React wraps onInput/onChange, so read event.nativeEvent.detail there. Do not bind both forms to one action.',
         '   - **All `<v-graph>` events have `bubbles: false`** and are dispatched directly on the `<v-graph>` host element. Bind listeners directly with `$graph.addEventListener(...)`, never via ancestor delegation.',
         '   - **Controlled Intent Events**: `<v-graph>` `node-connected` requires calling `$graph.addLine(e.detail.line)` to commit; `<v-tree draggable-items>` `item-drop` requires reordering data and calling `$tree.setTreeData(nextTree)`.',
         '4. **TypeScript & React 19 JSX Types**:',

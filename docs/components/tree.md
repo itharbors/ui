@@ -171,3 +171,25 @@ flowchart LR
 | `item-dblclick` | `{ id: string, item: TreeItem, renderData: TreeItemRenderData, originalEvent: MouseEvent }` | 双击非禁用行时触发，preventDefault() 可阻止默认折叠切换 |
 | `item-contextmenu` | `{ id: string, item: TreeItem, renderData: TreeItemRenderData, originalEvent: MouseEvent }` | 右键点击非禁用行时触发（供外部弹出上下文菜单） |
 | `item-drop` | `{ sourceIds: string[], targetId: string, position: 'before' \| 'inside' \| 'after', originalEvent: DragEvent }` | 开启 `draggable-items` 且完成有效拖拽释放时触发 |
+
+### 行内独立动作
+
+给 v-tree 提供轻 DOM 模板 `<v-tree-item><span data-title></span><button type="button" data-action></button></v-tree-item>`。池中的行会被复用，更新时替换处理函数或读取最新行数据，避免每次渲染都注册新监听。
+
+```js
+tree.registerUpdateItem((row, item) => {
+    row.querySelector('[data-title]').textContent = item.name;
+    const button = row.querySelector('[data-action]');
+    button.textContent = 'More ' + item.name;
+    button.onkeydown = button.ondblclick = event => event.stopPropagation();
+    button.onclick = event => {
+        event.stopPropagation();
+        showActions(item.id);
+    };
+});
+tree.setTreeData(items);
+tree.setSelectedIds(selected);
+tree.toggleFold(parentId, false);
+```
+
+按钮切断行选择、双击折叠和树键盘事件。自定义模板由调用方处理缩进、折叠入口和 Tab 顺序。默认树的箭头、选中与折叠契约仍适用于普通行。可运行验证见[行内动作、分栏和文本回填测试](../../test/compositions-browser.js)。

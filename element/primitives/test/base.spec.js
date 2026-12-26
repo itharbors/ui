@@ -622,6 +622,28 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         assert.strictEqual($div.getAttribute('aria-orientation'), 'vertical');
     });
 
+    it('v-button preserves explicit tab order and updates while blocked', () => {
+        require('../dist/button/index.js');
+        const button = document.createElement('v-button');
+        const tab = () => button.getAttribute('tabindex');
+        button.setAttribute('tabindex', '-1');
+        document.body.appendChild(button);
+        assert.equal(tab(), '-1');
+        button.disabled = button.loading = true;
+        button.setAttribute('tabindex', '2');
+        assert.equal(tab(), '-1');
+        button.disabled = false;
+        assert.equal(tab(), '-1');
+        button.loading = false;
+        assert.equal(tab(), '2');
+        button.loading = true;
+        button.setAttribute('tabindex', '-1');
+        button.loading = false;
+        assert.equal(tab(), '-1');
+        button.removeAttribute('tabindex');
+        assert.equal(tab(), '0');
+    });
+
     it('3. <v-button> 键盘 Enter/Space 激活、disabled/loading 拦截与宿主 <form> 提交联动', async () => {
         require('../dist/button/index.js');
 
@@ -673,6 +695,76 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         $submitBtn.click();
         await new Promise(resolve => setTimeout(resolve));
         assert.strictEqual(submitted, 1);
+    });
+
+    for (const [tag, initial, edit, saved] of [['v-input', 'server', 'a', 'A'], ['v-number', 10, 7, 42]]) {
+        it(`<${tag}> 程序赋值静默，同值回写保留提交，确认后回填不重复提交`, () => {
+            require('../dist/index.js');
+            const host = document.createElement(tag);
+            host.value = saved;
+            document.body.appendChild(host);
+            assert.strictEqual(host.value, saved);
+            const inner = host.shadowRoot.querySelector('[part="input"]');
+            const events = [];
+            host.addEventListener('input', e => {
+                events.push(['input', e.detail.value]);
+                host.value = e.detail.value;
+            });
+            host.addEventListener('change', e => {
+                events.push(['change', e.detail.value]);
+                host.value = saved;
+            });
+            const enter = () => inner.dispatchEvent(new env.MockEvent('keydown', { key: 'Enter' }));
+            host.focus();
+            host.value = initial;
+            host.blur();
+            host.focus();
+            host.value = saved;
+            enter();
+            assert.deepStrictEqual(events, []);
+
+            inner.value = String(edit);
+            inner.dispatchEvent(new env.MockEvent('input', { bubbles: true }));
+            host.setAttribute('invalid', '');
+            assert.deepStrictEqual(events, [['input', edit]]);
+            enter();
+            enter();
+            host.blur();
+            assert.strictEqual(host.value, saved);
+            assert.deepStrictEqual(events, [['input', edit], ['change', edit]]);
+        });
+    }
+
+    it('<v-number> 同值属性回写保留待提交编辑', () => {
+        require('../dist/number/index.js');
+        const host = document.createElement('v-number');
+        document.body.appendChild(host);
+        const input = host.shadowRoot.querySelector('[part="input"]');
+        const changes = [];
+        host.addEventListener('input', e => host.setAttribute('value', String(e.detail.value)));
+        host.addEventListener('change', e => changes.push(e.detail.value));
+        host.focus();
+        input.value = '7';
+        input.dispatchEvent(new env.MockEvent('input'));
+        input.dispatchEvent(new env.MockEvent('keydown', { key: 'Enter' }));
+        host.blur();
+        assert.deepStrictEqual(changes, [7]);
+    });
+
+    it('<v-number> 拖动时程序回填不在松开或失焦时提交', () => {
+        require('../dist/number/index.js');
+        const host = document.createElement('v-number');
+        host.setAttribute('scrub', '');
+        document.body.appendChild(host);
+        const events = [];
+        for (const type of ['input', 'change']) host.addEventListener(type, e => events.push([type, e.detail.value]));
+        host.focus();
+        host.shadowRoot.querySelector('[part="prefix"]').dispatchEvent(new env.MockEvent('pointerdown'));
+        document.dispatchEvent(new env.MockEvent('pointermove', { clientX: 4 }));
+        host.value = 42;
+        document.dispatchEvent(new env.MockEvent('pointerup'));
+        host.blur();
+        assert.deepStrictEqual(events, [['input', 1]]);
     });
 
     it('4. <v-input> 受控/非受控值同步、[filled]/[empty]/[focused] 状态反射与一键清空', () => {
@@ -759,6 +851,32 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         document.dispatchEvent(new env.MockEvent('pointerup', { clientX: 116 }));
         assert.strictEqual($num.hasAttribute('scrubbing'), false);
         assert.deepStrictEqual(changes, [18]);
+    });
+
+    it('IME, legacy 229 and repeated activation never toggle or commit', () => {
+        require('../dist/index.js');
+        for (const tag of ['v-number', 'v-checkbox', 'v-switch']) {
+            const field = document.createElement(tag);
+            document.body.appendChild(field);
+            let count = 0;
+            field.addEventListener('change', () => count++);
+            const input = tag === 'v-number' ? field.shadowRoot.querySelector('[part="input"]') : field;
+            const key = tag === 'v-checkbox' ? ' ' : 'Enter';
+            const send = extra => input.dispatchEvent(Object.assign(new env.MockEvent('keydown', { key }), extra));
+            if (field !== input) {
+                field.focus();
+                input.value = '12';
+                input.dispatchEvent(new env.MockEvent('input'));
+            }
+            send({ isComposing: true });
+            send({ keyCode: 229 });
+            if (field !== input) send({ key: 'ArrowUp', isComposing: true });
+            else send({ repeat: true });
+            assert.strictEqual(count, 0);
+            send({});
+            send({ repeat: true });
+            assert.strictEqual(count, 1);
+        }
     });
 
     it('6. <v-checkbox> 半选 (indeterminate) 切换与 <v-switch> 键盘无障碍切换', () => {

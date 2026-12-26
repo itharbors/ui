@@ -1256,7 +1256,8 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                     await new Promise(requestAnimationFrame);
                     const events = [];
                     for (const name of ['input', 'change']) field.addEventListener(name, e => events.push([name, e.detail.value]));
-                    pointer(field.shadowRoot.querySelector('i'), 'pointerdown', 0);
+                    field.focus();
+                    pointer(field.shadowRoot.querySelector('[part=prefix]'), 'pointerdown', 0);
                     pointer(document, 'pointermove', 4);
                     if (mode === 'other') {
                         pointer(document, 'pointermove', 24, 2);
@@ -1276,6 +1277,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                     const active = field.hasAttribute('scrubbing');
                     pointer(document, 'pointermove', 8);
                     pointer(document, 'pointerup', 8);
+                    field.blur();
                     results[mode] = { active, value: field.value, events };
                     field.remove();
                 }
@@ -1400,7 +1402,19 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         });
     });
 
-    const { reactControls, mobileControls } = require('./p1-browser');
+    it('Independent tree actions, external split width and textarea drafts', () => require('./compositions-browser')(context));
+    it('Search refresh, IME, selection, clear and focus fallback', () => require('./layers-browser').search(context));
+    it('Nested dialogs, selections and popups close one layer with veto', () => require('./layers-browser').layers(context));
+    it('Touch menu delegates one action and retains synchronous default hiding', () => require('./integration-browser').touchMenu(browser));
+    it('React delegated menu action precedes dismissal, including lazy items', () => require('./integration-browser').delegatedMenu(context));
+    it('Optional popup exit respects veto, nested focus, reopen, reduced motion and disposal', () => require('./integration-browser').popupExit(context));
+    it('Select uses the trigger border box inside a narrow dialog', () => require('./integration-browser').selectAnchor(context));
+    it('React tab order, native keyboard and delegated pointer and context events', () => require('./integration-browser').button(context));
+    it('Toggle labels activate once with a mouse and Space', () => require('./toggle-labels-browser')(browser, false));
+    it('Toggle labels activate once with touch and Space', () => require('./toggle-labels-browser')(browser, true));
+    it('Associated fields, labels, keyboard submission, reset and validity', () => require('./forms-browser').forms(context));
+    const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
+    it('v-input and v-number commit user edits once and ignore programmatic updates', () => fieldCommits(context));
     it('9. React 19 controlled values, refs, keyboard and form cancellation', () => reactControls(context));
     it('10. Touch dialog, textarea autosize and simulated keyboard viewport', () => mobileControls(browser, baseUrl));
 

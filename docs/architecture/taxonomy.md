@@ -94,7 +94,7 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. 排版与展示** | `<v-text>` | **否**（`Non-Focusable`） | 无键盘响应 | `[disabled]` 仅做视觉弱化（透明度降低），无交互拦截 | `[disabled]`、`[truncate]`、`[code]` | 不派发交互事件 | 语义内联文本（无冗余 role） |
 | **2. 布局与容器** | `<v-panel>`<br>`<v-divider>` | **否**（`Non-Focusable`） | 无键盘响应（透传给内部子元素） | 无 `disabled` 概念 | `[bordered]`、`[dashed]`、`[empty]` | 不派发交互事件 | `<v-divider>` 为 `role="separator"` + `aria-orientation` |
-| **3. 动作触发** | `<v-button>` | **能**（`Host-Focusable`，`tabindex="0"`） | `Enter` / `Space` 触发点击并激活 `[active]` 态 | `[disabled]` 或 `[loading]` 时移出焦点流，**硬拦截** `click` 与表单提交 | `[focused]`、`[active]`、`[disabled]`、`[loading]` | 原生 `click`（受禁用/加载态守卫） | `role="button"`、`aria-disabled`、`aria-busy` |
+| **3. 动作触发** | `<v-button>` | **能**（`Host-Focusable`，默认 `tabindex="0"`，显式 -1 允许脚本聚焦并跳过 Tab） | `Enter` / `Space` 触发点击并激活 `[active]` 态 | `[disabled]` 或 `[loading]` 时移出焦点流，**硬拦截** `click` 与表单提交 | `[focused]`、`[active]`、`[disabled]`、`[loading]` | 原生 `click`（受禁用/加载态守卫） | `role="button"`、`aria-disabled`、`aria-busy` |
 | **4A. 文本/数值录入** | `<v-input>`<br>`<v-number>` | **能**（`Delegated-Focus`，聚焦内部 `<input>`） | 字符输入；`<v-number>` 支持 `↑/↓` 步进、`Enter` 提交变更 | `[disabled]` 禁焦禁改；`[readonly]` **允许聚焦与复制文本**，但禁止修改值与步进 | `[focused]`、`[disabled]`、`[readonly]`、`[invalid]`、`input` 的 `[filled]`/`[empty]`、`number` 的 `[scrubbing]` | 实时变更派发 `input`；确认变更派发 `change`；`v-input` 清空派发 `clear` | 原生 `<input>`。数值框使用 `inputmode="decimal"`，未声明 `spinbutton` |
 | **4B. 布尔/选择录入** | `<v-checkbox>`<br>`<v-switch>`<br>`<v-select>` | **能**（`Host-Focusable` / 触发器聚焦） | `Space` 切换勾选；`<v-select>` 支持 `↑/↓` 选值、`Enter` 确认、`Esc` 收起 | `[disabled]` 禁焦禁改，无法展开下拉层 | `[focused]`、`[disabled]`、`[checked]`、`[indeterminate]`、`[open]`、`[invalid]` | 用户操作改变值时派发 `change`（编程式赋值不误触 `change`） | `checkbox` / `switch` / `combobox` + `listbox` |
 | **5. 浮层与定位** | `<v-popup>` | **否**（`Non-Focusable`，焦点留在锚点或浮层内容） | 由消费方（如 `<v-select>`）处理 `Esc` 关闭 | 受 `open` 属性开关控制 | 宿主 `[open]`，内部 `popup` 部件的 `data-placement` | 纯定位底座不主动冒泡业务事件 | 透传消费方浮层语义 |
@@ -118,3 +118,7 @@ flowchart TD
      2. **一句话职责与行为说明**：说明该元素提供什么结构骨架、封装了哪些键盘/指针/定位能力。
      3. **实时可操作展示区（Live Interactive Demo）**：直接渲染真实可交互的组件实例（覆盖常规态、变体属性、禁用/只读/错误等状态，方便直接用鼠标和 `Tab`/方向键测试焦点表现）。
      4. **样式解剖速查（Anatomy & Contract）**：列出该元素开放的 `part` 名称、核心属性及对外事件。
+
+### 表单焦点补充
+
+关联的 label 激活时，v-input、v-number、v-select 聚焦内部 input 或 trigger，宿主不增加 Tab 停靠点。v-checkbox 和 v-switch 聚焦宿主并切换一次，Space 重复键不再次切换。组合输入及兼容键码 229 不激活控件或提交表单。fieldset 的有效禁用与显式 disabled 均阻止交互，解除父级禁用后保留自身 disabled。可选组合见[字段关联与提交](../components/primitives.md#字段关联与提交)。

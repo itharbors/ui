@@ -76,6 +76,23 @@ const exec = async function () {
     mkdirSync(BUNDLE_DIR, { recursive: true });
     writeFileSync(join(BUNDLE_DIR, 'ui-core.esm.js'), minBuf);
 
+    // Keep the optional form entry separate from the base class and share its singleton.
+    const form = await esbuild.build({
+        entryPoints: [join(PKG_ROOT, 'source/form.ts')],
+        bundle: true, minify: true, target: 'es2022', format: 'esm', write: false,
+        plugins: [{
+            name: 'form-core',
+            setup(build) {
+                build.onResolve({ filter: /^\.\/index$/ }, () => ({ path: './ui-core.esm.js', external: true }));
+            },
+        }],
+    });
+    const formBytes = form.outputFiles[0].contents;
+    const formSize = gzipSync(formBytes, { level: 9 }).length;
+    console.log(`  [size] @itharbors/ui-core/form: ${formSize}B gzip (budget <= 1.50 KB)`);
+    if (formSize > 1536) throw new Error('Form entry exceeded 1.50 KB gzip');
+    writeFileSync(join(BUNDLE_DIR, 'form.esm.js'), formBytes);
+
     // 从单源 THEME_CSS 生成压缩静态 theme.css（供 SSR / 静态页面 <head> 直引防 FOUC，零运行时 JS 体积增量）
     const { THEME_CSS } = require(join(PKG_ROOT, 'dist/theme.js'));
     const themeCssRes = await esbuild.transform(THEME_CSS, {

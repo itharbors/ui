@@ -178,19 +178,46 @@ tree.setTreeData([{ id: '1', name: 'Root' }]);
 const graph = document.querySelector('v-graph')!;
 graph.fitView(32);
 
+const action: React.JSX.IntrinsicElements['v-button'] = {
+    onkeydown: e => {
+        e.currentTarget.loading = e.isComposing;
+        // @ts-expect-error Native keyboard events do not have a React wrapper
+        e.nativeEvent;
+    },
+    onkeyup: e => e.code,
+    onPointerDown: e => e.currentTarget.setPointerCapture(e.pointerId),
+    onPointerUpCapture: e => e.nativeEvent.pointerType,
+    onContextMenu: e => { e.preventDefault(); e.nativeEvent.clientX; },
+};
+const field: React.JSX.IntrinsicElements['v-input'] = {
+    ref: instance => instance?.select(),
+    oninput: e => e.detail.value.trim(),
+    onInput: e => e.nativeEvent.detail.value.trim(),
+    onChange: e => {
+        // @ts-expect-error React synthetic events do not carry the custom payload directly
+        e.detail.value;
+        e.nativeEvent.detail.value.trim();
+    },
+};
+const select: React.JSX.IntrinsicElements['v-select'] = {
+    'onopen-changed': e => e.detail.open,
+    onclear: e => e.detail,
+    onChange: e => e.nativeEvent.detail.option,
+};
+
 export const SampleView = () => (
     <v-panel title="Inspector" bordered padding="sm">
         <v-text type="primary" weight="bold" code>Token</v-text>
         <v-divider dashed />
         <v-button variant="solid" color="primary" onClick={(e) => e.preventDefault()}>Apply</v-button>
-        <v-input value="hello" clearable onInput={(e) => e.detail.value.toUpperCase()} />
-        <v-number value={12} min={0} max={100} scrub onChange={(e) => { const v: number | null = e.detail.value; void v; }} />
-        <v-checkbox checked indeterminate onChange={(e) => { const c: boolean = e.detail.checked; void c; }} />
-        <v-switch checked onChange={(e) => { const c: boolean = e.detail.checked; void c; }} />
+        <v-input value="hello" clearable onInput={(e) => e.nativeEvent.detail.value.toUpperCase()} />
+        <v-number value={12} min={0} max={100} scrub onChange={(e) => { const v: number | null = e.nativeEvent.detail.value; void v; }} />
+        <v-checkbox checked indeterminate onChange={(e) => { const c: boolean = e.nativeEvent.detail.checked; void c; }} />
+        <v-switch checked onChange={(e) => { const c: boolean = e.nativeEvent.detail.checked; void c; }} />
         <v-popup open placement="bottom-start" flip shift />
-        <v-select options={[{ value: 'a', label: 'Alpha' }]} onChange={(e) => { const opt = e.detail.option; void opt; }} />
-        <v-tree selection-mode="multiple" draggable-items onItemDrop={(e) => e.detail.position} />
-        <v-graph type="flow-chart" auto-delete onNodeConnected={(e) => e.detail.line.input.node} />
+        <v-select options={[{ value: 'a', label: 'Alpha' }]} onChange={(e) => { const opt = e.nativeEvent.detail.option; void opt; }} />
+        <v-tree onfold-changed={e => e.detail.fold} onselection-changed={e => e.detail.selectedIds} selection-mode="multiple" draggable-items onitem-drop={(e) => e.detail.position} />
+        <v-graph type="flow-chart" auto-delete onnode-connected={(e) => e.detail.line.input.node} />
     </v-panel>
 );
 `;

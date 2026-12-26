@@ -9,7 +9,11 @@
 
 ## React 与移动端验证范围
 
+[增量交互用例](../../test/integration-browser.js)覆盖负 tabIndex、禁用 fieldset 与加载切换。JSX 小写 `onkeydown`、`onkeyup` 直接收到原生 KeyboardEvent，可用 isComposing 和 currentTarget。React 19 通过 `onPointerDown`、`onPointerUp`、`onContextMenu` 等处理合成事件，currentTarget 是绑定元素，底层事件在 nativeEvent。键盘与委托监听可以同时存在，同一动作只选择一条监听路径。
+
 [React 与移动端用例](../../test/p1-browser.js)通过开发依赖运行。注册元素后再渲染，使用 ref 调用 focus()，将对象数组直接交给 options 属性，自定义事件通过小写 oninput、onchange 读取 detail.value。表单取消用 onClick 中的 preventDefault()。测试包含 StrictMode 挂载、受控值更新和卸载。
+
+在 React 19.3.1 中，原生 `addEventListener` 和 JSX 小写 `oninput`、`onchange` 直接收到宿主派发的 `CustomEvent`。驼峰 `onInput`、`onChange` 收到 React 合成事件，载荷在 `event.nativeEvent.detail`。`React.JSX` 的输入和提交回调按此区分，框架无关的 `JSX` 保留原有事件类型。连字符事件名必须原样保留，例如 `onitem-drop`、`onnode-connected`。不生效的驼峰别名仅为兼容旧声明保留，已标记弃用。建议按事件名使用小写绑定或在宿主上直接监听，同一业务回调只绑定一次。清空和展开状态使用 `onclear`、`onopen-changed`。
 
 浏览器测试使用 Chromium 触摸模拟和合成 visualViewport 变化。真实设备的键盘、缩放和浏览器焦点策略需另行验证。
 

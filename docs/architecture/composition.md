@@ -107,3 +107,57 @@ itharbors-ui blueprint tab-panels textarea-field textarea-field --layout grid --
 CLI 返回的 code 是单个 HTML 文档。MCP 的 ui_get_blueprint 接受首个 id 和有序的 additionalIds 数组，以及 layout 和 density。布局默认 stack，也可选 grid。只有 Composition 类别支持拼装，整页编辑器保留自己的启动逻辑。CLI 单个 ID 不指定布局时保持原契约。MCP 省略 layout 和 additionalIds 才返回单条蓝图，空数组也会触发拼装。详见 [CLI 与 MCP](../tooling/cli-mcp.md)。
 
 拼装器只读取仓库生成的模板。不同实例使用独立的 ID、标签关联、ARIA 引用和表单字段名，拼装器对相同的绑定脚本文本去重。新增组合须使用双引号属性（当前为 `id`、`name`、`for`、`aria-controls`、`aria-labelledby`、`aria-describedby` 中的标识符加实例前缀），样式以 .ui-recipe 为根，交互在实例根内查询。不得依赖固定 ID 选择器或跨实例 DOM。独立页面使用同一份 import map，预览路由卸载时清理所有行为。
+
+## 搜索、字段与分层关闭
+
+筛选和结果导航由调用方提供。单一固定值用 v-select。输入后检索一组命令时，组合 v-input 或原生 input 与普通结果容器。无需增加第二种选择元素或依赖渲染框架。
+
+```js
+import { bindSearch } from '@itharbors/ui-primitives/behaviors/search';
+
+const search = bindSearch(field, results, {
+    trigger,
+    fallbackFocus,
+    onQuery: value => filterResults(value),
+    onSelect: (id, row) => activateResult(id, row),
+    onOpenChange: (open, reason) => observeSearch(open, reason),
+});
+search.open();
+// 应用更新候选后可立即调用 search.refresh()，卸载时调用 search.dispose()
+```
+
+- 每行用唯一、非空字符串 `data-value` 标识，内容由应用渲染，行本身不需要是按钮。禁用用 disabled 或 aria-disabled="true"。列表更新、隐藏、重排和禁用变更自动刷新。按 ID 保留活动行，无匹配时定位第一个可用项。用 `[data-active]` 设置高亮。行为维护 combobox/listbox/option 语义，跨 Shadow DOM 的活动项与受控列表依赖浏览器的 ARIA 元素引用支持。
+- open() 聚焦输入，input 调用 onQuery，程序赋值不会自动过滤。上下键循环并滚动到活动行。Enter 只选择一次，空列表不提交表单。组字期间键盘留给输入法。点击或 Enter 先关闭后通知 onSelect，允许新页面接管焦点。Esc 和 close() 回到触发器，触发器已卸载则用 fallbackFocus。Tab 和外点不抢焦点。onOpenChange 原因包括 api、trigger、input、keyboard、tab、escape、select、outside 和 disabled。
+- 标签、错误说明、原生表单的键盘提交见[字段关联与提交](../components/primitives.md#字段关联与提交)。表单保存只绑定 submit。搜索拦截的 Enter 不再提交。
+- bindDialog 与 bindPopup 共同支持 `beforeClose(reason)`、`onOpenChange(open, reason)` 和 fallbackFocus。由控制器 open()/close() 管理开合，close() 返回是否允许关闭。同步返回 false 可拒绝关闭，应用可在异步确认完成后解除拒关条件并再次调用 close()。面向弹窗的表单应在 submit 中 preventDefault，再走控制器，直接调用原生 dialog.close()、method="dialog" 或直接写 popup.open 会绕过关闭策略。销毁时调用 dispose()，bindPopup 原来的可调用清理函数仍然有效。
+- 模态范围由 showModal() 保证。将子弹层放在所属 dialog 内。Esc 和外点按打开次序只退出最上层，程序触发多层关闭时从子层开始清理。应用不要在捕获阶段抢先执行全局取消。浏览器历史、目标权限、忙碌状态和保存策略由应用持有。菜单在窄屏使用可滚动内容，图标按钮提供可访问名称。禁止用禁用外观代替真正的 disabled。
+
+### 菜单委托与可选退出过渡
+
+`bindPopup` 管理宿主和一个直接内容容器，触发器使用 `slot="anchor"`。直接写 `v-popup.open = false` 仍立即隐藏。需要展示退出效果时用控制器驱动开合，保持内容挂载到退出完成。样式由应用提供，过渡时长与 `exitDuration`（毫秒）一致。
+
+```js
+import { bindPopup } from '@itharbors/ui-primitives/behaviors/popup';
+const menu = bindPopup(popup, 'menu', {
+    exitDuration: 140,
+    deferDismiss: true,
+    beforeClose: () => !busy,
+    onOpenChange: (open, reason) => updateState(open, reason),
+    onAfterClose: () => removeItems(),
+});
+// 若打开时尚无菜单项，在渲染出菜单项后调用 menu.refresh()
+// 组件卸载前调用 menu.dispose()，原有 menu() 也可清理
+```
+
+```css
+v-popup::part(popup) { transition: opacity 140ms ease-out; }
+v-popup[data-exiting]::part(popup) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+    v-popup::part(popup) { transition: none; }
+}
+```
+
+- 直接调用 open() 的原因是 api。方向键打开为 keyboard，ArrowUp 聚焦末项，ArrowDown 和子菜单 ArrowRight 聚焦首项。触发器 click（含 Enter 或 Space 激活）为 trigger。触发器和内容容器先挂载，允许在 onOpenChange 同步渲染选项。refresh() 只补做尚未完成的初始定位，跳过禁用项。
+- 直接监听菜单项 click 时默认在原生冒泡阶段处理关闭。使用委托并可能同步卸载时设置 deferDismiss 为 true，行为在下一任务处理 dismiss。委托监听器可用 preventDefault() 取消该次自动关闭。原始 click 只处理一次，不额外合成动作。退出延迟与委托时序独立。
+- beforeClose 同步返回 false 时保留当前层和子层，不触发退出、关闭通知或主动还焦。通过后即时移出交互栈、更新 aria-expanded、按现有规则还焦并通知 onOpenChange(false, reason)。配置正数时长后，退出期间 popup.open 暂为 true，宿主有 data-exiting，内容容器 inert。不要把逻辑状态反写给 open 属性。延迟结束隐藏后调用 onAfterClose(reason)。不配置、时长为零或减少动态效果时立即完成。退出中启用减少动态效果也会提前完成。
+- 退出期间 open() 会撤销旧定时器和完成通知，恢复内容原始 inert 状态。父级关闭时先完成子层隐藏，避免残留在顶层。dispose() 立即清理且不发业务通知。原生 dialog 仍由 bindDialog 控制，子菜单 Esc 仅关闭菜单。若原生对话框先关闭，其内部弹层强制收起。dialog 自身需要退出动画时，调用方应在允许关闭后、执行控制器 close() 或卸载前完成，原生 close 事件之后无法播放仍处于模态的动画。

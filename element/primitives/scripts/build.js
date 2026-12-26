@@ -215,6 +215,22 @@ const exec = async function () {
     const totalErr = await measureAndBuildEntry('source/index.ts', 'ui-primitives.esm.js', TOTAL_PRIMITIVES_BUDGET_KB);
     if (totalErr) errors.push(totalErr);
 
+    // Account for the optional shared form layer in the original full-library ceiling too.
+    const withForms = await esbuild.build({
+        entryPoints: [join(PKG_ROOT, 'source/index.ts')],
+        bundle: true, minify: true, target: 'es2022', format: 'esm', write: false,
+        plugins: [inlineTemplateMinifyPlugin, {
+            name: 'base-only-external',
+            setup(build) {
+                build.onResolve({ filter: /^(@itharbors\/ui-core|\.\/ui-core\.esm\.js)$/ },
+                    () => ({ path: '@itharbors/ui-core', external: true }));
+            },
+        }],
+    });
+    const combined = gzipSync(withForms.outputFiles[0].contents, { level: 9 }).length;
+    console.log(`  [size] primitives including form layer: ${combined}B gzip (budget <= ${TOTAL_PRIMITIVES_BUDGET_KB} KB)`);
+    if (combined > TOTAL_PRIMITIVES_BUDGET_KB * 1024) errors.push('Primitives with form layer exceeded total budget');
+
     await buildPureEsmArtifacts();
 
     if (errors.length > 0) {

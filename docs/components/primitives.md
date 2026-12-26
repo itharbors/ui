@@ -42,14 +42,16 @@ element/primitives/source/
 
 ## 独立行为模块
 
-[包导出表](../../element/primitives/package.json)另提供五个 `@itharbors/ui-primitives/behaviors/<name>` 子路径，分别指向 [behaviors/](../../element/primitives/behaviors) 中的 `.mjs` 与 `.d.mts`。这些模块仅提供 ESM 导入和类型，独立于主入口和 `./pure`，不注册标签。
+[包导出表](../../element/primitives/package.json)另提供七个 `@itharbors/ui-primitives/behaviors/<name>` 子路径，分别指向 [behaviors/](../../element/primitives/behaviors) 中的 `.mjs` 与 `.d.mts`。这些模块仅提供 ESM 导入和类型，独立于主入口和 `./pure`，不注册标签。
 
 | 子路径尾段 | 导出 | 释放与刷新 |
 | --- | --- | --- |
 | `controls` | `bindRovingFocus`、`bindToggle` | 前者返回 `refresh / dispose`，后者返回清理函数 |
 | `textarea` | `bindTextarea` | `refresh / dispose` |
 | `dialog` | `bindDialog` | `open / close / dispose` |
-| `popup` | `bindPopup` | 返回清理函数 |
+| `popup` | `bindPopup` | 可调用清理函数，另有 `open / close / refresh / dispose` |
+| `form` | `bindField`、`bindForm` | 前者有 `refresh / dispose`，后者有 `dispose` |
+| `search` | `bindSearch` | `open / close / refresh / dispose` |
 | `split` | `bindSplit` | 返回清理函数 |
 
 示例与焦点边界见[组合规范](../architecture/composition.md#行为模块)。`./jsx` 提供类型，`./custom-elements.json` 提供标签契约。
@@ -62,14 +64,14 @@ element/primitives/source/
 | `./panel` | `<v-panel>` | 容器原语 | `<= 0.8 KB` | `0.77 KB` | `header / body / footer` 三段式通用框体与边框/内边距骨架 |
 | `./divider` | `<v-divider>` | 布局原语 | `<= 0.8 KB` | `0.69 KB` | 水平/垂直分割线与嵌字分割线 |
 | `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.50 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
-| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.49 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
+| `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.41 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
 | `./number` | `<v-number>` | 录入原语 | `<= 2.0 KB` | `2.00 KB` | 数值解析、`min/max/step/precision` 约束、上下键/按钮步进与横向拖拽微调（Scrub） |
-| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `1.10 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
-| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.99 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
+| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `0.99 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
+| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.87 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.70 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.48 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.54 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `12.01 KB gzip`）。
 
 ---
 
@@ -113,9 +115,12 @@ element/primitives/source/
 - **状态反射**：`[disabled]`、`[loading]`、`[focused]`、`[active]`
 - **Parts**：`base`、`prefix`、`label`、`suffix`、`spinner`
 - **Slots**：`prefix`、默认 `<slot>`、`suffix`
-- **交互规范**：默认 `tabindex="0"`，`role="button"`；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。
+- **交互规范**：默认 `tabindex="0"`，`role="button"`。显式 tabindex（含 -1）优先。禁用、禁用 fieldset 或加载期间强制 -1，全部解除后恢复调用方最新值。移除显式值恢复默认 0；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。粗指针环境由按钮宿主接收触摸命中，base 和普通插槽内容仅供展示。将点击、指针监听和悬停状态绑定到宿主，不在按钮内嵌其他交互控件。
 
 ### 3.5 `<v-input>` —— 单行文本输入框
+
+`<v-input>` 和 `<v-number>` 都在编辑时派发 `input`，按 Enter 或失焦时仅为尚未提交的值变化派发一次 `change`。聚焦期间通过属性或 JS 写入不同的值会替换待提交内容，之后按 Enter 或失焦也不会为这次写入派发事件。受控应用在 `input` 中原样回写当前值，仍可正常提交。若在 `change` 中格式化并回填，失焦不会再次提交。详见 [React 绑定验证](../guides/verification.md#react-与移动端验证范围)。
+
 - **Observed Attributes & Properties**：
   - `value`: `string`（同时提供 JS getter/setter `$input.value` 与 Attribute 初始值）
   - `placeholder`、`name`、`maxlength`、`autocomplete`、`aria-label`
@@ -137,7 +142,7 @@ element/primitives/source/
   - `placeholder`、`min`、`max`、`step`（有限正数，缺省或无效时取 `1`）、`precision`（小数位数，接受 `0` 到 `100` 的整数）
   - `disabled`、`readonly`、`invalid`、`controls`（默认显示步进按钮，`controls="false"`、禁用或只读时隐藏）、`scrub`（布尔属性：开启后按住 `prefix` 插槽区域左右拖拽可连续微调数值，兼顾通用表单与参数面板）
 - **数值范围与精度**　未设置有效 `precision` 时，按 `step` 的十进制小数位数取整，包括科学计数法。默认步长下 `1.6` 取 `2`，步长 `1.2e-7` 对应 8 位小数。有效上下限优先于精度。原值达到边界或舍入后越界时保留准确的边界值，例如 `max="0.95" precision="0"` 时输入 `0.94` 得到 `0.95`。
-- **拖动与取消**　仅发起拖动的指针可更新数值。移动时值改变会派发 `input`，正常松开时若值有变化再派发 `change`。切换为只读或禁用、移除 `scrub`、卸载组件、收到 `pointercancel` 或丢失指针捕获都会结束拖动，保留最后有效值，取消时不派发 `change`。
+- **拖动与取消**　仅发起拖动的指针可更新数值。移动时值改变会派发 `input`，正常松开时若值有变化再派发 `change`。切换为只读或禁用、移除 `scrub`、卸载组件、收到 `pointercancel` 或丢失指针捕获都会结束拖动，保留最后有效值，取消时不派发 `change`，随后失焦也不补发。
 - **状态反射**：`[disabled]`、`[readonly]`、`[focused]`、`[invalid]`、`[scrubbing]`
 - **公共方法**：`stepUp()`、`stepDown()`、`focus()`、`blur()`
 - **Parts**：`base`、`prefix`、`input`、`stepper`、`step-up`、`step-down`、`suffix`
@@ -156,6 +161,17 @@ element/primitives/source/
 - **Slots**：默认 `<slot>`（右侧说明标签文本）
 - **无障碍与键盘**：分别声明 `role="checkbox"` / `role="switch"` 与 `aria-checked`；聚焦按 `Space`（`<v-switch>` 额外支持 `Enter`）切换并派发 `change`（`{ checked: boolean }`）。
 
+支持包裹式标签、同级显式关联和默认插槽文本。每次直接点按控件、点按文字或聚焦后按 Space 只切换一次。应用监听控件的 `change`，读取 `event.detail.checked`。受控回写 `checked` 不再派发事件。不要在标签上再绑定切换逻辑。
+
+```html
+<label><v-checkbox name="grid"></v-checkbox> 显示网格</label>
+<v-switch id="snap" name="snap"></v-switch>
+<label for="snap">吸附到网格</label>
+<v-checkbox name="guides">显示参考线</v-checkbox>
+```
+
+动态列表可用同级的 `label[for]` 与唯一的 `id`，两种控件均适用。嵌套时，若祖先标签的 `control` 正是当前控件，控件处理点击后会取消这次点击的默认转发，避免浏览器再次激活它。点击仍正常冒泡，祖先监听器可见 `defaultPrevented`。点击标签文字时由浏览器将激活转给控件。默认插槽用于说明文本，不嵌套其他交互控件。
+
 ### 3.8 `<v-popup>` —— 零依赖浮层定位底座
 移动端有 visualViewport 时按可视范围和偏移定位，监听缩放、滚动与软键盘引发的可视区域变化。
 专为下拉框、菜单、气泡提示设计的纯定位骨架（无默认装饰框，视觉框交由消费方或上层定义）：
@@ -173,11 +189,11 @@ element/primitives/source/
 - **层级逃逸（Top Layer）**：
   - 在支持原生 Popover API（`HTMLElement.prototype.showPopover`）的现代浏览器中，浮层容器采用 `popover="manual"` + `position: fixed` 升入浏览器 Top Layer，**彻底免疫任何祖先容器的 `overflow: hidden` 或 `z-index` 层叠上下文限制**；不支持的环境自动降级为 `position: fixed; z-index: 9999`。
 - **自动跟随**：在 `open === true` 期间，监听窗口滚动（捕获阶段）、窗口缩放、`visualViewport` 的滚动与缩放。DOM 锚点另由 `ResizeObserver` 监听尺寸，关闭或卸载时解除监听。
-- **Parts**：`anchor`、`popup`
+- **Parts**：`anchor`、`popup`。可选退出阶段由 [bindPopup 行为](../architecture/composition.md#菜单委托与可选退出过渡) 提供。
 - **Slots**：`anchor`（触发锚点）、默认 `<slot>`（浮层内容）
 
 ### 3.9 `<v-select>` —— 下拉选择框骨架
-内部组合 `<v-popup sync-width="min" exportparts="popup">` 构建：
+内部组合 `<v-popup sync-width="min" exportparts="popup">`。锚点是 `::part(trigger)` 的边框盒，最小宽度跟随该盒，默认距离 4px，位置取整。给宿主设置内边距会让触发器小于外框。要让列表与可见字段对齐，把字段边框和内边距放在 trigger 上，避免覆盖 popup 的 min-width。
 - **Observed Attributes & Properties**：
   - `value`: `string`（JS `$select.value` 读写当前选中值）
   - `placeholder`、`disabled`、`clearable`、`invalid`、`open`
@@ -194,3 +210,25 @@ element/primitives/source/
 - **Parts**：`base`、`trigger`、`prefix`、`value`、`clear`、`arrow`、`popup`、`listbox`、`option`、`empty`
 - **Slots**：`prefix`、默认 `<slot>`（可选声明式 `<option>`）
 - **外部事件**：`change`（`{ value: string, option: SelectOption | null }`）、`open-changed`（`{ open: boolean }`）、`clear`（`{}`）。直接写 `value` 或 `open` 不派发用户事件。`clear()` 在未禁用时派发 `clear`，原值非空时再派发 `change`。
+
+## 字段关联与提交
+
+使用已有输入、选择和开关，配合原生 form、label 和可选的行为模块。无需额外表单容器。浏览器支持表单关联自定义元素时，五个字段都支持 name、form（外部表单 ID）、required、disabled 和禁用 fieldset。没有 ElementInternals 时仍可使用事件和属性，原生表单关联需由宿主补充。通过 form.checkValidity()、reportValidity() 和 FormData 访问校验和提交值。
+
+| 元素 | 提交与必填 | form.reset() 还原值 |
+| --- | --- | --- |
+| v-input | 字符串，沿用内部原生 input 的 validity | value 属性或空串 |
+| v-number | 归一化数值的字符串，null 缺省，0 有效 | value 属性或 null |
+| v-checkbox、v-switch | 勾选时提交 value（默认 on），未勾选缺省，required 检查勾选 | 首次挂载的 checked 和复选框 indeterminate |
+| v-select | 字符串，空串表示未选择，非空未知 ID 保留 | value 属性，或声明式 selected 选项，或空串 |
+
+重置和程序赋值不派发用户事件。编辑中转为禁用或只读时不补交未确认的变更。选择框使用唯一字符串 value，打开期间更新 options 时按值保留高亮。方向键会将活动项滚入视口，Esc 在选择框内消费。受控场景还须在表单 reset 时同步应用状态。禁用字段不提交，readonly 仅适用于文本与数值，可复制并参与提交。布尔控件忽略组字和长按重复键。数值输入允许空串，input 载荷已按 step 推断的精度或显式 precision 舍入并限制到 min/max，显示在提交时格式化。无效草稿不会产生新的数值，确认时恢复上次提交。需区分非法原串和合法空值时用 `<v-input inputmode="numeric" enterkeyhint="done">` 并自行验证。两种输入都支持 enterkeyhint 和 aria-label。invalid 属性只控制样式。
+
+```js
+import { bindForm, bindField } from '@itharbors/ui-primitives/behaviors/form';
+const entry = bindForm(form);
+const association = bindField(field, { label, description, error });
+// 在卸载时调用 association.dispose() 和 entry.dispose()
+```
+
+bindField 接收挂载后的字段和可见节点，为 label 建立 for 关联，把说明与非空且未隐藏的错误关联到实际焦点，错误区域默认 role=alert。动态更新文本或 hidden 自动刷新，也可调用 refresh()。业务错误由应用决定，不能替代提交校验。bindForm 只为关联的 v-input、v-number 加入 Enter 提交。组字、重复键和 preventDefault() 均跳过。有显式提交按钮时按 form.elements 顺序激活首个原生 submit 或 v-button[type=submit]，保留 click 取消与禁用语义。无此按钮时仅为单个输入请求提交。原生控件沿用浏览器默认提交。统一从 form 的 submit 处理保存，勿同时在 change 中保存同一次提交。
