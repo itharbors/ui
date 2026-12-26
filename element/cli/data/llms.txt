@@ -6,9 +6,9 @@
 ## 1. Packages & Measured Gzip Footprint
 
 - `@itharbors/ui-core`: `3.49 KB gzip` (budget <= 3.50 KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static `@itharbors/ui-core/theme.css` (SSR zero-FOUC).
-- `@itharbors/ui-primitives`: `8.65 KB gzip` all 10 primitives (budget <= 10.00 KB) — Subpath auto-register (`@itharbors/ui-primitives/<name>`) & 100% tree-shakeable pure classes (`@itharbors/ui-primitives/pure`).
-- `@itharbors/ui-tree`: `6.06 KB gzip` (budget <= 7.00 KB) — `<v-tree>`, `<v-tree-item>` virtualized tree view.
-- `@itharbors/ui-graph`: `15.24 KB gzip` (budget <= 16.50 KB) — `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>`, plus `flow-chart` (`15.67 KB`) & `class-diagram` (`16.42 KB`) presets.
+- `@itharbors/ui-primitives`: `8.70 KB gzip` all 10 primitives (budget <= 10.00 KB) — Subpath auto-register (`@itharbors/ui-primitives/<name>`) & 100% tree-shakeable pure classes (`@itharbors/ui-primitives/pure`).
+- `@itharbors/ui-tree`: `6.08 KB gzip` (budget <= 7.00 KB) — `<v-tree>`, `<v-tree-item>` virtualized tree view.
+- `@itharbors/ui-graph`: `15.31 KB gzip` (budget <= 16.50 KB) — `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>`, plus `flow-chart` (`15.74 KB`) & `class-diagram` (`16.49 KB`) presets.
 - `@itharbors/ui-themes`: `0.59 KB gzip` helper ESM (budget <= 1.50 KB) — Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, `ide.css`, and dynamic switcher `skins.css`).
 - `@itharbors/ui-cli` (`itharbors-ui`): Zero-dependency Agent-Ready CLI (`search`, `component`, `tokens`, `themes`, `blueprint`, `build`, `init`, `manifest`) & local `stdio` MCP Server (`itharbors-ui mcp`).
 
@@ -128,8 +128,8 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Methods**: `stepUp(): void`, `stepDown(): void`, `focus(): void`, `blur(): void`
 - **CSS `::part()`**: `base`, `prefix`, `input`, `suffix`, `stepper`, `step-up`, `step-down`
 - **Slots**: `prefix`, `suffix`
-- **Reflected Host States**: `[focused]`, `[scrubbing]`, `[disabled]`, `[readonly]`, `[invalid]`, `[scrub]`
-- **Events**: `input` -> `{ value: number | null; originalEvent?: Event }`; `change` -> `{ value: number | null; originalEvent?: Event }`
+- **Reflected Host States**: `[scrubbing]`, `[focused]`, `[disabled]`, `[readonly]`, `[invalid]`, `[scrub]`
+- **Events**: `change` -> `{ value: number | null; originalEvent?: Event }`; `input` -> `{ value: number | null; originalEvent?: Event }`
 
 ### `<v-checkbox>` (`CheckboxElement`)
 - **Package**: `@itharbors/ui-primitives` | **Category**: Form 4B | **Focus Model**: `Host-Focusable` | **Net Gzip**: `1.10 KB`
@@ -177,7 +177,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Events**: `clear` -> `{}`; `change` -> `{ value: string; option: SelectOption | null }`; `open-changed` -> `{ open: boolean }`
 
 ### `<v-tree>` (`TreeElement`)
-- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.06 KB`
+- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.08 KB`
 - **Import**: `import '@itharbors/ui-tree';`
 - **Summary**: 100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.
 - **Attributes**: `selection-mode` ('single' | 'multiple' | 'none' = 'single'), `draggable-items` (true | false = false), `line-height` (px = 24)
@@ -188,7 +188,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Events**: `selection-changed` -> `{ selectedIds: string[]; selectedItems: TreeItem<any>[] }`; `fold-changed` -> `{ id: string; item: TreeItem<any>; fold: boolean }`; `item-click` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-dblclick` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-contextmenu` -> `{ id: string; item: TreeItem<any>; renderData: TreeItemRenderData<any>; originalEvent: MouseEvent }`; `item-drop` -> `{ sourceIds: string[]; targetId: string; position: DropPosition; originalEvent: DragEvent }`
 
 ### `<v-tree-item>` (`TreeItemElement`)
-- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.06 KB`
+- **Package**: `@itharbors/ui-tree` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `6.08 KB`
 - **Import**: `import '@itharbors/ui-tree';`
 - **Summary**: Pooled virtualized row unit managed by <v-tree> or projected as a custom Light DOM row template.
 - **Attributes**: *(none — data driven via parent engine / DataManager)*
@@ -198,9 +198,9 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Events**: `change-fold` -> `{ elem: TreeItemElement; fold: boolean }`
 
 ### `<v-graph>` (`GraphElement`)
-- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.24 KB`
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.31 KB`
 - **Import**: `import '@itharbors/ui-graph';`
-- **Summary**: Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.
+- **Summary**: Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.
 - **Attributes**: `type` ('default' | 'flow-chart' | 'class-diagram' | string = 'default'), `auto-delete` (true | false = false)
 - **JS Properties**: `geometryCache: GeometryCache` (readonly)
 - **Methods**: `dispatch(eventName: string, options?: CustomEventInit<T>): boolean`, `isSpacePressed(): boolean`, `convertCoordinate(x: number, y: number): { x: number; y: number; }`, `generateNode(type?: string): NodeInfo`, `addNode(node: NodeInfo, id?: string): string`, `removeNode(id: string): NodeInfo | undefined`, `setNodeDetail(id: string, details: { [key: string]: any; }): void`, `getNodeDetail(id: string): { [key: string]: any; } | ""`, `getNode(id: string): NodeInfo | undefined`, `queryNodeElement(id: string): GraphNodeElement | null`, `generateLine(type?: string, details?: { [key: string]: any; }): LineInfo`, `addLine(line: LineInfo, id?: string): string | undefined`, `removeLine(id: string): LineInfo | undefined`, `setLineDetail(id: string, details: { [key: string]: any; }): void`, `getLineDetails(id: string): "" | { [key: string]: any; }`, `getLine(id: string): LineInfo | undefined`, `queryLineElement(id: string): SVGGElement | null`, `clear(): void`, `getSelectedNodeList(): SelectNodeInfo[]`, `getSelectedLineList(): SelectLineInfo[]`, `clearAllLineSelected(): void`, `clearAllBlockSelected(): void`, `startConnect(lineType: string, nodeUUID: string, paramName?: string, paramDirection?: "input" | "output", details?: { [key: string]: any; }, pointerEvent?: MouseEvent | PointerEvent): void`, `hasConnect(): boolean`, `stopConnect(): void`, `fitView(padding?: number): void`, `focusNode(id: string): boolean`, `exportGraph(): GraphInfo`, `importGraph(data: GraphInfo): void`
@@ -208,7 +208,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Events**: `node-unselected` -> `{ id: string; node: NodeInfo }` (bubbles: false); `node-removed` -> `{ id: string; node: NodeInfo }` (bubbles: false); `node-changed` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-unselected` -> `{ id: string; line: LineInfo }` (bubbles: false); `line-removed` -> `{ id: string; line: LineInfo }` (bubbles: false); `line-changed` -> `{ id: string; line: LineInfo }` (bubbles: false); `selection-changed` -> `{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }` (bubbles: false); `node-selected` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-selected` -> `{ id: string; line: LineInfo }` (bubbles: false); `node-connected` -> `{ line: LineInfo }` (bubbles: false); `node-added` -> `{ id: string; node: NodeInfo }` (bubbles: false); `line-added` -> `{ id: string; line: LineInfo }` (bubbles: false); `delete-requested` -> `{ nodes: SelectNodeInfo[]; lines: SelectLineInfo[] }` (bubbles: false, cancelable: true); `node-position-changed` -> `{ moveList: { id: string; source: { x: number; y: number; }; target: { x: number; y: number; }; }[] }` (bubbles: false)
 
 ### `<v-graph-node>` (`GraphNodeElement`)
-- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.24 KB`
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Composite-Roving-Focus` | **Net Gzip**: `15.31 KB`
 - **Import**: `import '@itharbors/ui-graph';`
 - **Summary**: Dynamic Shadow DOM node container rendered inside <v-graph>, sharing Constructable Stylesheets per (graphType, nodeType) template.
 - **Attributes**: `node-uuid` (UUID = '')
@@ -217,7 +217,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 - **Reflected Host States**: `[selected]`, `[moving]`
 
 ### `<v-graph-node-param>` (`GraphNodeParamElement`)
-- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Non-Focusable` | **Net Gzip**: `15.24 KB`
+- **Package**: `@itharbors/ui-graph` | **Category**: Composite & Engine | **Focus Model**: `Non-Focusable` | **Net Gzip**: `15.31 KB`
 - **Import**: `import '@itharbors/ui-graph';`
 - **Summary**: Declarative port anchor element inside <v-graph-node> templates defining connection name, flow direction, tangent role, and data type.
 - **Attributes**: `name` (string = ''), `direction` ('input' | 'output'), `role` ('up' | 'down' | 'left' | 'right' | 'all' = 'all'), `type` (string)
@@ -230,7 +230,7 @@ Prefer native semantics, existing elements, CSS and blueprints. Import bindPopup
 Combine Composition IDs in order, including repeats, with `itharbors-ui blueprint tab-panels textarea-field --layout grid --density compact --json` or ui_get_blueprint with additionalIds. Layout accepts stack or grid.
 
 ### `ide-workbench-shell` — Three-Column Web IDE Workbench (三栏 Web IDE 工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.17 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~37.26 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-divider>`, `<v-text>`, `<v-button>`, `<v-input>`, `<v-number>`, `<v-select>`, `<v-switch>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Full three-column visual IDE shell combining a left <v-tree> resource outline, a center <v-graph> node canvas with action toolbar, and a right <v-panel> property inspector synchronized via silent programmatic updates.
 - **Key Guardrails**: Bind all <v-graph> listeners (selection-changed, node-connected, node-position-changed, node-removed) directly on the <v-graph> host element because bubbles is false. Pass tree hierarchy via $tree.setTreeData(items) and graph topology via $graph.importGraph(snapshot) — never JSON.stringify objects into HTML attributes. Programmatic calls like $tree.setSelectedIds([id]) and $input.value = title update view state silently without re-firing user change events, preventing infinite sync loops. Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line).
@@ -242,7 +242,7 @@ Combine Composition IDs in order, including repeats, with `itharbors-ui blueprin
 - **Key Guardrails**: Enable horizontal drag-scrubbing on <v-number scrub> by projecting an axis label into <span slot="prefix">X</span>. Read numeric changes from e.detail.value (number | null) rather than parsing string attributes. Reflect validation errors cleanly by toggling $input.toggleAttribute("invalid", !isValid) — never pierce Shadow DOM to color internal <input> borders. Delegated-Focus elements (<v-input>, <v-number>) must never be given a manual host tabindex attribute so hardware Tab stops only once per field.
 
 ### `tree-graph-sync` — Bidirectional Outline Tree & Node Graph Sync (大纲树与节点画布双向联动工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~28.38 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~28.47 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-tree`, `@itharbors/ui-graph`
 - **Elements**: `<v-input>`, `<v-button>`, `<v-text>`, `<v-tree>`, `<v-graph>`
 - **Summary**: Synchronizes <v-tree selection-mode="multiple" draggable-items> filtering, controlled drag-reorder (item-drop), and multi-selection with <v-graph auto-delete> controlled wiring (node-connected), cascade deletion, and fitView() navigation.
 - **Key Guardrails**: Both <v-tree> item-drop and <v-graph> node-connected follow the Controlled Intent pattern: reorder external tree array and call $tree.setTreeData(nextTree), and validate/commit wires via $graph.addLine(e.detail.line). Attach <v-graph> listeners directly to the <v-graph> element (bubbles: false); never rely on event delegation from an outer wrapper. Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back.
@@ -254,7 +254,7 @@ Combine Composition IDs in order, including repeats, with `itharbors-ui blueprin
 - **Key Guardrails**: <v-popup> renders its overlay inside [part="popup"] with native popover="manual", escaping ancestor overflow:hidden and z-index stacking traps without portal hacks. Project the reference trigger into slot="anchor" (or assign $popup.anchorElement = targetEl for virtual/dynamic anchors) and call $popup.reposition() when anchor layout changes. Style the floating container externally via v-popup::part(popup) — never reach into shadowRoot.
 
 ### `schema-flow-builder` — Visual Flowchart / UML Modeler & JSON Serializer (可视化流程图 / 类图建模与 JSON 序列化工作台)
-- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~26.93 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
+- **Recommended Skin**: `ide` | **Combined Net Gzip**: `~27.00 KB` | **Packages**: `@itharbors/ui-core`, `@itharbors/ui-themes`, `@itharbors/ui-primitives`, `@itharbors/ui-graph`
 - **Elements**: `<v-panel>`, `<v-button>`, `<v-select>`, `<v-switch>`, `<v-text>`, `<v-graph>`
 - **Summary**: Domain diagramming & schema builder switching between flow-chart and class-diagram presets on <v-graph>, supporting dynamic node/edge editing, exportGraph() / importGraph() JSON round-trip serialization, and live setTheme() + setSkin() switching.
 - **Key Guardrails**: Render UML generic signatures (such as Map<string, Node>) safely via textContent inside node templates — never assign unescaped user strings to innerHTML. Use $graph.exportGraph() and $graph.importGraph(snapshot) for deterministic deep-cloned serialization (temporary preview connection lines are automatically excluded). Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false).

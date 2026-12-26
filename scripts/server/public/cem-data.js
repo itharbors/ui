@@ -13,33 +13,33 @@ export const CEM_PACKAGE_SIZES = {
     },
     "primitives": {
         "package": "@itharbors/ui-primitives",
-        "ownGzipKB": "8.65",
-        "ownMinKB": "33.33",
-        "standaloneGzipKB": "11.44",
+        "ownGzipKB": "8.70",
+        "ownMinKB": "32.70",
+        "standaloneGzipKB": "11.48",
         "budgetGzipKB": "10.00"
     },
     "tree": {
         "package": "@itharbors/ui-tree",
-        "ownGzipKB": "6.06",
-        "ownMinKB": "20.43",
-        "standaloneGzipKB": "8.94",
+        "ownGzipKB": "6.08",
+        "ownMinKB": "20.49",
+        "standaloneGzipKB": "8.95",
         "budgetGzipKB": "7.00"
     },
     "graph": {
         "package": "@itharbors/ui-graph",
-        "ownGzipKB": "15.24",
-        "ownMinKB": "54.55",
-        "standaloneGzipKB": "18.06",
+        "ownGzipKB": "15.31",
+        "ownMinKB": "54.86",
+        "standaloneGzipKB": "18.14",
         "budgetGzipKB": "16.50",
         "presets": {
             "flow-chart": {
-                "ownGzipKB": "15.67",
-                "standaloneGzipKB": "18.49",
+                "ownGzipKB": "15.74",
+                "standaloneGzipKB": "18.56",
                 "budgetGzipKB": "17.50"
             },
             "class-diagram": {
-                "ownGzipKB": "16.42",
-                "standaloneGzipKB": "19.25",
+                "ownGzipKB": "16.49",
+                "standaloneGzipKB": "19.31",
                 "budgetGzipKB": "18.00"
             }
         }
@@ -1116,7 +1116,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "type": {
                     "text": "CustomEvent<{}>"
                 },
-                "description": "Fires when clear trigger or clear() is invoked",
+                "description": "Fires on clear. After mount, disabled or read-only inputs ignore clear().",
                 "detailType": "{}",
                 "detailShape": "{}",
                 "bubbles": true,
@@ -1145,11 +1145,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 5506,
-            "ownGzipBytes": 2045,
-            "ownMinKB": "5.38",
+            "ownMinBytes": 4849,
+            "ownGzipBytes": 2047,
+            "ownMinKB": "4.74",
             "ownGzipKB": "2.00",
-            "standaloneGzipKB": "5.00",
+            "standaloneGzipKB": "4.98",
             "budgetGzipKB": "2.00"
         },
         "observedAttributes": [
@@ -1204,7 +1204,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "tsType": "number",
                 "values": "integer",
                 "default": "auto",
-                "description": "Fixed decimal display digits"
+                "description": "Decimal digits (0–100), inferred from step by default. Bounds take precedence."
             },
             {
                 "name": "placeholder",
@@ -1252,7 +1252,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "tsType": "boolean",
                 "values": "true | false",
                 "default": "false",
-                "description": "Enables horizontal drag scrubbing on prefix slot"
+                "description": "Drag the prefix with one pointer. Locking or cancelling ends the drag without committing."
             }
         ],
         "properties": [
@@ -1379,8 +1379,8 @@ export const CEM_ELEMENTS_BY_TAG = {
             }
         ],
         "reflectedStates": [
-            "focused",
             "scrubbing",
+            "focused",
             "disabled",
             "readonly",
             "invalid",
@@ -1388,11 +1388,11 @@ export const CEM_ELEMENTS_BY_TAG = {
         ],
         "events": [
             {
-                "name": "input",
+                "name": "change",
                 "type": {
                     "text": "CustomEvent<NumberValueDetail>"
                 },
-                "description": "Fires on text edit, step, or scrub pointermove",
+                "description": "Fires on blur/Enter commit, step, or scrub pointerup",
                 "detailType": "NumberValueDetail",
                 "detailShape": "{ value: number | null; originalEvent?: Event }",
                 "bubbles": true,
@@ -1400,11 +1400,11 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "isNativeEvent": false
             },
             {
-                "name": "change",
+                "name": "input",
                 "type": {
                     "text": "CustomEvent<NumberValueDetail>"
                 },
-                "description": "Fires on blur/Enter commit, step, or scrub pointerup",
+                "description": "Fires on text edit, step, or scrub pointermove",
                 "detailType": "NumberValueDetail",
                 "detailShape": "{ value: number | null; originalEvent?: Event }",
                 "bubbles": true,
@@ -1965,9 +1965,9 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 6210,
-            "ownGzipBytes": 2545,
-            "ownMinKB": "6.06",
+            "ownMinBytes": 6226,
+            "ownGzipBytes": 2546,
+            "ownMinKB": "6.08",
             "ownGzipKB": "2.49",
             "standaloneGzipKB": "6.90",
             "budgetGzipKB": "2.50"
@@ -1988,7 +1988,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "tsType": "string",
                 "values": "string",
                 "default": "''",
-                "description": "Currently selected option value"
+                "description": "Selected value. The empty string clears selection and displays the placeholder."
             },
             {
                 "name": "placeholder",
@@ -2269,11 +2269,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-tree"
         },
         "bundleSize": {
-            "ownMinBytes": 20923,
-            "ownGzipBytes": 6208,
-            "ownMinKB": "20.43",
-            "ownGzipKB": "6.06",
-            "standaloneGzipKB": "8.94",
+            "ownMinBytes": 20983,
+            "ownGzipBytes": 6224,
+            "ownMinKB": "20.49",
+            "ownGzipKB": "6.08",
+            "standaloneGzipKB": "8.95",
             "budgetGzipKB": "7.00"
         },
         "observedAttributes": [
@@ -2296,7 +2296,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "tsType": "boolean",
                 "values": "true | false",
                 "default": "false",
-                "description": "Enables controlled drag-and-drop item-drop intents"
+                "description": "Enables controlled drag-and-drop intents unless absent or set to false"
             },
             {
                 "name": "line-height",
@@ -2620,11 +2620,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-tree"
         },
         "bundleSize": {
-            "ownMinBytes": 20923,
-            "ownGzipBytes": 6208,
-            "ownMinKB": "20.43",
-            "ownGzipKB": "6.06",
-            "standaloneGzipKB": "8.94",
+            "ownMinBytes": 20983,
+            "ownGzipBytes": 6224,
+            "ownMinKB": "20.49",
+            "ownGzipKB": "6.08",
+            "standaloneGzipKB": "8.95",
             "budgetGzipKB": "7.00"
         },
         "observedAttributes": [],
@@ -2707,18 +2707,18 @@ export const CEM_ELEMENTS_BY_TAG = {
         "category": "Composite & Engine",
         "focusModel": "Composite-Roving-Focus",
         "focusKey": "roving",
-        "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+        "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.",
         "imports": {
             "subpath": "@itharbors/ui-graph",
             "pure": null,
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [
@@ -3390,7 +3390,7 @@ export const CEM_ELEMENTS_BY_TAG = {
                 "type": {
                     "text": "CustomEvent<LineRemovedDetail>"
                 },
-                "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade",
+                "description": "Fires on <v-graph> (bubbles: false) when an accepted line is removed directly or via a node. Cancelling a queued line is silent.",
                 "detailType": "LineRemovedDetail",
                 "detailShape": "{ id: string; line: LineInfo }",
                 "bubbles": false,
@@ -3527,11 +3527,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [],
@@ -3825,11 +3825,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [],
@@ -4786,7 +4786,7 @@ export const CEM_ELEMENTS = {
                 "type": {
                     "text": "CustomEvent<{}>"
                 },
-                "description": "Fires when clear trigger or clear() is invoked",
+                "description": "Fires on clear. After mount, disabled or read-only inputs ignore clear().",
                 "detailType": "{}",
                 "detailShape": "{}",
                 "bubbles": true,
@@ -4815,11 +4815,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 5506,
-            "ownGzipBytes": 2045,
-            "ownMinKB": "5.38",
+            "ownMinBytes": 4849,
+            "ownGzipBytes": 2047,
+            "ownMinKB": "4.74",
             "ownGzipKB": "2.00",
-            "standaloneGzipKB": "5.00",
+            "standaloneGzipKB": "4.98",
             "budgetGzipKB": "2.00"
         },
         "observedAttributes": [
@@ -4874,7 +4874,7 @@ export const CEM_ELEMENTS = {
                 "tsType": "number",
                 "values": "integer",
                 "default": "auto",
-                "description": "Fixed decimal display digits"
+                "description": "Decimal digits (0–100), inferred from step by default. Bounds take precedence."
             },
             {
                 "name": "placeholder",
@@ -4922,7 +4922,7 @@ export const CEM_ELEMENTS = {
                 "tsType": "boolean",
                 "values": "true | false",
                 "default": "false",
-                "description": "Enables horizontal drag scrubbing on prefix slot"
+                "description": "Drag the prefix with one pointer. Locking or cancelling ends the drag without committing."
             }
         ],
         "properties": [
@@ -5049,8 +5049,8 @@ export const CEM_ELEMENTS = {
             }
         ],
         "reflectedStates": [
-            "focused",
             "scrubbing",
+            "focused",
             "disabled",
             "readonly",
             "invalid",
@@ -5058,11 +5058,11 @@ export const CEM_ELEMENTS = {
         ],
         "events": [
             {
-                "name": "input",
+                "name": "change",
                 "type": {
                     "text": "CustomEvent<NumberValueDetail>"
                 },
-                "description": "Fires on text edit, step, or scrub pointermove",
+                "description": "Fires on blur/Enter commit, step, or scrub pointerup",
                 "detailType": "NumberValueDetail",
                 "detailShape": "{ value: number | null; originalEvent?: Event }",
                 "bubbles": true,
@@ -5070,11 +5070,11 @@ export const CEM_ELEMENTS = {
                 "isNativeEvent": false
             },
             {
-                "name": "change",
+                "name": "input",
                 "type": {
                     "text": "CustomEvent<NumberValueDetail>"
                 },
-                "description": "Fires on blur/Enter commit, step, or scrub pointerup",
+                "description": "Fires on text edit, step, or scrub pointermove",
                 "detailType": "NumberValueDetail",
                 "detailShape": "{ value: number | null; originalEvent?: Event }",
                 "bubbles": true,
@@ -5635,9 +5635,9 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 6210,
-            "ownGzipBytes": 2545,
-            "ownMinKB": "6.06",
+            "ownMinBytes": 6226,
+            "ownGzipBytes": 2546,
+            "ownMinKB": "6.08",
             "ownGzipKB": "2.49",
             "standaloneGzipKB": "6.90",
             "budgetGzipKB": "2.50"
@@ -5658,7 +5658,7 @@ export const CEM_ELEMENTS = {
                 "tsType": "string",
                 "values": "string",
                 "default": "''",
-                "description": "Currently selected option value"
+                "description": "Selected value. The empty string clears selection and displays the placeholder."
             },
             {
                 "name": "placeholder",
@@ -5939,11 +5939,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-tree"
         },
         "bundleSize": {
-            "ownMinBytes": 20923,
-            "ownGzipBytes": 6208,
-            "ownMinKB": "20.43",
-            "ownGzipKB": "6.06",
-            "standaloneGzipKB": "8.94",
+            "ownMinBytes": 20983,
+            "ownGzipBytes": 6224,
+            "ownMinKB": "20.49",
+            "ownGzipKB": "6.08",
+            "standaloneGzipKB": "8.95",
             "budgetGzipKB": "7.00"
         },
         "observedAttributes": [
@@ -5966,7 +5966,7 @@ export const CEM_ELEMENTS = {
                 "tsType": "boolean",
                 "values": "true | false",
                 "default": "false",
-                "description": "Enables controlled drag-and-drop item-drop intents"
+                "description": "Enables controlled drag-and-drop intents unless absent or set to false"
             },
             {
                 "name": "line-height",
@@ -6290,11 +6290,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-tree"
         },
         "bundleSize": {
-            "ownMinBytes": 20923,
-            "ownGzipBytes": 6208,
-            "ownMinKB": "20.43",
-            "ownGzipKB": "6.06",
-            "standaloneGzipKB": "8.94",
+            "ownMinBytes": 20983,
+            "ownGzipBytes": 6224,
+            "ownMinKB": "20.49",
+            "ownGzipKB": "6.08",
+            "standaloneGzipKB": "8.95",
             "budgetGzipKB": "7.00"
         },
         "observedAttributes": [],
@@ -6377,18 +6377,18 @@ export const CEM_ELEMENTS = {
         "category": "Composite & Engine",
         "focusModel": "Composite-Roving-Focus",
         "focusKey": "roving",
-        "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+        "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.",
         "imports": {
             "subpath": "@itharbors/ui-graph",
             "pure": null,
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [
@@ -7060,7 +7060,7 @@ export const CEM_ELEMENTS = {
                 "type": {
                     "text": "CustomEvent<LineRemovedDetail>"
                 },
-                "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade",
+                "description": "Fires on <v-graph> (bubbles: false) when an accepted line is removed directly or via a node. Cancelling a queued line is silent.",
                 "detailType": "LineRemovedDetail",
                 "detailShape": "{ id: string; line: LineInfo }",
                 "bubbles": false,
@@ -7197,11 +7197,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [],
@@ -7495,11 +7495,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-graph"
         },
         "bundleSize": {
-            "ownMinBytes": 55864,
-            "ownGzipBytes": 15604,
-            "ownMinKB": "54.55",
-            "ownGzipKB": "15.24",
-            "standaloneGzipKB": "18.06",
+            "ownMinBytes": 56174,
+            "ownGzipBytes": 15674,
+            "ownMinKB": "54.86",
+            "ownGzipKB": "15.31",
+            "standaloneGzipKB": "18.14",
             "budgetGzipKB": "16.50"
         },
         "observedAttributes": [],
@@ -7747,7 +7747,7 @@ export const CEM_BLUEPRINTS = [
             "Commit user wire gestures inside node-connected by calling $graph.addLine(e.detail.line)."
         ],
         "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Three-Column Web IDE Workbench — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.3.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/flow-chart.preset.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/class-diagram.preset.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .ide-shell { display: grid; grid-template-rows: 40px 1fr; height: 100vh; }\n    .ide-toolbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--ui-color-surface); border-bottom: 1px solid var(--ui-color-border); }\n    .ide-columns { display: grid; grid-template-columns: 230px 1fr 270px; min-height: 0; }\n    .ide-pane { min-height: 0; display: flex; flex-direction: column; border-radius: 0; }\n    .ide-pane::part(base) { height: 100%; border-radius: 0; border-top: 0; border-bottom: 0; }\n    .ide-pane::part(body) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }\n    #explorer-tree { flex: 1; min-height: 0; border: 0; border-radius: 0; }\n    #stage-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .field { display: flex; flex-direction: column; gap: 4px; }\n    .xy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }\n    .spacer { flex: 1; }\n  </style>\n</head>\n<body>\n  <div class=\"ide-shell\">\n    <header class=\"ide-toolbar\">\n      <v-text weight=\"bold\">RenderGraph IDE</v-text>\n      <v-divider orientation=\"vertical\" style=\"height: 16px;\"></v-divider>\n      <v-button id=\"btn-add\" size=\"sm\" variant=\"solid\" color=\"primary\"><span slot=\"prefix\">+</span>Add Pass</v-button>\n      <v-button id=\"btn-fit\" size=\"sm\">Fit View</v-button>\n      <span class=\"spacer\"></span>\n      <v-text id=\"status-chip\" type=\"secondary\" code>Selected: pass_shader</v-text>\n    </header>\n\n    <section class=\"ide-columns\">\n      <v-panel class=\"ide-pane\" title=\"Explorer\" bordered padding=\"none\">\n        <div style=\"padding: 8px; border-bottom: 1px solid var(--ui-color-border);\">\n          <v-input id=\"tree-filter\" type=\"search\" clearable placeholder=\"Filter passes...\"></v-input>\n        </div>\n        <v-tree id=\"explorer-tree\" selection-mode=\"single\"></v-tree>\n      </v-panel>\n\n      <main style=\"min-width: 0; min-height: 0;\">\n        <v-graph id=\"stage-graph\" auto-delete></v-graph>\n      </main>\n\n      <v-panel class=\"ide-pane\" title=\"Inspector\" bordered padding=\"sm\">\n        <div style=\"display: flex; justify-content: space-between; align-items: center;\">\n          <v-text type=\"secondary\" size=\"sm\">Active Node</v-text>\n          <v-text id=\"insp-id\" type=\"primary\" code>pass_shader</v-text>\n        </div>\n        <div class=\"field\">\n          <v-text type=\"secondary\" size=\"sm\">Title</v-text>\n          <v-input id=\"insp-title\" clearable placeholder=\"Node title\"></v-input>\n        </div>\n        <v-divider dashed>Transform</v-divider>\n        <div class=\"xy-grid\">\n          <v-number id=\"insp-x\" scrub step=\"10\"><span slot=\"prefix\">X</span></v-number>\n          <v-number id=\"insp-y\" scrub step=\"10\"><span slot=\"prefix\">Y</span></v-number>\n        </div>\n        <v-divider dashed>Pipeline Stage</v-divider>\n        <div class=\"field\">\n          <v-text type=\"secondary\" size=\"sm\">Queue</v-text>\n          <v-select id=\"insp-stage\"></v-select>\n        </div>\n        <v-switch id=\"insp-enabled\" checked>Pass Enabled</v-switch>\n      </v-panel>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/panel';\n    import '@itharbors/ui-primitives/divider';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/number';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/switch';\n    import '@itharbors/ui-tree';\n    import '@itharbors/ui-graph';\n\n    setSkin('ide');\n\n    const $tree = document.querySelector('#explorer-tree');\n    const $graph = document.querySelector('#stage-graph');\n    const $filter = document.querySelector('#tree-filter');\n    const $status = document.querySelector('#status-chip');\n    const $inspId = document.querySelector('#insp-id');\n    const $inspTitle = document.querySelector('#insp-title');\n    const $inspX = document.querySelector('#insp-x');\n    const $inspY = document.querySelector('#insp-y');\n    const $inspStage = document.querySelector('#insp-stage');\n    const $inspEnabled = document.querySelector('#insp-enabled');\n\n    $inspStage.setOptions([\n      { value: 'geometry', label: 'Geometry Queue' },\n      { value: 'lighting', label: 'Lighting Pass' },\n      { value: 'postfx', label: 'Post-FX Composite' },\n    ]);\n\n    let activeId = 'pass_shader';\n    let seq = 4;\n\n    const initialGraph = {\n      version: 1,\n      scale: 1,\n      offset: { x: 0, y: 0 },\n      option: { snapToGrid: true, snapSize: 10 },\n      nodes: {\n        cam_in: {\n          type: 'node',\n          position: { x: -230, y: -40 },\n          details: { title: 'Camera GBuffer', stage: 'geometry', enabled: true, outputs: [{ name: 'gbuf', label: 'gbuf' }] },\n        },\n        pass_shader: {\n          type: 'node',\n          position: { x: -10, y: -40 },\n          details: { title: 'PBR Lighting', stage: 'lighting', enabled: true, inputs: [{ name: 'in', label: 'gbuf' }], outputs: [{ name: 'hdr', label: 'hdr' }] },\n        },\n        out_frame: {\n          type: 'node',\n          position: { x: 210, y: -40 },\n          details: { title: 'ToneMap Output', stage: 'postfx', enabled: true, inputs: [{ name: 'hdr', label: 'hdr' }] },\n        },\n      },\n      lines: {\n        e1: { type: 'orthogonal', details: {}, input: { node: 'cam_in', param: 'gbuf' }, output: { node: 'pass_shader', param: 'in' } },\n        e2: { type: 'orthogonal', details: {}, input: { node: 'pass_shader', param: 'hdr' }, output: { node: 'out_frame', param: 'hdr' } },\n      },\n    };\n\n    function rebuildTreeFromGraph() {\n      const snap = $graph.exportGraph();\n      const children = Object.entries(snap.nodes).map(([id, n]) => ({\n        id,\n        name: String(n?.details?.title || id),\n      }));\n      $tree.setTreeData([{ id: 'pipeline_root', name: 'RenderPipeline.graph', fold: false, children }]);\n      if (activeId && snap.nodes[activeId]) {\n        $tree.setSelectedIds([activeId]);\n      }\n    }\n\n    function syncInspector(id) {\n      const node = id ? $graph.getNode(id) : null;\n      if (!node) {\n        activeId = '';\n        $inspId.textContent = 'none';\n        $inspTitle.value = '';\n        $inspX.value = null;\n        $inspY.value = null;\n        $status.textContent = 'Selected: none';\n        return;\n      }\n      activeId = id;\n      $inspId.textContent = id;\n      $inspTitle.value = String(node.details?.title || '');\n      $inspX.value = Math.round(node.position?.x || 0);\n      $inspY.value = Math.round(node.position?.y || 0);\n      $inspStage.value = String(node.details?.stage || 'lighting');\n      $inspEnabled.checked = node.details?.enabled !== false;\n      $status.textContent = 'Selected: ' + id;\n    }\n\n    function mutateActiveNode(mutator) {\n      if (!activeId) return;\n      const snap = $graph.exportGraph();\n      const target = snap.nodes[activeId];\n      if (!target) return;\n      target.details = target.details || {};\n      target.position = target.position || { x: 0, y: 0 };\n      mutator(target);\n      $graph.importGraph(snap);\n      rebuildTreeFromGraph();\n      syncInspector(activeId);\n    }\n\n    $graph.importGraph(initialGraph);\n    rebuildTreeFromGraph();\n    requestAnimationFrame(() => {\n      $graph.fitView(48);\n      syncInspector(activeId);\n    });\n\n    $filter.addEventListener('input', (e) => $tree.setFilter(e.detail.value || null));\n\n    $tree.addEventListener('selection-changed', (e) => {\n      const picked = e.detail.selectedIds[0];\n      if (!picked || picked === 'pipeline_root') return;\n      $graph.focusNode(picked);\n      $graph.queryNodeElement(picked)?.select({ clearLines: true, clearNodes: true });\n      syncInspector(picked);\n    });\n\n    // Direct host listeners on <v-graph> (bubbles: false)\n    $graph.addEventListener('selection-changed', (e) => {\n      const id = e.detail.nodes[0]?.id || '';\n      if (id) {\n        $tree.setSelectedIds([id]);\n        syncInspector(id);\n      }\n    });\n    $graph.addEventListener('node-position-changed', (e) => {\n      const moved = e.detail.moveList.find((m) => m.id === activeId);\n      if (moved) syncInspector(activeId);\n    });\n    $graph.addEventListener('node-connected', (e) => {\n      e.detail.line.type = 'orthogonal';\n      $graph.addLine(e.detail.line);\n    });\n    $graph.addEventListener('node-removed', () => {\n      rebuildTreeFromGraph();\n      const firstRemaining = Object.keys($graph.exportGraph().nodes)[0] || '';\n      syncInspector(firstRemaining);\n    });\n\n    $inspTitle.addEventListener('input', (e) => mutateActiveNode((n) => { n.details.title = e.detail.value; }));\n    $inspX.addEventListener('change', (e) => e.detail.value !== null && mutateActiveNode((n) => { n.position.x = e.detail.value; }));\n    $inspY.addEventListener('change', (e) => e.detail.value !== null && mutateActiveNode((n) => { n.position.y = e.detail.value; }));\n    $inspStage.addEventListener('change', (e) => mutateActiveNode((n) => { n.details.stage = e.detail.value; }));\n    $inspEnabled.addEventListener('change', (e) => mutateActiveNode((n) => { n.details.enabled = e.detail.checked; }));\n\n    document.querySelector('#btn-add').addEventListener('click', () => {\n      const id = 'pass_' + (seq++);\n      $graph.addNode({\n        type: 'node',\n        position: { x: 40, y: 90 },\n        details: {\n          title: 'Bloom Pass #' + (seq - 1),\n          stage: 'postfx',\n          enabled: true,\n          inputs: [{ name: 'in', label: 'in' }],\n          outputs: [{ name: 'out', label: 'out' }],\n        },\n      }, id);\n      rebuildTreeFromGraph();\n      syncInspector(id);\n    });\n    document.querySelector('#btn-fit').addEventListener('click', () => $graph.fitView(48));\n  </script>\n</body>\n</html>",
-        "estimatedGzipKB": "37.17"
+        "estimatedGzipKB": "37.26"
     },
     {
         "id": "property-inspector",
@@ -7926,7 +7926,7 @@ export const CEM_BLUEPRINTS = [
             "Use $tree.setSelectedIds(ids) when reflecting graph selection into the tree so selection-changed does not echo back."
         ],
         "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Tree & Graph Bidirectional Sync — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.3.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/flow-chart.preset.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/class-diagram.preset.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .sync-layout { display: grid; grid-template-columns: 260px 1fr; height: 100vh; }\n    .left-col { display: flex; flex-direction: column; border-right: 1px solid var(--ui-color-border); background: var(--ui-color-surface); min-height: 0; }\n    .bar { display: flex; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid var(--ui-color-border); }\n    #sync-tree { flex: 1; min-height: 0; border: 0; border-radius: 0; }\n    .right-col { display: grid; grid-template-rows: 40px 1fr 32px; min-height: 0; }\n    #sync-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .status-strip { display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-top: 1px solid var(--ui-color-border); background: var(--ui-color-surface); }\n  </style>\n</head>\n<body>\n  <div class=\"sync-layout\">\n    <aside class=\"left-col\">\n      <div class=\"bar\">\n        <v-input id=\"outline-search\" type=\"search\" clearable placeholder=\"Filter hierarchy...\" style=\"flex: 1;\"></v-input>\n      </div>\n      <v-tree id=\"sync-tree\" selection-mode=\"multiple\" draggable-items></v-tree>\n    </aside>\n\n    <section class=\"right-col\">\n      <div class=\"bar\" style=\"background: var(--ui-color-surface);\">\n        <v-button id=\"add-node\" size=\"sm\" variant=\"solid\" color=\"primary\">+ Add Node</v-button>\n        <v-button id=\"fit-graph\" size=\"sm\">Fit View</v-button>\n        <span style=\"flex: 1;\"></span>\n        <v-text id=\"sync-count\" size=\"sm\" type=\"secondary\" code>4 nodes · 3 edges</v-text>\n      </div>\n      <v-graph id=\"sync-graph\" auto-delete></v-graph>\n      <footer class=\"status-strip\">\n        <v-text id=\"sync-log\" size=\"sm\" type=\"secondary\" code>Ready: click or drag nodes in Tree or Graph</v-text>\n      </footer>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/input';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-tree';\n    import '@itharbors/ui-graph';\n\n    setSkin('ide');\n\n    const $tree = document.querySelector('#sync-tree');\n    const $graph = document.querySelector('#sync-graph');\n    const $search = document.querySelector('#outline-search');\n    const $count = document.querySelector('#sync-count');\n    const $log = document.querySelector('#sync-log');\n\n    let nodeOrder = ['ingest_1', 'transform_2', 'validate_3', 'sink_4'];\n    let seq = 5;\n\n    $graph.importGraph({\n      version: 1,\n      scale: 1,\n      offset: { x: 0, y: 0 },\n      option: { snapToGrid: true, snapSize: 10 },\n      nodes: {\n        ingest_1: { type: 'node', position: { x: -240, y: -60 }, details: { title: 'Ingest Stream', outputs: [{ name: 'out', label: 'raw' }] } },\n        transform_2: { type: 'node', position: { x: -20, y: -90 }, details: { title: 'Normalize AST', inputs: [{ name: 'in', label: 'raw' }], outputs: [{ name: 'out', label: 'ast' }] } },\n        validate_3: { type: 'node', position: { x: -20, y: 50 }, details: { title: 'Schema Guard', inputs: [{ name: 'in', label: 'raw' }], outputs: [{ name: 'out', label: 'ok' }] } },\n        sink_4: { type: 'node', position: { x: 210, y: -20 }, details: { title: 'Bundle Writer', inputs: [{ name: 'a', label: 'ast' }, { name: 'b', label: 'ok' }] } },\n      },\n      lines: {\n        l1: { type: 'orthogonal', details: {}, input: { node: 'ingest_1', param: 'out' }, output: { node: 'transform_2', param: 'in' } },\n        l2: { type: 'orthogonal', details: {}, input: { node: 'ingest_1', param: 'out' }, output: { node: 'validate_3', param: 'in' } },\n        l3: { type: 'orthogonal', details: {}, input: { node: 'transform_2', param: 'out' }, output: { node: 'sink_4', param: 'a' } },\n      },\n    });\n\n    function syncTreeStructure() {\n      const snap = $graph.exportGraph();\n      nodeOrder = nodeOrder.filter((id) => Boolean(snap.nodes[id]));\n      for (const id of Object.keys(snap.nodes)) {\n        if (!nodeOrder.includes(id)) nodeOrder.push(id);\n      }\n      $tree.setTreeData(\n        nodeOrder.map((id) => ({\n          id,\n          name: String(snap.nodes[id]?.details?.title || id),\n        })),\n      );\n      $count.textContent = Object.keys(snap.nodes).length + ' nodes · ' + Object.keys(snap.lines).length + ' edges';\n    }\n\n    syncTreeStructure();\n    requestAnimationFrame(() => $graph.fitView(44));\n\n    $search.addEventListener('input', (e) => $tree.setFilter(e.detail.value || null));\n\n    $tree.addEventListener('selection-changed', (e) => {\n      const ids = e.detail.selectedIds;\n      $graph.clearAllBlockSelected();\n      $graph.clearAllLineSelected();\n      ids.forEach((id, idx) => {\n        $graph.queryNodeElement(id)?.select({ clearLines: false, clearNodes: false });\n        if (idx === 0) $graph.focusNode(id);\n      });\n      $log.textContent = 'Tree -> Graph selected: [' + ids.join(', ') + ']';\n    });\n\n    // Controlled drag-and-drop reorder intent\n    $tree.addEventListener('item-drop', (e) => {\n      const { sourceIds, targetId, position } = e.detail;\n      const moving = sourceIds.filter((id) => id !== targetId);\n      if (!moving.length) return;\n      const rest = nodeOrder.filter((id) => !moving.includes(id));\n      const idx = rest.indexOf(targetId);\n      const insertAt = position === 'before' ? Math.max(0, idx) : idx + 1;\n      rest.splice(insertAt, 0, ...moving);\n      nodeOrder = rest;\n      syncTreeStructure();\n      $tree.setSelectedIds(moving);\n      $log.textContent = 'Tree reordered: ' + moving.join(',') + ' ' + position + ' ' + targetId;\n    });\n\n    // Direct host bindings on <v-graph> (bubbles: false)\n    $graph.addEventListener('selection-changed', (e) => {\n      const ids = e.detail.nodes.map((n) => n.id);\n      $tree.setSelectedIds(ids);\n      if (ids[0]) $tree.scrollToItem(ids[0]);\n      $log.textContent = 'Graph -> Tree selected: [' + ids.join(', ') + ']';\n    });\n\n    $graph.addEventListener('node-connected', (e) => {\n      e.detail.line.type = 'orthogonal';\n      const lineId = $graph.addLine(e.detail.line);\n      syncTreeStructure();\n      $log.textContent = 'Committed edge ' + lineId + ': ' + e.detail.line.input.node + ' -> ' + e.detail.line.output.node;\n    });\n\n    $graph.addEventListener('node-removed', (e) => {\n      syncTreeStructure();\n      $log.textContent = 'Removed node ' + e.detail.id + ' (incident edges auto-cleaned)';\n    });\n\n    document.querySelector('#add-node').addEventListener('click', () => {\n      const id = 'stage_' + (seq++);\n      $graph.addNode({\n        type: 'node',\n        position: { x: 40, y: 110 },\n        details: { title: 'Stage #' + (seq - 1), inputs: [{ name: 'in', label: 'in' }], outputs: [{ name: 'out', label: 'out' }] },\n      }, id);\n      syncTreeStructure();\n      $tree.setSelectedIds([id]);\n      $log.textContent = 'Added node ' + id;\n    });\n    document.querySelector('#fit-graph').addEventListener('click', () => $graph.fitView(44));\n  </script>\n</body>\n</html>",
-        "estimatedGzipKB": "28.38"
+        "estimatedGzipKB": "28.47"
     },
     {
         "id": "floating-command-toolbar",
@@ -8097,7 +8097,7 @@ export const CEM_BLUEPRINTS = [
             "Listen to node-connected, node-added, node-removed, and line-added directly on the <v-graph> host element (bubbles: false)."
         ],
         "code": "<!DOCTYPE html>\n<html lang=\"en\" data-ui-theme=\"dark\" data-ui-skin=\"ide\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Schema & Flow Builder — @itharbors/ui</title>\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/theme.css\" />\n  <link rel=\"stylesheet\" href=\"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/skins.css\" />\n  <script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@itharbors/ui-core\": \"https://unpkg.com/@itharbors/ui-core@1.1.0/bundle/ui-core.esm.js\",\n      \"@itharbors/ui-themes\": \"https://unpkg.com/@itharbors/ui-themes@0.1.0/bundle/ui-themes.esm.js\",\n      \"@itharbors/ui-primitives\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/ui-primitives.esm.js\",\n      \"@itharbors/ui-primitives/text\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/text.esm.js\",\n      \"@itharbors/ui-primitives/panel\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/panel.esm.js\",\n      \"@itharbors/ui-primitives/divider\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/divider.esm.js\",\n      \"@itharbors/ui-primitives/button\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/button.esm.js\",\n      \"@itharbors/ui-primitives/input\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/input.esm.js\",\n      \"@itharbors/ui-primitives/number\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/number.esm.js\",\n      \"@itharbors/ui-primitives/checkbox\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/checkbox.esm.js\",\n      \"@itharbors/ui-primitives/switch\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/switch.esm.js\",\n      \"@itharbors/ui-primitives/popup\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/popup.esm.js\",\n      \"@itharbors/ui-primitives/select\": \"https://unpkg.com/@itharbors/ui-primitives@0.1.0/bundle/select.esm.js\",\n      \"@itharbors/ui-tree\": \"https://unpkg.com/@itharbors/ui-tree@0.3.0/bundle/ui-tree.esm.js\",\n      \"@itharbors/ui-graph\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/ui-graph.esm.js\",\n      \"@itharbors/ui-graph/flow-chart\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/flow-chart.preset.js\",\n      \"@itharbors/ui-graph/class-diagram\": \"https://unpkg.com/@itharbors/ui-graph@0.4.0/bundle/class-diagram.preset.js\"\n    }\n  }\n  </script>\n  <style>\n    html, body { margin: 0; height: 100%; background: var(--ui-color-bg); color: var(--ui-color-text); font-family: Inter, system-ui, sans-serif; }\n    .builder-shell { display: grid; grid-template-rows: 42px 1fr; height: 100vh; }\n    .toolbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--ui-color-surface); border-bottom: 1px solid var(--ui-color-border); }\n    .workspace { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }\n    #builder-graph { width: 100%; height: 100%; border: 0; border-radius: 0; }\n    .json-pane::part(base) { height: 100%; border-radius: 0; border-top: 0; border-bottom: 0; border-right: 0; }\n    .json-pane::part(body) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }\n    #json-editor {\n      flex: 1; width: 100%; min-height: 240px; resize: none; box-sizing: border-box;\n      font-family: \"JetBrains Mono\", ui-monospace, monospace; font-size: 11.5px;\n      background: var(--ui-color-bg); color: var(--ui-color-text);\n      border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); padding: 8px;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"builder-shell\">\n    <header class=\"toolbar\">\n      <v-select id=\"preset-select\" value=\"flow-chart\" style=\"width: 148px;\">\n        <option value=\"flow-chart\">Flow Chart</option>\n        <option value=\"class-diagram\">UML Class Diagram</option>\n      </v-select>\n      <v-button id=\"btn-add-entity\" size=\"sm\" variant=\"solid\" color=\"primary\">+ Add Node</v-button>\n      <v-button id=\"btn-fit-view\" size=\"sm\">Fit View</v-button>\n      <span style=\"flex: 1;\"></span>\n      <v-select id=\"skin-select\" value=\"ide\" style=\"width: 118px;\">\n        <option value=\"ide\">Skin: IDE</option>\n        <option value=\"modern\">Skin: Modern</option>\n        <option value=\"cyber\">Skin: Cyber</option>\n        <option value=\"wireframe\">Skin: Wireframe</option>\n      </v-select>\n      <v-switch id=\"dark-toggle\" checked>Dark</v-switch>\n    </header>\n\n    <section class=\"workspace\">\n      <v-graph id=\"builder-graph\" type=\"flow-chart\" auto-delete></v-graph>\n\n      <v-panel class=\"json-pane\" title=\"GraphInfo JSON Loop\" bordered padding=\"sm\">\n        <textarea id=\"json-editor\" spellcheck=\"false\"></textarea>\n        <div slot=\"footer\" style=\"display: flex; align-items: center; justify-content: space-between; gap: 6px;\">\n          <v-text id=\"json-meta\" size=\"sm\" type=\"secondary\" code>3 nodes · 2 lines</v-text>\n          <div style=\"display: flex; gap: 6px;\">\n            <v-button id=\"btn-export\" size=\"sm\">Export</v-button>\n            <v-button id=\"btn-import\" size=\"sm\" variant=\"solid\" color=\"primary\">Import JSON</v-button>\n          </div>\n        </div>\n      </v-panel>\n    </section>\n  </div>\n\n  <script type=\"module\">\n    import { setTheme } from '@itharbors/ui-core';\n    import { setSkin } from '@itharbors/ui-themes';\n    import '@itharbors/ui-primitives/panel';\n    import '@itharbors/ui-primitives/button';\n    import '@itharbors/ui-primitives/select';\n    import '@itharbors/ui-primitives/switch';\n    import '@itharbors/ui-primitives/text';\n    import '@itharbors/ui-graph/flow-chart';\n    import '@itharbors/ui-graph/class-diagram';\n\n    setTheme('dark');\n    setSkin('ide');\n\n    const PRESETS = {\n      'flow-chart': {\n        version: 1,\n        scale: 1,\n        offset: { x: 0, y: 0 },\n        option: {},\n        nodes: {\n          start: { type: 'node', position: { x: -200, y: -40 }, details: { label: 'Receive Webhook' } },\n          verify: { type: 'node', position: { x: 0, y: -40 }, details: { label: 'Validate Signature' } },\n          dispatch: { type: 'node', position: { x: 210, y: -40 }, details: { label: 'Enqueue Worker' } },\n        },\n        lines: {\n          f1: { type: 'curve', details: {}, input: { node: 'start', param: '' }, output: { node: 'verify', param: '' } },\n          f2: { type: 'curve', details: {}, input: { node: 'verify', param: '' }, output: { node: 'dispatch', param: '' } },\n        },\n      },\n      'class-diagram': {\n        version: 1,\n        scale: 1,\n        offset: { x: 0, y: 0 },\n        option: {},\n        nodes: {\n          base_el: {\n            type: 'class-node',\n            position: { x: -180, y: -60 },\n            details: {\n              name: 'BaseElement',\n              property: ['+ data: DataManager', '# shadowRoot: ShadowRoot'],\n              function: ['+ registerStyle(css: string): void', '+ reflectState(attr: string, on: boolean): void'],\n            },\n          },\n          graph_el: {\n            type: 'class-node',\n            position: { x: 160, y: -60 },\n            details: {\n              name: 'GraphElement',\n              property: ['+ geometryCache: Map<string, NodeRect>'],\n              function: ['+ exportGraph(): GraphInfo', '+ importGraph(data: GraphInfo): void'],\n            },\n          },\n        },\n        lines: {\n          u1: { type: 'inheritance', details: {}, input: { node: 'graph_el', param: '' }, output: { node: 'base_el', param: '' } },\n        },\n      },\n    };\n\n    const $graph = document.querySelector('#builder-graph');\n    const $preset = document.querySelector('#preset-select');\n    const $skin = document.querySelector('#skin-select');\n    const $dark = document.querySelector('#dark-toggle');\n    const $editor = document.querySelector('#json-editor');\n    const $meta = document.querySelector('#json-meta');\n    let seq = 4;\n\n    function refreshSerializedJson() {\n      const snap = $graph.exportGraph();\n      $editor.value = JSON.stringify(snap, null, 2);\n      $meta.textContent = Object.keys(snap.nodes).length + ' nodes · ' + Object.keys(snap.lines).length + ' lines';\n    }\n\n    function loadPreset(presetType) {\n      $graph.setAttribute('type', presetType);\n      $graph.importGraph(JSON.parse(JSON.stringify(PRESETS[presetType])));\n      refreshSerializedJson();\n      requestAnimationFrame(() => $graph.fitView(48));\n    }\n\n    loadPreset('flow-chart');\n\n    $preset.addEventListener('change', (e) => loadPreset(e.detail.value || 'flow-chart'));\n    $skin.addEventListener('change', (e) => setSkin(e.detail.value || 'ide'));\n    $dark.addEventListener('change', (e) => setTheme(e.detail.checked ? 'dark' : 'light'));\n\n    $graph.addEventListener('node-connected', (e) => {\n      const mode = $graph.getAttribute('type');\n      if (!e.detail.line.type) {\n        e.detail.line.type = mode === 'class-diagram' ? 'association' : 'curve';\n      }\n      $graph.addLine(e.detail.line);\n      refreshSerializedJson();\n    });\n    $graph.addEventListener('node-position-changed', refreshSerializedJson);\n    $graph.addEventListener('node-removed', refreshSerializedJson);\n    $graph.addEventListener('line-removed', refreshSerializedJson);\n\n    document.querySelector('#btn-add-entity').addEventListener('click', () => {\n      const mode = $graph.getAttribute('type');\n      const id = 'entity_' + (seq++);\n      if (mode === 'class-diagram') {\n        $graph.addNode({\n          type: 'class-node',\n          position: { x: 0, y: 110 },\n          details: { name: 'Service' + seq, property: ['+ store: Map<string, Item>'], function: ['+ execute(): Promise<void>'] },\n        }, id);\n      } else {\n        $graph.addNode({\n          type: 'node',\n          position: { x: 0, y: 90 },\n          details: { label: 'Step #' + seq },\n        }, id);\n      }\n      refreshSerializedJson();\n    });\n\n    document.querySelector('#btn-fit-view').addEventListener('click', () => $graph.fitView(48));\n    document.querySelector('#btn-export').addEventListener('click', refreshSerializedJson);\n    document.querySelector('#btn-import').addEventListener('click', () => {\n      try {\n        const parsed = JSON.parse($editor.value);\n        $graph.importGraph(parsed);\n        refreshSerializedJson();\n      } catch (err) {\n        $meta.textContent = 'Invalid JSON: ' + err.message;\n      }\n    });\n  </script>\n</body>\n</html>",
-        "estimatedGzipKB": "26.93"
+        "estimatedGzipKB": "27.00"
     },
     {
         "id": "status-feedback",

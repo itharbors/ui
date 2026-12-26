@@ -164,8 +164,8 @@ export class SelectElement extends BaseElement {
                     });
                 }
             }
-            const hit = this.#opts.find((o) => o.value === this.#v);
-            const f = !!hit || this.#v !== '';
+            const f = this.#v !== '';
+            const hit = f && this.#opts.find((o) => o.value === this.#v);
             this.reflectState('filled', f);
             this.reflectState('empty', !f);
             $val.textContent = hit ? hit.label : this.#v || this.getAttribute('placeholder') || '';
@@ -197,12 +197,12 @@ export class SelectElement extends BaseElement {
 
         const pick = (i: number) => {
             const o = this.#opts[i];
-            if (!o || o.disabled) return;
+            if (!o || o.disabled || dis()) return;
             const chg = this.#v !== o.value;
             this.value = o.value;
             setOpen(false, true);
             this.focus();
-            if (chg) this.dispatch('change', { detail: { value: o.value, option: o } });
+            if (chg) this.dispatch('change', { detail: { value: o.value, option: o.value ? o : null } });
         };
 
         const ref = () => {

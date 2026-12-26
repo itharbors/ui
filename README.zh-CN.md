@@ -18,10 +18,10 @@
 | npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 及防 SSR FOUC 静态 `./theme.css`（`0.43 KB`，`@layer ui-base`） | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure`、`./jsx` 与 `./behaviors/*` 导出 | `8.65 KB`（`11.44 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure`、`./jsx` 与 `./behaviors/*` 导出 | `8.70 KB`（`11.48 KB`） | `<= 10.00 KB` |
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `layout.css` + `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
-| `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
-| `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
+| `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.08 KB`（`8.95 KB`） | `<= 7.00 KB` |
+| `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.31 KB`（`18.14 KB`） | `<= 16.50 KB` |
 | `@itharbors/ui-cli` | [`element/cli`](./element/cli) | 零依赖 Agent-Ready CLI（`itharbors-ui`）与本地 `stdio` MCP Server（`search`、`component`、`blueprint`、`build`、`init`、`mcp`） | Node CLI（`0 deps`） | — |
 
 ---

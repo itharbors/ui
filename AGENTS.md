@@ -151,9 +151,9 @@ npx itharbors-ui mcp         # 启动本地 stdio MCP JSON-RPC 2.0 服务端（�
 | `@itharbors/ui-primitives` 单组件（`text` / `panel` / `divider`） | **<= 0.60 / 0.80 / 0.80 KB** | `0.60 / 0.77 / 0.69 KB`（`+core`: `3.73 ~ 3.86 KB`） |
 | `@itharbors/ui-primitives` 单组件（`button` / `input` / `checkbox` / `switch`） | **<= 1.50 / 1.50 / 1.20 / 1.00 KB** | `1.50 / 1.49 / 1.10 / 0.99 KB`（`+core`: `4.06 ~ 4.54 KB`） |
 | `@itharbors/ui-primitives` 单组件（`number` / `popup` / `select`） | **<= 2.00 / 2.00 / 2.50 KB** | `2.00 / 1.85 / 2.49 KB`（`+core`: `4.91 ~ 6.90 KB`） |
-| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.65 KB`（`+core`: `11.44 KB`） |
-| `@itharbors/ui-tree`（`ui-tree.esm.js`） | **<= 7.00 KB** | `6.06 KB`（`+core`: `8.93 KB`） |
-| `@itharbors/ui-graph` 核心引擎（`ui-graph.esm.js`） | **<= 16.50 KB** | `15.24 KB`（`+core`: `18.07 KB`） |
-| `@itharbors/ui-graph` 主题包（`flow-chart` / `class-diagram`） | **<= 17.50 / 18.00 KB** | `15.67 / 16.42 KB`（`+core`: `18.49 / 19.25 KB`） |
+| `@itharbors/ui-primitives` 全量 10 组件（`ui-primitives.esm.js`） | **<= 10.00 KB** | `8.70 KB`（`+core`: `11.48 KB`） |
+| `@itharbors/ui-tree`（`ui-tree.esm.js`） | **<= 7.00 KB** | `6.08 KB`（`+core`: `8.95 KB`） |
+| `@itharbors/ui-graph` 核心引擎（`ui-graph.esm.js`） | **<= 16.50 KB** | `15.31 KB`（`+core`: `18.14 KB`） |
+| `@itharbors/ui-graph` 主题包（`flow-chart` / `class-diagram`） | **<= 17.50 / 18.00 KB** | `15.74 / 16.49 KB`（`+core`: `18.56 / 19.31 KB`） |
 
 - **体积门禁铁律**：严禁为绕过构建报错而单方面调高 `element/*/scripts/build.js` 中的预算阈值。遇到超限应优先通过复用 `ui-core`、精简模板与样式规则消化体积；若因新增重大架构特性确需调整预算，必须经主控批准并同步修订 [`docs/architecture/styling-contract.md`](./docs/architecture/styling-contract.md)。

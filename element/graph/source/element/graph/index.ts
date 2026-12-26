@@ -173,7 +173,7 @@ export class GraphElement extends BaseElement {
 
     private _pendingAddedNodes: Set<string> = new Set();
     private _pendingAddedLines: Set<string> = new Set();
-    private _deferredLinesQueue: Array<{ id: string; line: LineInfo }> = [];
+    private _deferredLinesQueue = new Map<string, LineInfo>();
 
     private _nodesStructureDirty = true;
     private _linesStructureDirty = true;
@@ -330,10 +330,10 @@ export class GraphElement extends BaseElement {
             return undefined;
         }
 
-        // 1. 先级联移除所有关联连线（含待定队列中的关联连线）并派发 line-removed
-        this._deferredLinesQueue = this._deferredLinesQueue.filter(
-            (entry) => entry.line.input.node !== id && entry.line.output.node !== id,
-        );
+        // 尚未入图的连线只取消排队，不派发移除事件。
+        for (const [lineId, line] of this._deferredLinesQueue) {
+            if (line.input.node === id || line.output.node === id) this._deferredLinesQueue.delete(lineId);
+        }
 
         const incident = this.adjacencyMap.get(id);
         if (incident && incident.size > 0) {
@@ -455,6 +455,9 @@ export class GraphElement extends BaseElement {
         const nodes = this.data.getProperty('nodes') as { [key: string]: NodeInfo | undefined };
         const lines = this.data.getProperty('lines') as { [key: string]: LineInfo | undefined };
 
+        // Reserve IDs immediately. Never overwrite an edge still indexed by its old endpoints.
+        if (uuid === PREVIEW_LINE_ID || lines[uuid] || this._deferredLinesQueue.has(uuid)) return undefined;
+
         const inputNodeId = line.input?.node;
         const outputNodeId = line.output?.node;
 
@@ -486,17 +489,17 @@ export class GraphElement extends BaseElement {
         }
 
         // 若起止节点属于同帧刚调用 addNode 尚未完成 DOM 挂载的节点，进入确定性帧内队列在 Step 3 校验
-        this._deferredLinesQueue.push({ id: uuid, line });
+        this._deferredLinesQueue.set(uuid, line);
         this.requestRender();
         return uuid;
     }
 
     removeLine(id: string): LineInfo | undefined {
         // 先检查是否仍在同帧待定队列中
-        const pendingIdx = this._deferredLinesQueue.findIndex((item) => item.id === id);
-        if (pendingIdx !== -1) {
-            const [removed] = this._deferredLinesQueue.splice(pendingIdx, 1);
-            return removed.line;
+        const pending = this._deferredLinesQueue.get(id);
+        if (pending) {
+            this._deferredLinesQueue.delete(id);
+            return pending;
         }
 
         const lines = this.getProperty('lines');
@@ -586,7 +589,7 @@ export class GraphElement extends BaseElement {
 
         this._pendingAddedNodes.clear();
         this._pendingAddedLines.clear();
-        this._deferredLinesQueue.length = 0;
+        this._deferredLinesQueue.clear();
         this._dirtyLineIds.clear();
         this._dirtyMeasureNodeIds.clear();
         this.adjacencyMap.clear();
@@ -1224,10 +1227,8 @@ export class GraphElement extends BaseElement {
             }
         }
         // 包含同帧尚未冲刷的待定连线快照
-        for (const entry of this._deferredLinesQueue) {
-            if (!exportedLines[entry.id]) {
-                exportedLines[entry.id] = clonePlainData(entry.line);
-            }
+        for (const [id, line] of this._deferredLinesQueue) {
+            exportedLines[id] = clonePlainData(line);
         }
 
         return {
@@ -1244,35 +1245,33 @@ export class GraphElement extends BaseElement {
      * 清空当前图并在单帧内确定性恢复 scale、offset、nodes 与 lines
      */
     importGraph(data: GraphInfo): void {
-        if (!data || typeof data !== 'object') {
-            return;
-        }
-        this.clear();
+        // Validate and clone first so an invalid import cannot clear the current drawing.
+        const dictionary = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value);
+        if (!data || data.version !== 1 || !dictionary(data.nodes) || !dictionary(data.lines)) return;
 
-        const nextScale = typeof data.scale === 'number' && data.scale > 0 ? data.scale : 1;
+        const nextScale = Number.isFinite(data.scale) && data.scale > 0 ? data.scale : 1;
         const nextOffset =
-            data.offset && typeof data.offset.x === 'number' && typeof data.offset.y === 'number'
+            data.offset && Number.isFinite(data.offset.x) && Number.isFinite(data.offset.y)
                 ? { x: data.offset.x, y: data.offset.y }
                 : { x: 0, y: 0 };
 
-        const importedNodes: { [uuid: string]: NodeInfo } = {};
-        if (data.nodes && typeof data.nodes === 'object') {
-            for (const id of Object.keys(data.nodes)) {
-                if (data.nodes[id]) {
-                    importedNodes[id] = clonePlainData(data.nodes[id]);
-                }
-            }
+        const importedNodes: GraphInfo['nodes'] = {};
+        for (const [id, node] of Object.entries(data.nodes)) {
+            if (!id || id === '__proto__' || typeof node?.type !== 'string' ||
+                !Number.isFinite(node.position?.x) || !Number.isFinite(node.position?.y)) return;
+            importedNodes[id] = clonePlainData(node);
+        }
+        const importedLines: GraphInfo['lines'] = {};
+        for (const [id, line] of Object.entries(data.lines)) {
+            if (id === PREVIEW_LINE_ID) continue;
+            if (!id || id === '__proto__' || typeof line?.type !== 'string' ||
+                typeof line.input?.node !== 'string' || typeof line.output?.node !== 'string' ||
+                !Object.prototype.hasOwnProperty.call(importedNodes, line.input.node) ||
+                !Object.prototype.hasOwnProperty.call(importedNodes, line.output.node)) return;
+            importedLines[id] = clonePlainData(line);
         }
 
-        const importedLines: { [uuid: string]: LineInfo } = {};
-        if (data.lines && typeof data.lines === 'object') {
-            for (const id of Object.keys(data.lines)) {
-                if (id !== PREVIEW_LINE_ID && data.lines[id]) {
-                    importedLines[id] = clonePlainData(data.lines[id]);
-                }
-            }
-        }
-
+        this.clear();
         this.setProperty('scale', nextScale);
         this.setProperty('offset', nextOffset);
         this.setProperty('nodes', importedNodes);
@@ -1452,11 +1451,12 @@ export class GraphElement extends BaseElement {
         const lines = this.getProperty('lines') as { [key: string]: LineInfo | undefined };
 
         // 1. 冲刷同帧待定连线队列，此时 Step 1 & Step 2 已确保所有节点与端口几何信息就绪
-        if (this._deferredLinesQueue.length > 0) {
-            const batch = this._deferredLinesQueue.splice(0, this._deferredLinesQueue.length);
+        if (this._deferredLinesQueue.size) {
+            const batch = this._deferredLinesQueue;
+            this._deferredLinesQueue = new Map();
             const lineFilter = queryGraphFilter(graphType, 'lineFilter');
 
-            for (const { id, line } of batch) {
+            for (const [id, line] of batch) {
                 const inNode = nodes[line.input?.node];
                 const outNode = nodes[line.output?.node];
                 if (!inNode || !outNode) {

@@ -190,6 +190,40 @@ describe('@itharbors/ui-cli & Local stdio MCP Server', function () {
         assert.strictEqual(umlKit.parsed.primaryBlueprint.id, 'schema-flow-builder');
     });
 
+    it('preflights all init targets and preserves earlier files on malformed markers', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-init-batch-'));
+        try {
+            const first = path.join(dir, 'first.md');
+            const second = path.join(dir, 'second.md');
+            fs.writeFileSync(first, 'Existing instructions');
+            for (const markers of [AGENTS_MARKER_START, AGENTS_MARKER_END + AGENTS_MARKER_START,
+                (AGENTS_MARKER_START + AGENTS_MARKER_END).repeat(2)]) {
+                fs.writeFileSync(second, markers);
+                const result = await execCliJson(['init', '--dir', dir, '--files', 'first.md,second.md'], dir);
+                assert.notStrictEqual(result.code, 0);
+                assert.strictEqual(fs.readFileSync(first, 'utf8'), 'Existing instructions');
+                assert.strictEqual(fs.readFileSync(second, 'utf8'), markers);
+            }
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it('distinguishes MCP negotiation, RPC errors, and tool-level failures', () => {
+        const { handleMcpRequest } = require('../dist/mcp');
+        const store = loadContractStore({ cwd: REPO_ROOT });
+        const call = (method, params) => handleMcpRequest(store, { jsonrpc: '2.0', id: 1, method, params });
+        for (const version of ['2025-06-18', '2025-03-26', '2024-11-05']) {
+            assert.strictEqual(call('initialize', { protocolVersion: version }).result.protocolVersion, version);
+        }
+        for (const params of [{}, { protocolVersion: 'unknown' }]) {
+            assert.strictEqual(call('initialize', params).result.protocolVersion, '2024-11-05');
+        }
+        assert.strictEqual(call('tools/call', { name: 'missing' }).error.code, -32602);
+        assert.strictEqual(call('resources/read', { uri: 'ui://contract/missing' }).error.code, -32602);
+        assert.strictEqual(call('tools/call', { name: 'ui_search', arguments: {} }).result.isError, true);
+    });
+
     it('4. init 受管标记块安全注入、已有文件无损追加与二次切换皮肤幂等原地更新 + 本地版本对齐感知', async () => {
         const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'itharbors-ui-cli-test-'));
         try {

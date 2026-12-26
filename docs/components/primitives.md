@@ -69,7 +69,7 @@ element/primitives/source/
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.65 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.44 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.70 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.48 KB gzip`）。
 
 ---
 
@@ -129,13 +129,15 @@ element/primitives/source/
 - **外部事件（宿主派发）**：
   - `input`: `{ value: string, originalEvent?: Event }`（每次键入或清空时实时触发）
   - `change`: `{ value: string, originalEvent?: Event }`（失焦或回车确认且值变化，或点击清空时触发）
-  - `clear`: `{}`（点击清空或主动调用 `clear()` 时触发。原来有值时还会依次触发 `input` 和 `change`）
+  - `clear`: `{}`（组件挂载且可编辑时，点击清空或调用 `clear()` 都会触发。原来有值时还会依次触发 `input` 和 `change`。只读或禁用时调用无效，值和事件均不变）
 
 ### 3.6 `<v-number>` —— 数值与拖拽步进框
 - **Observed Attributes & Properties**：
   - `value`: `number | null`（JS `$num.value` 读写 `number | null`；空字符串解析为 `null`）
-  - `placeholder`、`min`、`max`、`step`（默认 `1`）、`precision`（小数保留位数）
+  - `placeholder`、`min`、`max`、`step`（有限正数，缺省或无效时取 `1`）、`precision`（小数位数，接受 `0` 到 `100` 的整数）
   - `disabled`、`readonly`、`invalid`、`controls`（默认显示步进按钮，`controls="false"`、禁用或只读时隐藏）、`scrub`（布尔属性：开启后按住 `prefix` 插槽区域左右拖拽可连续微调数值，兼顾通用表单与参数面板）
+- **数值范围与精度**　未设置有效 `precision` 时，按 `step` 的十进制小数位数取整，包括科学计数法。默认步长下 `1.6` 取 `2`，步长 `1.2e-7` 对应 8 位小数。有效上下限优先于精度。原值达到边界或舍入后越界时保留准确的边界值，例如 `max="0.95" precision="0"` 时输入 `0.94` 得到 `0.95`。
+- **拖动与取消**　仅发起拖动的指针可更新数值。移动时值改变会派发 `input`，正常松开时若值有变化再派发 `change`。切换为只读或禁用、移除 `scrub`、卸载组件、收到 `pointercancel` 或丢失指针捕获都会结束拖动，保留最后有效值，取消时不派发 `change`。
 - **状态反射**：`[disabled]`、`[readonly]`、`[focused]`、`[invalid]`、`[scrubbing]`
 - **公共方法**：`stepUp()`、`stepDown()`、`focus()`、`blur()`
 - **Parts**：`base`、`prefix`、`input`、`stepper`、`step-up`、`step-down`、`suffix`
@@ -181,8 +183,9 @@ element/primitives/source/
   - `placeholder`、`disabled`、`clearable`、`invalid`、`open`
   - `placement` 沿用 v-popup 的方向与对齐，默认 bottom-start。
   - JS 选项支持 `description?: string` 或 `render?: () => Node`。描述作为文本显示。render 返回新建的无交互节点，替代列表项内容，触发器与键盘匹配仍使用 label。声明式 option 使用 data-description。
-  - `options`: `SelectOption[]`（可通过 `$select.setOptions(list)` 或 `$select.options = list` 传入 `{ value: string, label: string, disabled?: boolean }[]`；若未传 `options` 数组，也支持在轻 DOM 中书写 `<option value="a">A</option>` 在挂载时自动解析）
+  - `options`: `SelectOption[]`（可通过 `$select.setOptions(list)` 或 `$select.options = list` 传入 `{ value: string, label: string, disabled?: boolean }[]`；若未传 `options` 数组，也支持在轻 DOM 中书写 `<option value="a">A</option>` 在挂载时自动解析）。显式设置 JS 选项后以该数组为准，包括空数组。后续增删轻 DOM 选项不会覆盖它。
 - **状态反射**：`[disabled]`、`[focused]`、`[open]`、`[invalid]`、`[filled]` / `[empty]`
+- **空值与选中态**　空字符串保留给清空操作。此时显示占位文本，反射 `[empty]`，所有选项均为 `aria-selected="false"`。从非空值选择空值项时只报告值变化 `change`，载荷为 `{ value: '', option: null }`，不会额外派发 `clear`。业务选项请使用非空值。未匹配到选项的非空值按原值显示，保持 `[filled]`。
 - **键盘无障碍（WAI-ARIA Combobox / Listbox）**：
   - 内部 `trigger` 是唯一 Tab 停靠点，禁用时 `tabIndex = -1`。宿主 `focus()`、`blur()` 委托给它，外部无需额外设置 `tabindex`。
   - 聚焦按 `ArrowDown / ArrowUp / Enter / Space` 打开下拉层并在非禁用选项间移动高亮项 `[active]`；

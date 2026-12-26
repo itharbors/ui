@@ -766,6 +766,13 @@ describe('@itharbors/ui-tree 单元测试', () => {
             deepStrictEqual($tree.getSelectedIds(), ['n3']);
             strictEqual(selectionEvents.length, 3);
 
+            // 定位失败不能展开被过滤的祖先。
+            $tree.setFilter('Node 1');
+            strictEqual($tree.scrollToItem('n4_1'), false);
+            $tree.setFilter(null);
+            env.flushRAF();
+            strictEqual(getRow('n4_1'), undefined);
+
             // scrollToItem 自动展开折叠祖先 n4 并定位至 n4_1
             strictEqual($tree.scrollToItem('n4_1'), true);
             env.flushRAF();

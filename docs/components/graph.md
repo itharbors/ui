@@ -164,14 +164,15 @@ classDiagram
 - **邻接映射表（`Map<nodeId, Set<lineId>>`）**：
   - 维护每个节点关联的所有连线 ID 集合。
   - 拖拽选中的节点集合移动时，仅提取受影响节点的关联边并集 `dirtyLineIds`，在当前帧**只增量重算这些关联边的 `updateSVGPath`**，时间复杂度为 $O(E_{\text{incident}})$。
-  - 调用 `removeNode(id)` 删除节点时，自动遍历其邻接边集合级联调用 `removeLine(lineId)`（同步派发 `line-removed`），确保图中永不残留悬空连线。
+  - 调用 `removeNode(id)` 删除节点时，自动遍历其邻接边集合级联调用 `removeLine(lineId)`（对已入图的边同步派发 `line-removed`）。仅在排队的边会被静默取消。
 
 ### 4.3 确定性单帧渲染顺序（消除 `setTimeout(20)`）
 依托 `BaseElement.onRender` 帧合并调度，抛弃旧版 `addLine` 中的 `setTimeout(..., 20)` 延时 Hack：
 1. `addNode(node, id?)` 同步写入 `nodes[uuid]` 并触发 `requestRender()`，立即返回 `uuid`。
 2. `addLine(line, id?)`：
+   - 已入图与排队中的连线共用 ID 空间。重复 ID 和预览保留 ID `connect-param-line` 均返回 `undefined`，原有连线、索引和选中态保持不变。要复用普通 ID，请先移除旧线。
    - 若起止节点及端口元数据已在内存/DOM 就绪，立即同步执行 `lineFilter`：不通过则返回 `undefined`；通过则同步写入 `lines[uuid]`、更新邻接表并触发 `requestRender()`。
-   - 若起止节点属于同一同步代码块内刚通过 `addNode` 添加、尚未完成首次 DOM 挂载的节点，先登记入 `_deferredLinesQueue` 并返回 `uuid`。此时 ID 仅表示已排队，需等 `line-added` 确认。
+   - 若起止节点属于同一同步代码块内刚通过 `addNode` 添加、尚未完成首次 DOM 挂载的节点，先登记入 `_deferredLinesQueue` 并返回 `uuid`。此时 ID 仅表示已排队，需等 `line-added` 确认。调用 `removeLine(id)` 取消排队时返回待定连线，不触发 `line-removed`。
 3. [`onRender`](../../element/graph/source/element/graph/index.ts) 按以下顺序处理变更：
    - **Step 0（视口与网格）**：有视口变更时，先更新 `#dom-box` 的缩放和平移变量、画布尺寸与网格，保证后续测量使用当前比例。
    - **Step 1（节点同步）**：增删更新 `<v-graph-node>` DOM 并派发新增节点的 `node-added`。
@@ -226,8 +227,10 @@ sequenceDiagram
 | :--- | :--- |
 | `fitView(padding?: number): void` | 计算所有节点的整体世界包围盒，自动调整 `scale` 与 `offset` 使全图留白 `padding`（默认 `40px`）居中显示 |
 | `focusNode(id: string): boolean` | 保持当前 `scale` 不变，平移 `offset` 将指定节点的几何中心对齐至视口中心 |
+| `geometryCache` | 公开的几何查询接口。用 `getNodeGeometry(nodeId)` 或 `getPortGeometry(nodeId, paramName)` 读取最近一次帧内测量的结果。首次测量前或删除后可返回 `undefined`。数据由图维护，调用方只读，布局变化后等下一帧测量再取值 |
+| `isSpacePressed(): boolean` | 查询本图的空格键平移状态。宿主收到来自非编辑区域的空格按下事件时置位，松键、失焦或移除后复位。作用域限于当前图 |
 | `exportGraph(): GraphInfo` | 导出纯 JSON 图快照 `{ version: 1, scale, offset, option, nodes, lines }`（深拷贝并剔除临时预览线，包含当前帧仍待校验的连线） |
-| `importGraph(data: GraphInfo): void` | 清空当前图数据并在单帧内确定性恢复 `scale`、`offset`（缺省归零）、`nodes` 与 `lines`。`option` 仅供导出记录，导入不改注册表，图类型仍由宿主 `type` 决定 |
+| `importGraph(data: GraphInfo): void` | 先[校验并复制版本 1 的快照](./graph-events.md)，通过后再替换当前图。无效缩放取 `1`，无效偏移归零。`option` 仅供导出记录，图类型仍由宿主 `type` 决定 |
 
 ## 按需加载预设
 

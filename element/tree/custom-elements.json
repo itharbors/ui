@@ -32,7 +32,7 @@
                 "text": "true | false"
               },
               "default": "false",
-              "description": "Enables controlled drag-and-drop item-drop intents"
+              "description": "Enables controlled drag-and-drop intents unless absent or set to false"
             },
             {
               "name": "line-height",
@@ -311,11 +311,11 @@
               "package": "@itharbors/ui-tree"
             },
             "bundleSize": {
-              "ownMinBytes": 20923,
-              "ownGzipBytes": 6208,
-              "ownMinKB": "20.43",
-              "ownGzipKB": "6.06",
-              "standaloneGzipKB": "8.94",
+              "ownMinBytes": 20983,
+              "ownGzipBytes": 6224,
+              "ownMinKB": "20.49",
+              "ownGzipKB": "6.08",
+              "standaloneGzipKB": "8.95",
               "budgetGzipKB": "7.00"
             },
             "observedAttributes": [
@@ -475,11 +475,11 @@
               "package": "@itharbors/ui-tree"
             },
             "bundleSize": {
-              "ownMinBytes": 20923,
-              "ownGzipBytes": 6208,
-              "ownMinKB": "20.43",
-              "ownGzipKB": "6.06",
-              "standaloneGzipKB": "8.94",
+              "ownMinBytes": 20983,
+              "ownGzipBytes": 6224,
+              "ownMinKB": "20.49",
+              "ownGzipKB": "6.08",
+              "standaloneGzipKB": "8.95",
               "budgetGzipKB": "7.00"
             },
             "observedAttributes": [],

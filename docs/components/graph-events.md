@@ -11,6 +11,8 @@
 ### 1.1 图序列化结构（`GraphInfo`）
 [类型定义](../../element/graph/source/interface.ts)供 `exportGraph()` 与 `importGraph(data)` 使用。导出的 `option` 取自当前类型的注册配置，导入不会应用该字段。需要恢复配置时用 `registerGraphOption` 注册，并设置宿主 `type`。
 
+导入接受 `version: 1`，`nodes`、`lines` 必须是按 ID 索引的对象，不能是数组。ID 不能为空或 `__proto__`。节点和连线需要字符串类型名，节点坐标须为有限数，连线两端须指向快照中的节点。预览线 `connect-param-line` 会跳过。版本或上述结构检查失败时保留当前图。调用方仍需校验自定义业务数据和端口约束。
+
 ```ts
 export interface GraphInfo {
     version: number;                         // 数据格式版本号（当前为 1）
@@ -114,7 +116,7 @@ flowchart LR
 | `node-added` | `{ id: string, node: NodeInfo }` | `addNode()` 写入并在帧渲染挂载后触发 |
 | `node-changed` | `{ id: string, node: NodeInfo }` | 调用 `setNodeDetail(id, details)` 更新节点详情后触发 |
 | `node-position-changed` | `{ moveList: Array<{ id: string, source: {x: number, y: number}, target: {x: number, y: number} }> }` | 节点拖拽结束且坐标实际发生位移后汇总触发 |
-| `node-removed` | `{ id: string, node: NodeInfo }` | `removeNode(id)` 删除节点后触发（若有关联边，先触发关联边的 `line-removed`） |
+| `node-removed` | `{ id: string, node: NodeInfo }` | `removeNode(id)` 删除节点后触发（先对已入图的关联边触发 `line-removed`，排队项静默取消） |
 | `node-selected` | `{ id: string, node: NodeInfo }` | 节点从非选中变为选中状态时触发（含点击选中与框选命中） |
 | `node-unselected` | `{ id: string, node: NodeInfo }` | 节点从选中变为非选中状态时统一在 `<v-graph>` 宿主触发（含单节点取消、框选移出及 `clearAllBlockSelected`） |
 | `node-connected` | `{ line: LineInfo }` | 用户通过拖拽或点击-点击完成两端连接手势后触发（外部在此回调中决定是否调用 `addLine(detail.line)`） |
@@ -123,9 +125,9 @@ flowchart LR
 
 | 事件名 | `event.detail` 类型签名 | 触发时机 |
 | :--- | :--- | :--- |
-| `line-added` | `{ id: string, line: LineInfo }` | `addLine()` 通过校验且完成帧内连线渲染后触发。取得排队 ID 不保证通过校验 |
+| `line-added` | `{ id: string, line: LineInfo }` | `addLine()` 通过校验且完成帧内连线渲染后触发。取得排队 ID 不保证通过校验。与已入图或排队项重复的 ID 会被拒绝 |
 | `line-changed` | `{ id: string, line: LineInfo }` | 调用 `setLineDetail(id, details)` 更新连线详情后触发 |
-| `line-removed` | `{ id: string, line: LineInfo }` | `removeLine(id)` 或删除节点级联清理连线后触发 |
+| `line-removed` | `{ id: string, line: LineInfo }` | 仅移除已入图连线时触发，包括删除节点时的级联移除。`removeLine(id)` 取消排队或排队校验失败均不触发 |
 | `line-selected` | `{ id: string, line: LineInfo }` | 连线从非选中变为选中状态时触发 |
 | `line-unselected` | `{ id: string, line: LineInfo }` | 连线从选中变为非选中状态时统一在 `<v-graph>` 宿主触发（含单个取消与 `clearAllLineSelected`） |
 

@@ -30,6 +30,8 @@
 
 `manifest` 描述能力。`init --dir <app> --files AGENTS.md --skin ide` 会写入目标项目，按[受管标记块](../../element/cli/source/init.ts)新增或更新护栏。两者均无同名 MCP 工具。
 
+`init` 会按解析后的绝对路径去重，先读取所有目标并检查受管标记。任何文件出现单边标记、顺序颠倒或重复标记都会在写入前报错。修正标记后可用相同参数重试。没有标记时新建文件或追加区块，已有成对标记时保留块外内容。结果按文件报告 `created`、`appended`、`updated` 或 `unchanged`。预检通过后逐文件写入，若写盘中途失败，已写文件不会回滚。排除故障后重跑可跳过内容未变的文件。
+
 ## 单条蓝图和拼装
 
 ```sh
@@ -47,4 +49,8 @@ MCP 只要提供 `layout` 或 `additionalIds`（含空数组）就进入拼装�
 
 ## 标准输入输出
 
-运行 `npx itharbors-ui mcp`，通过 JSON-RPC 2.0 的 `initialize`、`tools/list`、`tools/call` 使用工具。[服务端](../../element/cli/source/mcp.ts)支持换行分隔 JSON 与按 UTF-8 字节计数的 `Content-Length` 帧。工具返回的对象在 `result.structuredContent`，同一内容的 JSON 文本在 `result.content[0].text`，先检查 `result.isError`。用 `resources/list` 与 `resources/read` 读取 `ui://contract/llms.txt`、`ui://contract/custom-elements.json`、`ui://contract/blueprints.json`。握手、双帧、密度与重复拼装见 [CLI 回归测试](../../element/cli/test/base.spec.js)。
+运行 `npx itharbors-ui mcp`，通过 JSON-RPC 2.0 的 `initialize`、`tools/list`、`tools/call` 使用工具。[服务端](../../element/cli/source/mcp.ts)支持换行分隔 JSON 与按 UTF-8 字节计数的 `Content-Length` 帧。工具返回的对象在 `result.structuredContent`，同一内容的 JSON 文本在 `result.content[0].text`。用 `resources/list` 与 `resources/read` 读取 `ui://contract/llms.txt`、`ui://contract/custom-elements.json`、`ui://contract/blueprints.json`。
+
+本服务在 `initialize` 时原样接受 `2025-06-18`、`2025-03-26` 和 `2024-11-05`。请求缺少版本或指定未知版本时返回 `2024-11-05`，客户端应检查协商结果。通知没有响应。
+
+客户端先检查顶层 `error`。未知工具或资源返回 JSON-RPC `error.code = -32602`。拿到 `result` 后再检查 `result.isError`，例如 `ui_search` 缺少 `query` 时该字段为 `true`。握手、双帧、密度与重复拼装见 [CLI 回归测试](../../element/cli/test/base.spec.js)。

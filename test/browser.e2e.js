@@ -1239,6 +1239,108 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         await page.close();
         assert.deepStrictEqual(errors, []);
     });
+    it('ends scrubs on lock, cancellation or detach and ignores unrelated pointers', async () => {
+        const page = await context.newPage();
+        try {
+            await page.addScriptTag({ type: 'module', path: path.join(ROOT, 'element/primitives/bundle/ui-primitives.esm.js') });
+            const observed = await page.evaluate(async () => {
+                const pointer = (target, type, x, id = 1) => target.dispatchEvent(new PointerEvent(type, {
+                    pointerId: id, clientX: x, button: 0, bubbles: true, composed: true,
+                }));
+                const results = {};
+                for (const mode of ['readonly', 'disabled', 'pointercancel', 'lostpointercapture', 'scrub', 'detach', 'other']) {
+                    const field = document.createElement('v-number');
+                    field.setAttribute('scrub', '');
+                    field.value = 10;
+                    document.body.append(field);
+                    await new Promise(requestAnimationFrame);
+                    const events = [];
+                    for (const name of ['input', 'change']) field.addEventListener(name, e => events.push([name, e.detail.value]));
+                    pointer(field.shadowRoot.querySelector('i'), 'pointerdown', 0);
+                    pointer(document, 'pointermove', 4);
+                    if (mode === 'other') {
+                        pointer(document, 'pointermove', 24, 2);
+                        pointer(document, 'pointerup', 24, 2);
+                    } else if (mode === 'detach') {
+                        field.remove();
+                        document.body.append(field);
+                    } else if (mode === 'scrub') {
+                        field.removeAttribute('scrub');
+                        field.setAttribute('scrub', '');
+                    } else if (mode === 'disabled' || mode === 'readonly') {
+                        field.setAttribute(mode, '');
+                        field.removeAttribute(mode);
+                    } else {
+                        pointer(document, mode, 4);
+                    }
+                    const active = field.hasAttribute('scrubbing');
+                    pointer(document, 'pointermove', 8);
+                    pointer(document, 'pointerup', 8);
+                    results[mode] = { active, value: field.value, events };
+                    field.remove();
+                }
+                return results;
+            });
+            for (const [mode, value] of Object.entries(observed)) {
+                assert.deepStrictEqual(value, mode === 'other'
+                    ? { active: true, value: 12, events: [['input', 11], ['input', 12], ['change', 12]] }
+                    : { active: false, value: 11, events: [['input', 11]] }, mode);
+            }
+        } finally {
+            await page.close();
+        }
+    });
+
+    it('keeps bounds, empty options and read-only clear consistent with the displayed value', async () => {
+        const page = await context.newPage();
+        try {
+            await page.addScriptTag({ type: 'module', path: path.join(ROOT, 'element/primitives/bundle/ui-primitives.esm.js') });
+            const data = await page.evaluate(async () => {
+                document.body.innerHTML = '<v-number step="0.1" max="0.95" precision="1"></v-number>' +
+                    '<v-input value="abc"></v-input><v-select placeholder="Pick"><option value="">Clear</option>' +
+                    '<option value="b">B</option></v-select>';
+                await new Promise(requestAnimationFrame);
+                const number = document.querySelector('v-number');
+                const input = document.querySelector('v-input');
+                const select = document.querySelector('v-select');
+                number.value = 0.9;
+                number.stepUp();
+                const clears = [];
+                input.addEventListener('clear', () => clears.push(true));
+                for (const mode of ['readonly', 'disabled']) {
+                    input.setAttribute(mode, '');
+                    input.clear();
+                    input.removeAttribute(mode);
+                }
+                const changes = [];
+                select.addEventListener('change', e => changes.push(e.detail));
+                const states = [];
+                for (const action of ['clear', 'pick']) {
+                    select.value = 'b';
+                    const options = select.shadowRoot.querySelectorAll('[part="option"]');
+                    if (action === 'clear') select.clear();
+                    else options[0].click();
+                    states.push([select.value, select.hasAttribute('empty'), select.hasAttribute('filled'),
+                        select.shadowRoot.querySelector('[part="value"]').textContent,
+                        ...Array.from(options, el => el.getAttribute('aria-selected'))]);
+                }
+                select.options = [];
+                select.append(new Option('C', 'c'));
+                await new Promise(requestAnimationFrame);
+                return { number: [number.value, number.shadowRoot.querySelector('input').value],
+                    input: input.value, clears, changes, states, options: select.options.length };
+            });
+            assert.deepStrictEqual(data.number, [0.95, '0.95']);
+            assert.strictEqual(data.input, 'abc');
+            assert.deepStrictEqual(data.clears, []);
+            assert.deepStrictEqual(data.changes, Array(2).fill({ value: '', option: null }));
+            assert.deepStrictEqual(data.states, Array(2).fill(['', true, false, 'Pick', 'false', 'false']));
+            assert.strictEqual(data.options, 0);
+        } finally {
+            await page.close();
+        }
+    });
+
     it('8. Native form association, composing Enter and rich select content', async () => {
         const page = await context.newPage();
         const errors = [];
