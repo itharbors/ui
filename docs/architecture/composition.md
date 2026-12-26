@@ -1,5 +1,8 @@
 # 元素准入与组合复用
 
+- **设计状态**：现行
+- **归属**：primitives、themes 与蓝图工具链
+
 新增需求先写出用户动作、状态归属、键盘路径和可访问名称，再依序判断。能在前一层完整满足时就停止。
 
 1. **样式**。颜色、密度、徽标和装饰点使用令牌、类、伪元素或公开的 `::part()`。状态必须有文字等非颜色线索。
@@ -18,12 +21,12 @@
 | [浮层控件](http://localhost:4000/#/blueprints/popup-controls) | popup、button、原生菜单按钮 | 支持嵌套菜单、非模态面板和无交互提示 |
 | [可调分栏](http://localhost:4000/#/blueprints/split-layout) | divider、panel、CSS Grid | 百分比布局，应用自行管理偏好持久化 |
 | [复制与确认](http://localhost:4000/#/blueprints/confirm-copy) | button、Clipboard、dialog | 仅在用户明确确认后执行业务动作，示例不修改数据 |
-| [切换工具栏](http://localhost:4000/#/blueprints/toggle-toolbar) | button、text、aria-pressed | 方向键移动，空格或回车独立切换各按钮 |
-| [标签页](http://localhost:4000/#/blueprints/tab-panels) | button、panel、嵌套工具栏 | 仅用于即时展示本地内容，焦点跟随选择，表单单选仍用 radio |
+| [切换工具栏](http://localhost:4000/#/blueprints/toggle-toolbar) | 原生 button、v-text、aria-pressed | 方向键移动，空格或回车独立切换各按钮 |
+| [标签页](http://localhost:4000/#/blueprints/tab-panels) | 原生 button、v-panel、嵌套工具栏 | 仅用于即时展示本地内容，焦点跟随选择，表单单选仍用 radio |
 
 ## 行为模块
 
-在元素已注册并挂载后调用。行为独立导入，主入口不加载。每个实例返回清理函数，在路由切换、React effect 清理或容器移除前调用。对同一节点重新绑定会先清理旧监听。
+在元素已注册并挂载后调用。行为独立导入，主入口不加载。按各模块的返回类型，在路由切换、React effect 清理或容器移除前调用清理函数或 dispose()。对同一节点重新绑定会先清理旧监听。
 
 ```js
 import '@itharbors/ui-primitives/popup';
@@ -40,14 +43,14 @@ function dispose() {
 }
 ```
 
-- `bindPopup(popup, kind)` 接受 `tooltip`、`popover` 或 `menu`。直接子节点依次为可聚焦的 `slot="anchor"` 触发器与内容容器。由行为管理 open，调用者负责唯一 ID 和 ARIA 关联。Esc 关闭最上层，点击外部或焦点移出关闭。提示由聚焦或悬停触发。面板支持 `data-initial-focus` 和 `data-dismiss`。菜单项使用原生 button 加 `role="menuitem" tabindex="-1"`，方向键循环，Home/End 跳转，选择或 Esc 后焦点回到触发器。子菜单在父菜单内放置另一个 v-popup，锚点为带 aria-haspopup="menu" 的菜单项。每层分别绑定，右键展开，左键回到父级，选择叶子项关闭本组菜单。Home/End 和上下键只在当前层移动。Esc 一次关闭一层。第三个参数支持 closeOnEscape、closeOnOutside、closeOnFocusOut、restoreFocus，默认均为 true。外部点击或焦点离开时尊重新的焦点。动态移除前调用清理函数。
+- `bindPopup(popup, kind)` 接受 `tooltip`、`popover` 或 `menu`。直接子节点依次为可聚焦的 `slot="anchor"` 触发器与内容容器。由行为管理 open，调用者负责唯一 ID 和 ARIA 关联。Esc 关闭最上层，点击外部或焦点移出关闭。提示由聚焦或悬停触发。面板支持 `data-initial-focus` 和 `data-dismiss`。菜单项使用原生 button 加 `role="menuitem" tabindex="-1"`，方向键循环，Home/End 跳转，选择或 Esc 后焦点回到触发器。子菜单在父菜单内放置另一个 v-popup，锚点为带 aria-haspopup="menu" 的菜单项。每层分别绑定，右方向键展开，左方向键回到父级，选择叶子项关闭本组菜单。Home/End 和上下键只在当前层移动。Esc 一次关闭一层。第三个参数支持 closeOnEscape、closeOnOutside、closeOnFocusOut、restoreFocus，默认均为 true。外部点击或焦点离开时尊重新的焦点。动态移除前调用清理函数。
 - `bindSplit(handle, initial = 40, options = {})` 在父容器设置 `--split`，范围 15% 至 85%。手柄设置可访问名称、aria-controls 和 touch-action。竖线控制列宽，横线控制行高，方向键每次 2 个百分点，Shift 加速至 10，Home/End 到边界，双击或 Enter 复位。指针取消时释放捕获。仅在挂载期间写入父容器变量，卸载时恢复原值。原生分隔条通过 aria-orientation 指定方向。
 - 可选参数 `unit` 为 `%` 或 `px`，`property` 指定布局变量，`min/max` 设置同单位上下限，`step/fastStep` 控制普通与 Shift 步长，`reset` 指定独立复位值。百分比模式可通过 `precision` 设置小数位数。拖动中手柄带 `data-resizing`。仅当用户实际改变尺寸时调用 `onChange(value)`，由应用决定是否存储。
 - 独立 HTML 内嵌同源行为代码，预览站直接导入模块。蓝图体积估算只统计元素包，未包含示例脚本和样式。
 
 ## Harbors 消费验证
 
-完成构建后执行 `node scripts/test-harbors.js ../harbors/frontend`。脚本从指定目录读取已安装的 React、React DOM 及设计系统 tokens.css，在内存构建独立页面。以容器变量映射 Graphite/Pearl，检查面板表面色、受控输入和清空按钮。通过 React 19 的自定义元素事件属性 `oninput` 读取 `event.detail.value`。生产接入应留在 Harbors 的 design-system 入口。此测试未覆盖应用路由、移动端返回栈、业务权限或 Radix 迁移。
+见复测指南的 [Harbors 消费验证](../guides/verification.md#harbors-消费验证)。
 
 ## 验收
 
@@ -72,23 +75,11 @@ function dispose() {
 
 ## React 与移动端验证范围
 
-React 19 通过开发依赖运行独立测试。注册元素后再渲染，使用 ref 调用 focus()，将对象数组直接交给 options 属性，自定义事件通过小写 oninput、onchange 读取 detail.value。表单取消用 onClick 中的 preventDefault()。测试包含 StrictMode 挂载、受控值更新和卸载。
-
-浏览器测试使用 Chromium 触摸模拟和合成 visualViewport 变化。真实设备的键盘、缩放和浏览器焦点策略需另行验证。
+见复测指南的 [React 与移动端验证范围](../guides/verification.md#react-与移动端验证范围)。
 
 ## 发布前复测
 
-1. 在根目录运行 `npm run build`、`npm test` 和 `npm run test:packages`。最后一条命令在临时目录离线安装六个 npm 压缩包，检查子路径、类型、图预设、CLI 清单以及蓝图引用的资产版本和文件名。它不会上传包。
-2. 已安装 Chrome 的开发机可用 `npx playwright-core install firefox webkit` 安装其余引擎。运行 `npm run test:browsers` 执行全套，或用 `node scripts/test-browser.js webkit` 单独复测。Firefox 使用触摸与窄视口模拟，未启用 Playwright 的 isMobile 选项。
-3. 单独记录 Safari 和移动设备上的结果。通过 `npm start` 运行预览站，手机在可信局域网使用开发机地址访问。以下检查需记录浏览器、系统、输入法及结果。WebKit 引擎和合成事件无法证明真实设备行为。
-
-| 入口 | 操作 | 期望 |
-| --- | --- | --- |
-| `#/elements/input` | 用拼音键盘输入并按 Enter 选词，再移出焦点 | 选词不提前触发 change，提交后最终值正确 |
-| `#/blueprints/textarea-field` | 软键盘展开时连续换行，再清空、旋转屏幕 | 随内容调整，240px 后内部滚动，清空恢复行高 |
-| `#/blueprints/popup-controls` | 触摸打开排序子菜单并选择，点外部关闭，测试横竖屏 | 子菜单可点，选择后收起，浮层不被视口边缘裁切 |
-| `#/blueprints/confirm-copy` | 依次确认、取消，外接键盘按 Esc 关闭 | 取消不沿用上次确认值，键盘焦点回到触发器 |
-| `#/blueprints/split-layout` | 拖动分栏后中断触摸，再次拖动 | 不残留拖拽状态，可再次调整 |
+见复测指南的[发布前复测步骤](../guides/verification.md#发布前复测)。
 
 ## 布局与局部密度
 
@@ -113,6 +104,6 @@ React 19 通过开发依赖运行独立测试。注册元素后再渲染，使�
 itharbors-ui blueprint tab-panels textarea-field textarea-field --layout grid --density compact --json
 ```
 
-CLI 返回的 code 是单个 HTML 文档。MCP 的 ui_get_blueprint 接受首个 id 和有序的 additionalIds 数组，以及 layout 和 density。布局默认 stack，也可选 grid。只有 Composition 类别支持拼装，整页编辑器保留自己的启动逻辑。单个 ID 不指定布局时保持原契约。
+CLI 返回的 code 是单个 HTML 文档。MCP 的 ui_get_blueprint 接受首个 id 和有序的 additionalIds 数组，以及 layout 和 density。布局默认 stack，也可选 grid。只有 Composition 类别支持拼装，整页编辑器保留自己的启动逻辑。CLI 单个 ID 不指定布局时保持原契约。MCP 省略 layout 和 additionalIds 才返回单条蓝图，空数组也会触发拼装。详见 [CLI 与 MCP](../tooling/cli-mcp.md)。
 
-拼装器只读取仓库生成的模板。不同实例使用独立的 ID、标签关联、ARIA 引用和表单字段名，每类行为仅加载一次。新增组合须使用双引号属性，样式以 .ui-recipe 为根，交互在实例根内查询。不得依赖固定 ID 选择器或跨实例 DOM。独立页面使用同一份 import map，预览路由卸载时清理所有行为。
+拼装器只读取仓库生成的模板。不同实例使用独立的 ID、标签关联、ARIA 引用和表单字段名，拼装器对相同的绑定脚本文本去重。新增组合须使用双引号属性（当前为 `id`、`name`、`for`、`aria-controls`、`aria-labelledby`、`aria-describedby` 中的标识符加实例前缀），样式以 .ui-recipe 为根，交互在实例根内查询。不得依赖固定 ID 选择器或跨实例 DOM。独立页面使用同一份 import map，预览路由卸载时清理所有行为。

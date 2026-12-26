@@ -5,7 +5,7 @@
 ![TypeScript](https://img.shields.io/badge/Language-TypeScript-3178C6.svg)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-success.svg)
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md) · [AI 契约速查 (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [领域蓝图 (`blueprints.json`)](./blueprints.json)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [文档索引](./docs/README.md) · [AI 与开发护栏 (`AGENTS.md`)](./AGENTS.md) · [AI 契约速查 (`llms.txt`)](./llms.txt) · [CEM v2.1.0 (`custom-elements.json`)](./custom-elements.json) · [领域蓝图 (`blueprints.json`)](./blueprints.json)
 
 **零第三方运行时依赖、框架无关、Skeleton-first（极简线框基态）的原生 Web Components（`<v-*>`）通用 UI 框架与重交互引擎（`<v-tree>`、`<v-graph>`）。**
 
@@ -18,8 +18,8 @@
 | npm 包名 | 目录 | 组件 / 职责范围 | 实测净 Gzip（`own` / `+core`） | 构建期体积红线 |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`、`ShadowCache`、`DataManager`、`registerStyle`、`setTheme` 及防 SSR FOUC 静态 `./theme.css`（`0.43 KB`，`@layer ui-base`） | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure` 与 `./jsx` 导出 | `8.65 KB`（`11.44 KB`） | `<= 10.00 KB` |
-| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 首批 10 个通用线框 UI 原子组件（`<v-text>` .. `<v-select>`），支持子路径、`./pure`、`./jsx` 与 `./behaviors/*` 导出 | `8.65 KB`（`11.44 KB`） | `<= 10.00 KB` |
+| `@itharbors/ui-themes` | [`element/themes`](./element/themes) | 可插拔纯 CSS `@layer` 主题皮肤包（`modern.css`、`cyber.css`、高密度编辑器 `ide.css`、聚合切换 `skins.css`）+ `layout.css` + `setSkin` | `0.59 KB`（CSS: `0.93 ~ 2.32 KB`） | `<= 1.50 KB` |
 | `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>` / `<v-tree-item>` —— 十万级固定 DOM 池虚拟滚动树、100 万像素高度归一化、过滤与受控拖拽 | `6.06 KB`（`8.93 KB`） | `<= 7.00 KB` |
 | `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>` / `<v-graph-node>` / `<v-graph-node-param>` —— 三层混合节点画布、正交/贝塞尔连线及流程图/UML 类图主题 | `15.24 KB`（`18.07 KB`） | `<= 16.50 KB` |
 | `@itharbors/ui-cli` | [`element/cli`](./element/cli) | 零依赖 Agent-Ready CLI（`itharbors-ui`）与本地 `stdio` MCP Server（`search`、`component`、`blueprint`、`build`、`init`、`mcp`） | Node CLI（`0 deps`） | — |
@@ -39,7 +39,7 @@
 | `./checkbox` | `<v-checkbox>` | 表单选择 4B | `Host-Focusable` | `1.10 KB` | 勾选与半选（`indeterminate`）三态切换、`Space` 键响应及 `aria-checked="mixed"` 同步 |
 | `./switch` | `<v-switch>` | 表单选择 4B | `Host-Focusable` | `0.99 KB` | 轨道/滑块二元开关（`role="switch"`），支持 `Space` 与 `Enter` 切换 |
 | `./popup` | `<v-popup>` | 浮层与定位 | `Non-Focusable` | `1.85 KB` | 零依赖锚点定位、Top Layer `popover="manual"` 层级逃逸（防 `overflow:hidden` 裁切）、自动 `flip` 与 `shift` |
-| `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
+| `./select` | `<v-select>` | 表单选择 4B | `Host-Focusable`（内部触发器） | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框，支持声明式 `<option>` 或 JS `options` 及完整键盘无障碍导航 |
 
 ### 三种按需导入方式
 
@@ -48,7 +48,7 @@
 import '@itharbors/ui-primitives/button';
 import '@itharbors/ui-primitives/select';
 
-// 2. 纯类零副作用导入（原生 ESM 与 CJS 均 100% Tree-shakeable，适用于二次继承扩展或受控延迟注册）
+// 2. 纯类零副作用导入（ESM 支持 Tree-shaking，适用于二次继承扩展或受控延迟注册）
 import { ButtonElement, defineButton } from '@itharbors/ui-primitives/pure';
 defineButton();
 
@@ -95,7 +95,7 @@ setSkin('ide');
 
 ## IDE / 编辑器领域组合蓝图与零依赖 Agent CLI / MCP Server（`@itharbors/ui-cli`）
 
-[`blueprints.json`](./blueprints.json) 提供 **13 套可独立运行的通用与编辑器组合样板**，100% 基于当前已发布的 15 个真实 `<v-*>` 元素与 `@itharbors/ui-themes` 构建（预览站 `http://localhost:4000/#/blueprints` 内置真实挂载的 Live Stage）：
+[`blueprints.json`](./blueprints.json) 提供 5 套编辑器示例与 8 套可拼装的通用组合，配合原生 HTML 与库内自定义元素使用。在 `http://localhost:4000/#/blueprints` 可查看全部 13 套。
 
 - **`ide-workbench-shell`**：三栏 Web IDE 工作台（左侧 `<v-tree>` 资源大纲 + 中央 `<v-graph>` 节点画布与工具栏 + 右侧 `<v-panel>` 属性检查器选中同步联动）。
 - **`property-inspector`**：高精度属性检查器面板（`<v-panel>` + `<v-divider>` 分组、`<v-number scrub>` 坐标/尺寸横向拖拽微调、`<v-input clearable>` `[invalid]` 校验反馈、`<v-select>` 与 `<v-switch>` / `<v-checkbox>` 状态开关）。
@@ -108,7 +108,7 @@ setSkin('ide');
 
 [布局与局部密度](./docs/architecture/composition.md#布局与局部密度)支持横排、堆叠和响应式网格。运行 `npx @itharbors/ui-cli blueprint tab-panels --density compact --json` 获取紧凑版标签页。
 
-在 `#/blueprints` 打开「拼装蓝图」，或运行 `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`。重复的蓝图会生成独立实例。
+在 `#/blueprints` 用「拼装蓝图」组合八套通用示例，或运行 `npx @itharbors/ui-cli blueprint tab-panels textarea-field --layout grid --json`。重复的蓝图会生成独立实例。
 
 ### 零依赖 CLI 与本地 `stdio` MCP Server
 
@@ -196,22 +196,12 @@ npm start
 
 ## 设计文档库（`docs/` 唯一事实源）与 AI 护栏
 
-[`docs/`](./docs/README.md) 目录是本仓库**唯一的架构与组件设计事实源（Single Source of Truth）**：
-
-- **AI 与研发护栏速查**：[`AGENTS.md`](./AGENTS.md)
-- **设计文档库总索引与维护准则**：[`docs/README.md`](./docs/README.md)
-- **总体架构与工程规范**：
-  - [系统总体架构与工程规范](./docs/architecture/overview.md)
-  - [节点分类、元素分类与交互行为矩阵](./docs/architecture/taxonomy.md)
-  - [四层开放样式定制契约与包体控制规范](./docs/architecture/styling-contract.md)
-  - [本地预览与文档测试站设计规范](./docs/architecture/preview-site.md)
-- **组件详细设计规范**：
-  [`@itharbors/ui-core` 底座](./docs/components/core.md) · [`@itharbors/ui-primitives` 通用原语](./docs/components/primitives.md) · [`@itharbors/ui-tree` 树形视图](./docs/components/tree.md) · [`@itharbors/ui-graph` 核心架构](./docs/components/graph.md) · [`@itharbors/ui-graph` 数据与事件协议](./docs/components/graph-events.md)
-- **演进规划**：[竞品对标、技术债清单与演进路线图](./docs/roadmap/evolution.md)
+从[文档索引](./docs/README.md)查找子包归属与设计契约。常用入口包括[预览路由](./docs/tooling/preview.md)、[CLI 与 MCP](./docs/tooling/cli-mcp.md) 和[开发护栏](./AGENTS.md)。
 
 ## 测试与 CI 验证
 
 ```bash
+pnpm check:docs      # 也可用 npm run check:docs，无需安装依赖
 npm test             # 自动发现并执行 element/*/test/**/*.spec.js 与 test/cem.spec.js 全部 Mocha 单测与契约校验
 npm run test:browser # 启动本地服务并在真实无头 Chromium 中运行四层样式计算值、键盘无障碍 (a11y) 与重引擎 E2E 门禁
 npm run test:packages # 离线安装六个本地包并检查导出

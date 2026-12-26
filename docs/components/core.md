@@ -1,6 +1,7 @@
 # `@itharbors/ui-core` 底座设计规范
 
-- **设计状态**：已定稿并已落地实施
+- **设计状态**：现行
+- **归属**：core
 - **源码目标位置**：`element/core/source/`
 - **职责定位**：零外部运行时依赖的 Web Components 微内核底座，为上层所有组件提供**静态/动态 Shadow DOM 样式与模板缓存池**、**符合 W3C 规范的生命周期与自动资源回收**、**双通道响应式状态与帧合并渲染调度（`DataManager`）**，以及 **SSR 安全的明暗双主题设计令牌（Design Tokens）**。
 
@@ -62,9 +63,10 @@ classDiagram
         +emitAttribute(key, value, legacy)
     }
     class ShadowCache {
-        <<internal>>
+        <<exported>>
         +applyStatic(ctor, shadowRoot, templateStr, styleStr)
         +applyDynamic(cacheKey, shadowRoot, templateStr, styleStr)
+        +clearDynamicCache()
     }
 
     HTMLElement <|-- BaseElement
@@ -98,9 +100,9 @@ protected applyShadowContent(template: string, style: string, cacheKey?: string)
 ### 3.3 开放样式定制注入与状态反射（`registerStyle` & `reflectState`）
 为支撑全框架 **[开放样式定制契约](../architecture/styling-contract.md)**，`BaseElement` 内置统一的样式扩展与宿主状态反射原语：
 1. **实例级自定义样式表 `public registerStyle(cssText: string): void`**：
-   - 允许上层业务对单个组件实例追加或更新覆盖样式。内部维护实例专属的 `CSSStyleSheet`（不支持 `adoptedStyleSheets` 时降级为 `<style data-ui-instance-style>`），按 `[baseSheet, classCustomSheet?, instanceCustomSheet?]` 顺序合成 `adoptedStyleSheets`。
+   - 实例保留一份覆盖样式，后一次注册替换前一次的 CSS 文本。内部维护实例专属的 `CSSStyleSheet`（不支持 `adoptedStyleSheets` 时降级为 `<style data-ui-instance-style>`），按 `[baseSheet, classCustomSheet?, instanceCustomSheet?]` 顺序合成 `adoptedStyleSheets`。
 2. **类级全局样式表 `public static registerClassStyle(cssText: string): void`**：
-   - 为该组件类的所有实例（含已挂载实例与后续新建实例）统一追加品牌定制 `CSSStyleSheet`。
+   - 为该组件类的所有实例（含已挂载实例与后续新建实例）统一更新品牌定制 `CSSStyleSheet`。
 3. **宿主状态属性反射 `protected reflectState(attrName: string, active: boolean): void`**：
    - 幂等同步宿主布尔属性（当 `this.hasAttribute(attrName) !== active` 时调用 `this.toggleAttribute(attrName, active)`），供外部 CSS 通过 `v-input[focused]::part(base)` 等选择器感知组件内部交互态。
 
@@ -111,10 +113,10 @@ protected applyShadowContent(template: string, style: string, cacheKey?: string)
 ### 4.1 严格遵循 Custom Elements 规范的时序
 1. **`constructor()`（纯净构造）**：
    - 仅执行 `super()`、`this.attachShadow({ mode: 'open' })` 以及 `this.data = new DataManager(this, this.createDefaultData())`。
-   - **禁止**在构造函数内访问宿主 Attributes、读取宿主 Light DOM 子节点（如 `this.innerHTML`）或触发 `onInit / onMounted`。这保证了无论通过 HTML 解析升级还是通过 `document.createElement()` 创建后再插入子元素/属性，行为完全一致。
+   - **禁止**在构造函数内访问宿主 Attributes、读取宿主 Light DOM 子节点（如 `this.innerHTML`）或触发 `onInit / onMounted`。首次连接并不保证 HTML 解析器已处理所有子节点。依赖投射内容时需考虑后续 `slotchange`。
 2. **首次连接延迟初始化（`connectedCallback`）**：
-   - 检查内部私有标志 `_initialized`：若为 `false`，先应用静态 Shadow DOM 模板与样式，置 `_initialized = true`，调用 **`this.onInit()`**（整个元素实例生命周期内**严格只执行一次**），随后对当前宿主已挂载的 `observedAttributes` 同步触发初始属性就绪通知（若在 `onInit` 中注册了 `addAttributeListener`）。
-   - 每次进入文档树时，新建挂载期 `AbortController`，调用 **`this.onMounted(this.mountSignal)`**（修复旧版构造期与连接期重复调用两次 `onMounted` 的缺陷），并调度一次初始渲染检查（若存在待刷新脏属性）。
+   - 每次连接先创建挂载期 `AbortController`。仅在首次连接应用静态 Shadow DOM 模板与样式并标记已初始化，再调用 **`this.onInit()`**（整个元素实例生命周期内**严格只执行一次**），随后仅向 `onInit` 新注册的监听器补发当前已存在的观察属性，跳过初始化中已触发回调的属性。
+   - 每次进入文档树时调用 **`this.onMounted(this.mountSignal)`**（修复旧版构造期与连接期重复调用两次 `onMounted` 的缺陷），并调度一次初始渲染检查（若存在待刷新脏属性）。
 3. **卸载与自动清理（`disconnectedCallback`）**：
    - 取消尚未执行的帧渲染任务（`cancelAnimationFrame`）。
    - 触发当前挂载期 `AbortController.abort()`，并逆序执行所有通过 `this.addDisposer(fn)` 注册的清理回调（随后清空本次挂载的 disposer 列表）。
@@ -129,17 +131,19 @@ sequenceDiagram
     App->>Base: document.createElement / HTML 解析
     Base->>Base: attachShadow + 初始化 DataManager (不触碰宿主 DOM)
     App->>Base: 插入文档树 -> connectedCallback()
-    alt 首次挂载 (!_initialized)
-        Base->>Base: ShadowCache 挂载样式表与克隆模板
-        Base->>Sub: onInit() (仅执行一次，此时 Light DOM 与属性已就绪)
-    end
     Base->>Base: 创建挂载期 AbortController
+    alt 首次挂载
+        Base->>Base: ShadowCache 挂载样式表与克隆模板
+        Base->>Sub: onInit() (仅一次) + 初始属性补发
+    end
     Base->>Sub: onMounted(mountSignal)
     loop 运行期交互与状态变更
         App->>Base: setProperty(key, val) / setAttribute(key, val)
         Base->>Sub: 同步触发 Property/Attribute Listeners
-        Base->>Base: 标记 dirtyProperties 并 requestRender()
-        Base->>Sub: 下一帧回调 onRender(changedProps)
+        opt Property 变化或显式 requestRender()
+            Base->>Base: 合并渲染请求
+            Base->>Sub: 下一帧回调 onRender(changedProps)
+        end
     end
     App->>Base: 移出文档树 -> disconnectedCallback()
     Base->>Base: 取消待执行 rAF + abort(mountSignal) + 执行 disposers
@@ -157,7 +161,7 @@ sequenceDiagram
 
 ### 5.1 初始状态工厂（`createDefaultData`）
 - 新增 `protected createDefaultData(): this['defaultData']`，默认实现返回 `this.defaultData`。
-- **不再使用 `JSON.parse(JSON.stringify(defaultData))`**：推荐子类在 `defaultData` getter（或 `createDefaultData`）中每次直接返回新字面量对象，从而原生支持 `undefined`、`Map`、`Set`、函数引用及复杂实例，并消除 JSON 序列化开销（对仍返回静态字面量的子类使用浅层/结构化安全拷贝兜底）。
+- **不再使用 `JSON.parse(JSON.stringify(defaultData))`**：推荐子类在 `defaultData` getter（或 `createDefaultData`）中每次直接返回新字面量对象，从而原生支持 `undefined`、`Map`、`Set`、函数引用及复杂实例，并消除 JSON 序列化开销。[初始数据克隆](../../element/core/source/element.ts)递归处理普通对象、数组、Map 的值和 Set 成员，并重建 Date、RegExp。函数与其他自定义类实例保留原引用。
 
 ### 5.2 Property 通道与帧合并渲染（`requestRender` / `onRender`）
 1. **同步精确监听**：
@@ -165,15 +169,15 @@ sequenceDiagram
    - 值变化时更新 `stash[key]`，同步依次调用 `addPropertyListener(key, fn)` 注册的监听器（保持现有组件即时联动能力）。
    - `touchProperty(key)` 用于引用对象内部原地修改后强制触发监听与渲染调度。
 2. **统一帧合并调度（内置节流）**：
-   - 每次 `setProperty` 或 `touchProperty` 生效后，自动将 `key` 记入实例的 `_dirtyProps: Set<PropertyKey>`，并调用 **`this.requestRender()`**。
+   - 每次 `setProperty` 或 `touchProperty` 生效后，自动将 `key` 记入实例的内部脏属性集合，并调用 **`this.requestRender()`**。
    - `requestRender()` 在同一帧内幂等合并多次调用（浏览器环境使用 `requestAnimationFrame`，无 `requestAnimationFrame` 环境自动降级为 `queueMicrotask`）。
-   - 帧回调触发时，快照并清空 `_dirtyProps`，调用子类 **`protected onRender(changedProps: ReadonlySet<keyof this['defaultData']>): void`**。上层组件可将 DOM 重绘集中放入 `onRender`，无需各自手写 rAF 锁。
+   - 帧回调触发时，快照并清空脏属性集合，调用子类 **`protected onRender(changedProps: ReadonlySet<keyof this['defaultData']>): void`**。上层组件可将 DOM 重绘集中放入 `onRender`，无需各自手写 rAF 锁。
 
 ### 5.3 Attribute 通道（单一触发源保证）
 - 外部或内部修改 HTML Attribute 时，严格遵循**单一事件源**，根除双重触发：
   1. `data.setAttribute(key, value)`：若 `this.root.getAttribute(key) === value` 则直接短路；否则调用 `this.root.setAttribute(key, value)`。
-     - 若 `key` 声明在当前类的 `static observedAttributes` 中，**不再手动调用 `emitAttribute`**，统一由浏览器同步触发的 `attributeChangedCallback(key, oldVal, newVal)` 在 `oldVal !== newVal` 时调用 `data.emitAttribute(key, newVal ?? '', oldVal ?? '')`。
-     - 仅当 `key` **不在** `observedAttributes` 中时，才由 `data.setAttribute` 补发一次 `emitAttribute`。
+     - 对观察属性，优先依赖浏览器同步触发的 `attributeChangedCallback(key, oldVal, newVal)` 在 `oldVal !== newVal` 时调用 `data.emitAttribute(key, newVal ?? '', oldVal ?? '')`。
+     - 若本次变更未收到对应同步通知（包括非观察属性和部分测试桩），由 DataManager 补发一次。Attribute 监听本身不会自动标记 Property 为脏。
   2. `data.removeAttribute(key)`：移除宿主属性，遵循同样的单一触发规则（新值传 `''`）。
 
 ---

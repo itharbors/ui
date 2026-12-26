@@ -1,7 +1,8 @@
 # 开放样式定制契约与包体控制规范
 
-- **设计状态**：已定稿并已落地实施
-- **适用范围**：`@itharbors/ui` 全系子包（`core`、`primitives`、`themes`、`tree`、`graph` 及后续新增包）
+- **设计状态**：现行
+- **归属**：themes 与各包构建脚本
+- **适用范围**：浏览器运行时子包 `core`、`primitives`、`themes`、`tree` 和 `graph`。Node CLI 不参与浏览器 Gzip 门禁
 
 ---
 
@@ -53,11 +54,11 @@ v-button[active]::part(base) {
 | :--- | :--- | :--- | :--- |
 | `[disabled]` | 全部交互组件 | 组件被禁用 | `v-input[disabled]::part(base)` |
 | `[readonly]` | 输入类组件 | 只读不可编辑 | `v-input[readonly]::part(base)` |
-| `[focused]` | 按钮、输入、选择、树 | 组件或内部控件获得焦点 | `v-input[focused]::part(base)` |
+| `[focused]` | 按钮、输入、选择、树的焦点行 | 组件或内部控件获得焦点 | `v-input[focused]::part(base)` |
 | `[active]` | 按钮、菜单项 | 指针按下或键盘 `Space/Enter` 按住期间 | `v-button[active]::part(base)` |
 | `[checked]` | `checkbox`、`switch`、选项 | 处于勾选/开启状态 | `v-switch[checked]::part(track)` |
 | `[indeterminate]` | `checkbox` | 半选状态 | `v-checkbox[indeterminate]::part(control)` |
-| `[open]` | `popup`、`select`、`dialog`、`collapse` | 浮层或折叠区处于展开状态 | `v-select[open]::part(arrow)` |
+| `[open]` | `popup`、`select` | 浮层或折叠区处于展开状态 | `v-select[open]::part(arrow)` |
 | `[invalid]` | 表单输入类组件 | 校验不通过状态 | `v-input[invalid]::part(base)` |
 | `[loading]` | `button`、异步容器 | 处于加载处理中 | `v-button[loading]::part(base)` |
 | `[empty]` / `[filled]` | `input`、`select` | 当前值为空 / 非空 | `v-input[filled]::part(clear)` |
@@ -80,6 +81,8 @@ v-button[active]::part(base) {
      - `modern.css`：柔和圆角胶囊、靛紫渐变与弥散焦点光晕风（覆盖全部 10 个 primitives + `<v-tree>` + `<v-graph>`）；
      - `cyber.css`：零圆角硬朗极客终端、等宽字体与荧光绿矩阵风；
      - `ide.css`（编辑器旗舰皮肤）：高密度 Web IDE / Property Inspector 工作台皮肤（`22px` 紧凑控件、`3px` 微圆角、`1px` 精准内嵌焦点环、`<v-number>` 参数前缀徽标与 `tabular-nums` 等宽数字对齐、紧凑大纲树与节点图检查器质感）。
+   - [公开辅助函数](../../element/themes/source/index.ts)包括 `setSkin`、`getSkin` 与 `isValidSkin`。`setSkin(null, target)` 移除指定容器的皮肤属性，默认作用于文档根。
+   - [独立布局样式](../../element/themes/source/layout.css)由 `@itharbors/ui-themes/layout.css` 导出。`.ui-row`、`.ui-stack` 和 `.ui-grid` 配合 `data-ui-density` 控制局部间距，见[布局与局部密度](./composition.md#布局与局部密度)。
    - **两种零侵入接入方式**：
      - **用法 ①（单主题直引即默认生效）**：直接引入 `@itharbors/ui-themes/ide.css`（内部使用 `:where(:root:not([data-ui-skin]), [data-ui-skin="ide"])`），无需在 HTML 上挂载任何属性即可在 `:root` 全局生效，且天然适配全局或局部 `data-ui-theme="light|dark"`；
      - **用法 ②（多皮肤同页实时切换）**：引入聚合包 `@itharbors/ui-themes/skins.css`，配合 `setSkin('wireframe' | 'modern' | 'cyber' | 'ide')`（或直接修改 `<html data-ui-skin="...">` / 局部容器 `<div data-ui-skin="ide">`）动态切换皮肤。
@@ -93,7 +96,7 @@ v-button[active]::part(base) {
 ### 2.1 三重按需加载与 Tree-shaking 架构
 
 1. **子路径精细导出（Subpath Exports —— 首选推荐）**
-   `@itharbors/ui-primitives/package.json` 为每个组件提供独立子路径入口，物理级隔离未使用的组件文件：
+   以下仅摘录 text、button 等部分入口，完整映射见[包清单](../../element/primitives/package.json)。
    ```json
    {
      "name": "@itharbors/ui-primitives",
@@ -132,7 +135,8 @@ v-button[active]::part(base) {
    ```
    - **按需自动注册**：`import '@itharbors/ui-primitives/button'` —— 仅加载并注册 `<v-button>`。
    - **纯类无副作用导入（供打包器 100% Tree-shake 或二次继承换肤）**：
-     每个组件目录拆分为 `element.ts`（纯类定义 + `defineXxx()` 函数，**顶层零 `customElements.define` 副作用**）与 `index.ts`（调用 `defineXxx()` 并导出类）。`./pure` 同时提供模块化原生 ESM 输出（`./bundle/pure.esm.js` -> `./bundle/pure/<component>.esm.js`，对 `@itharbors/ui-core` 保持 external 以在 ESM 与打包器下共享唯一的 `BaseElement` / `ShadowCache` 单例，且未被列入 `sideEffects`）与 CJS 输出（`./dist/pure.js`），从 `@itharbors/ui-primitives/pure` 导入任意组件类时，未被引用的组件会被 esbuild / Rollup / Vite / Webpack 100% 物理级摇树剔除。
+     每个组件目录拆分为 `element.ts`（纯类定义 + `defineXxx()` 函数，**顶层零 `customElements.define` 副作用**）与 `index.ts`（调用 `defineXxx()` 并导出类）。`./pure` 同时提供模块化原生 ESM 输出（`./bundle/pure.esm.js` -> `./bundle/pure/<component>.esm.js`，对 `@itharbors/ui-core` 保持 external 以在 ESM 与打包器下共享唯一的 `BaseElement` / `ShadowCache` 单例，且未被列入 `sideEffects`）与 CJS 输出（`./dist/pure.js`），ESM 打包时可移除未引用组件，实际结果取决于打包器和配置。
+   - **独立 ESM 行为子路径**：`./behaviors/*` 在主入口之外单独导入。见[导出与清理契约](../components/primitives.md#独立行为模块)。
    - **浏览器原生按组件 ESM 分包**：`element/primitives/scripts/build.js` 同时输出按组件拆分的 `bundle/button.esm.js`、`bundle/input.esm.js` 等单组件 bundle、模块化纯类 `bundle/pure.esm.js` 以及全量 `bundle/ui-primitives.esm.js`。
 
 ### 2.2 共享代码下沉与零第三方依赖红线
@@ -143,8 +147,8 @@ v-button[active]::part(base) {
 
 | 模块 / 组件类型 | 体积上限预算（Min + Gzip） | 说明 |
 | :--- | :--- | :--- |
-| `@itharbors/ui-core`（底座整体 / 静态 `theme.css`） | **<= 3.5 KB** | 所有组件共享一次的基础开销（实测 `3.49 KB`；静态 `theme.css` `0.43 KB`） |
-| `@itharbors/ui-themes`（主题辅助 ESM / 纯 CSS 皮肤） | **<= 1.5 KB** | `ui-themes.esm.js` 实测 `0.59 KB`；纯 CSS：`modern` `1.06 KB`、`cyber` `0.93 KB`、`ide` `1.27 KB`、`skins` `2.32 KB` |
+| `@itharbors/ui-core`（底座 JS） | **<= 3.5 KB** | 所有组件共享一次的基础开销（实测 `3.49 KB`；静态 `theme.css` `0.43 KB`） |
+| `@itharbors/ui-themes`（主题辅助 ESM） | **<= 1.5 KB** | `ui-themes.esm.js` 实测 `0.59 KB`；纯 CSS：`modern` `1.06 KB`、`cyber` `0.93 KB`、`ide` `1.27 KB`、`skins` `2.32 KB` |
 | 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射（其中 `text <= 0.6 KB`） |
 | 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义（其中 `checkbox <= 1.2 KB`、`switch <= 1.0 KB`） |
 | 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法（其中 `number <= 2.0 KB`、`popup <= 2.0 KB`） |
@@ -153,4 +157,4 @@ v-button[active]::part(base) {
 | `@itharbors/ui-graph`（三层混合节点图核心引擎） | **<= 16.5 KB**（不含 `core`） | 含 Canvas 网格、SVG 正交/曲线/直线连线、几何缓存、邻接边增量更新与 JSON 序列化（实测 `15.24 KB`；含 `core` 独立包 `18.07 KB`） |
 | `@itharbors/ui-graph` 内置领域主题包（`flow-chart` / `class-diagram`） | **<= 17.5 KB / <= 18.0 KB**（不含 `core`） | 核心引擎 + 流程图预设（实测 `15.67 KB`）/ UML 类图预设（实测 `16.42 KB`） |
 
-> 所有子包构建脚本（`element/*/scripts/build.js`）在打包 `bundle/*.esm.js` 时统一执行内联 HTML/CSS/SVG 模板压缩与 esbuild 代码压缩，打印各产物 Minified 体积、Gzip 体积（`own` 与 `standalone(+core)`）并强制执行预算红线门禁校验（超限即非零退出阻断 CI）。
+> 预算按浏览器 ESM 入口的压缩后 Gzip 字节执行。core 和 themes 各考核自身 JS，静态 CSS 不计入对应 JS 门禁。primitives、tree、graph 扣除 core，另报告独立包体积。原语的 select 还扣除 popup。Graph 预设预算针对独立 `*.esm.js`，共享注册表的 `*.preset.js` 单独生成。参见[原语构建](../../element/primitives/scripts/build.js)、[主题构建](../../element/themes/scripts/build.js)和[图构建](../../element/graph/scripts/build.js)。

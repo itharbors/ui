@@ -4,11 +4,13 @@
 
 ## 快速示例
 
+以下路径适用于仓库[本地预览服务](../../docs/tooling/preview.md)。
+
 ```html
 <v-tree style="width: 320px; height: 360px;"></v-tree>
 
 <script type="module">
-    import './ui-tree.esm.js';
+    import '/tree/ui-tree.esm.js';
 
     const $tree = document.querySelector('v-tree');
     $tree.setTreeData([
@@ -27,6 +29,8 @@
 完整交互示例请参见 [`./example/`](./example)（`tree.html`、`list.html`、`custom.html`）。
 
 ## 设计与规范文档（唯一设计源）
+
+[文档总索引](../../docs/README.md)
 
 本模块的数据模型、虚拟滚动算法与内部事件契约统一维护在仓库根 `docs/` 目录中：
 

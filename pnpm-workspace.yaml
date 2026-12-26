@@ -1,0 +1,4 @@
+# Mirror npm workspaces and let pnpm check:docs run before npm install.
+packages:
+  - 'element/*'
+verifyDepsBeforeRun: false
