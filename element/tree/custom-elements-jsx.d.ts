@@ -30,7 +30,7 @@ export interface UiTreeBaseHTMLAttributes<E extends HTMLElement> {
 export interface TreeElementJSXProps extends Omit<UiTreeBaseHTMLAttributes<TreeElement>, never> {
     /** Controls click/Ctrl/Shift selection behavior */
     'selection-mode'?: 'single' | 'multiple' | 'none' | (string & {});
-    /** Enables controlled drag-and-drop item-drop intents */
+    /** Enables controlled drag-and-drop intents unless absent or set to false */
     'draggable-items'?: boolean | 'true' | 'false' | '';
     /** Row height in pixels used for virtual scroll pool math */
     'line-height'?: number | string;

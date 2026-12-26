@@ -61,7 +61,7 @@ v-button[active]::part(base) {
 | `[open]` | `popup`、`select` | 浮层或折叠区处于展开状态 | `v-select[open]::part(arrow)` |
 | `[invalid]` | 表单输入类组件 | 校验不通过状态 | `v-input[invalid]::part(base)` |
 | `[loading]` | `button`、异步容器 | 处于加载处理中 | `v-button[loading]::part(base)` |
-| `[empty]` / `[filled]` | `input`、`select` | 当前值为空 / 非空 | `v-input[filled]::part(clear)` |
+| `[empty]` / `[filled]` | `input`、`select` | 当前值为空 / 非空。`v-select` 以空字符串表示清空，即使存在空值选项也显示占位文本。非空值找不到选项时仍为 `[filled]` | `v-input[filled]::part(clear)` |
 
 ### 1.4 终极逃生舱：`registerStyle(cssText)` 样式表注入
 当 `::part()` 仍不足以覆盖伪元素或复杂后代选择器时，所有继承自 `BaseElement` 的组件实例均原生支持：
@@ -152,9 +152,9 @@ v-button[active]::part(base) {
 | 排版/容器单组件（`text`, `panel`, `divider`） | **<= 0.8 KB / 个** | 纯结构框与属性映射（其中 `text <= 0.6 KB`） |
 | 基础交互单组件（`button`, `checkbox`, `switch`, `input`） | **<= 1.5 KB / 个** | 含键盘/焦点状态机与表单语义（其中 `checkbox <= 1.2 KB`、`switch <= 1.0 KB`） |
 | 复合交互单组件（`number`, `popup`, `select`） | **<= 2.5 KB / 个** | 含步进拖拽或视口边缘避障定位算法（其中 `number <= 2.0 KB`、`popup <= 2.0 KB`） |
-| `@itharbors/ui-primitives`（Batch 1 全量 10 个组件合计） | **<= 10.0 KB**（不含 `core`） | 即使全量引入也保持超轻量级别（实测 `8.65 KB`；含 `core` 独立包 `11.44 KB`） |
-| `@itharbors/ui-tree`（十万级虚拟滚动树引擎） | **<= 7.0 KB**（不含 `core`） | 含扁平化缓存、百万像素高度归一化、四向键盘漫游、过滤与受控拖拽（实测 `6.06 KB`；含 `core` 独立包 `8.93 KB`） |
-| `@itharbors/ui-graph`（三层混合节点图核心引擎） | **<= 16.5 KB**（不含 `core`） | 含 Canvas 网格、SVG 正交/曲线/直线连线、几何缓存、邻接边增量更新与 JSON 序列化（实测 `15.24 KB`；含 `core` 独立包 `18.07 KB`） |
-| `@itharbors/ui-graph` 内置领域主题包（`flow-chart` / `class-diagram`） | **<= 17.5 KB / <= 18.0 KB**（不含 `core`） | 核心引擎 + 流程图预设（实测 `15.67 KB`）/ UML 类图预设（实测 `16.42 KB`） |
+| `@itharbors/ui-primitives`（Batch 1 全量 10 个组件合计） | **<= 10.0 KB**（不含 `core`） | 即使全量引入也保持超轻量级别（实测 `8.70 KB`；含 `core` 独立包 `11.48 KB`） |
+| `@itharbors/ui-tree`（十万级虚拟滚动树引擎） | **<= 7.0 KB**（不含 `core`） | 含扁平化缓存、百万像素高度归一化、四向键盘漫游、过滤与受控拖拽（实测 `6.08 KB`；含 `core` 独立包 `8.95 KB`） |
+| `@itharbors/ui-graph`（三层混合节点图核心引擎） | **<= 16.5 KB**（不含 `core`） | 含 Canvas 网格、SVG 正交/曲线/直线连线、几何缓存、邻接边增量更新与 JSON 序列化（实测 `15.31 KB`；含 `core` 独立包 `18.14 KB`） |
+| `@itharbors/ui-graph` 内置领域主题包（`flow-chart` / `class-diagram`） | **<= 17.5 KB / <= 18.0 KB**（不含 `core`） | 核心引擎 + 流程图预设（实测 `15.74 KB`）/ UML 类图预设（实测 `16.49 KB`） |
 
 > 预算按浏览器 ESM 入口的压缩后 Gzip 字节执行。core 和 themes 各考核自身 JS，静态 CSS 不计入对应 JS 门禁。primitives、tree、graph 扣除 core，另报告独立包体积。原语的 select 还扣除 popup。Graph 预设预算针对独立 `*.esm.js`，共享注册表的 `*.preset.js` 单独生成。参见[原语构建](../../element/primitives/scripts/build.js)、[主题构建](../../element/themes/scripts/build.js)和[图构建](../../element/graph/scripts/build.js)。

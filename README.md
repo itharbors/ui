@@ -18,10 +18,10 @@
 | Package | Directory | Elements / Scope | Net Gzip (`own` / `+core`) | Budget Gate |
 | :--- | :--- | :--- | :--- | :--- |
 | `@itharbors/ui-core` | [`element/core`](./element/core) | `BaseElement`, `ShadowCache`, `DataManager`, `registerStyle`, `setTheme`, static `./theme.css` (`0.43 KB`, `@layer ui-base`) | `3.49 KB` | `<= 3.50 KB` |
-| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 wireframe primitives (`<v-text>` .. `<v-select>`), component subpaths, `./pure`, `./jsx` & `./behaviors/*` exports | `8.65 KB` (`11.44 KB`) | `<= 10.00 KB` |
+| `@itharbors/ui-primitives` | [`element/primitives`](./element/primitives) | 10 wireframe primitives (`<v-text>` .. `<v-select>`), component subpaths, `./pure`, `./jsx` & `./behaviors/*` exports | `8.70 KB` (`11.48 KB`) | `<= 10.00 KB` |
 | `@itharbors/ui-themes` | [`element/themes`](./element/themes) | Pluggable pure-CSS `@layer` skins (`modern.css`, `cyber.css`, flagship `ide.css`, switcher `skins.css`) + `layout.css` + `setSkin` | `0.59 KB` (CSS: `0.93 ~ 2.32 KB`) | `<= 1.50 KB` |
-| `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.06 KB` (`8.93 KB`) | `<= 7.00 KB` |
-| `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.24 KB` (`18.07 KB`) | `<= 16.50 KB` |
+| `@itharbors/ui-tree` | [`element/tree`](./element/tree) | `<v-tree>`, `<v-tree-item>` — 100k-row pooled virtual scroll, 1M-px normalization, filter & controlled DnD | `6.08 KB` (`8.95 KB`) | `<= 7.00 KB` |
+| `@itharbors/ui-graph` | [`element/graph`](./element/graph) | `<v-graph>`, `<v-graph-node>`, `<v-graph-node-param>` — 3-layer hybrid node canvas, orthogonal/curve links, `flow-chart` & `class-diagram` presets | `15.31 KB` (`18.14 KB`) | `<= 16.50 KB` |
 | `@itharbors/ui-cli` | [`element/cli`](./element/cli) | Zero-dependency Agent-Ready CLI (`itharbors-ui`) & local `stdio` MCP Server (`search`, `component`, `blueprint`, `build`, `init`, `mcp`) | Node CLI (`0 deps`) | — |
 
 ---

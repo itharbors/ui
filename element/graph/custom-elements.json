@@ -11,8 +11,8 @@
           "name": "GraphElement",
           "tagName": "v-graph",
           "customElement": true,
-          "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
-          "description": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.",
+          "summary": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.",
+          "description": "Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.",
           "superclass": {
             "name": "BaseElement",
             "package": "@itharbors/ui-core"
@@ -654,7 +654,7 @@
               "type": {
                 "text": "CustomEvent<LineRemovedDetail>"
               },
-              "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade"
+              "description": "Fires on <v-graph> (bubbles: false) when an accepted line is removed directly or via a node. Cancelling a queued line is silent."
             },
             {
               "name": "line-changed",
@@ -733,11 +733,11 @@
               "package": "@itharbors/ui-graph"
             },
             "bundleSize": {
-              "ownMinBytes": 55864,
-              "ownGzipBytes": 15604,
-              "ownMinKB": "54.55",
-              "ownGzipKB": "15.24",
-              "standaloneGzipKB": "18.06",
+              "ownMinBytes": 56174,
+              "ownGzipBytes": 15674,
+              "ownMinKB": "54.86",
+              "ownGzipKB": "15.31",
+              "standaloneGzipKB": "18.14",
               "budgetGzipKB": "16.50"
             },
             "observedAttributes": [
@@ -802,7 +802,7 @@
                 "type": {
                   "text": "CustomEvent<LineRemovedDetail>"
                 },
-                "description": "Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade",
+                "description": "Fires on <v-graph> (bubbles: false) when an accepted line is removed directly or via a node. Cancelling a queued line is silent.",
                 "detailType": "LineRemovedDetail",
                 "detailShape": "{ id: string; line: LineInfo }",
                 "bubbles": false,
@@ -1205,11 +1205,11 @@
               "package": "@itharbors/ui-graph"
             },
             "bundleSize": {
-              "ownMinBytes": 55864,
-              "ownGzipBytes": 15604,
-              "ownMinKB": "54.55",
-              "ownGzipKB": "15.24",
-              "standaloneGzipKB": "18.06",
+              "ownMinBytes": 56174,
+              "ownGzipBytes": 15674,
+              "ownMinKB": "54.86",
+              "ownGzipKB": "15.31",
+              "standaloneGzipKB": "18.14",
               "budgetGzipKB": "16.50"
             },
             "observedAttributes": [],
@@ -1308,11 +1308,11 @@
               "package": "@itharbors/ui-graph"
             },
             "bundleSize": {
-              "ownMinBytes": 55864,
-              "ownGzipBytes": 15604,
-              "ownMinKB": "54.55",
-              "ownGzipKB": "15.24",
-              "standaloneGzipKB": "18.06",
+              "ownMinBytes": 56174,
+              "ownGzipBytes": 15674,
+              "ownMinKB": "54.86",
+              "ownGzipKB": "15.31",
+              "standaloneGzipKB": "18.14",
               "budgetGzipKB": "16.50"
             },
             "observedAttributes": [],

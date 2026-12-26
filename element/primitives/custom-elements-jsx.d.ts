@@ -119,7 +119,7 @@ export interface NumberElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     max?: number | string;
     /** Increment delta for arrows, stepper, and scrub */
     step?: number | string;
-    /** Fixed decimal display digits */
+    /** Decimal digits (0–100), inferred from step by default. Bounds take precedence. */
     precision?: number | string;
     /** Placeholder text forwarded to inner input */
     placeholder?: string;
@@ -131,12 +131,12 @@ export interface NumberElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     invalid?: boolean | 'true' | 'false' | '';
     /** Shows or hides stepper up/down buttons */
     controls?: boolean | 'true' | 'false' | '';
-    /** Enables horizontal drag scrubbing on prefix slot */
+    /** Drag the prefix with one pointer. Locking or cancelling ends the drag without committing. */
     scrub?: boolean | 'true' | 'false' | '';
-    oninput?: (event: CustomEvent<NumberValueDetail>) => void;
-    onInput?: (event: CustomEvent<NumberValueDetail>) => void;
     onchange?: (event: CustomEvent<NumberValueDetail>) => void;
     onChange?: (event: CustomEvent<NumberValueDetail>) => void;
+    oninput?: (event: CustomEvent<NumberValueDetail>) => void;
+    onInput?: (event: CustomEvent<NumberValueDetail>) => void;
 }
 
 export interface CheckboxElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttributes<CheckboxElement>, never> {
@@ -186,7 +186,7 @@ export interface PopupElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribute
 }
 
 export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttributes<SelectElement>, never> {
-    /** Currently selected option value */
+    /** Selected value. The empty string clears selection and displays the placeholder. */
     value?: string;
     /** Shown when value is empty */
     placeholder?: string;

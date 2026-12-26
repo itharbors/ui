@@ -49,7 +49,7 @@ flowchart LR
 1. **全量扁平化（`convertTreeToList`）**：调用 `setTreeData(tree)` 时深度优先遍历生成 `cacheList` 并构建 `Map<string, TreeItemRenderData>`（`idMap`），确保按 `id` 查找、定位父节点均为 `O(1)`。
 2. **过滤与折叠裁剪（`updateList`）**：
    - **无过滤激活时**：线性扫描 `cacheList`，当节点 `fold === true` 时跳过后续所有 `item.tab > foldTab` 的子孙项，生成 `list`。
-   - **有过滤条件（`filterFn`）激活时**：先标记所有匹配 `filterFn(item.data)` 的节点，并沿 `parentId` 向上标记其全部祖先链为可见，线性输出所有被标记节点（过滤态下忽略祖先原本的 `fold` 折叠态以直接展示命中路径；清除过滤后恢复原 `fold` 状态）。
+   - **有过滤条件（`filterFn`）激活时**：先标记所有匹配 `filterFn(item.data)` 的节点，并沿 `parentId` 向上标记其全部祖先链为可见，线性输出所有被标记节点（过滤态下忽略祖先原本的 `fold` 折叠态以直接展示命中路径；仅应用和清除过滤不会改写 `fold`，清除后按当前 `fold` 展示）。
 
 ---
 
@@ -133,14 +133,14 @@ flowchart LR
 
 ## 5. 公共 API 与事件契约汇总
 
-[树容器实现](../../element/tree/source/element-tree.ts)区分用户事件和程序更新。`setSelectedIds`、`clearSelection` 不派发 `selection-changed`。`toggleFold` 和 `expandTo` 会同步原始对象的 `fold`，不派发 `fold-changed`。`item-drop` 只报告重排意图。[回归用例](../../element/tree/test/base.spec.js)覆盖选择、过滤和非法落点。
+[树容器实现](../../element/tree/source/element-tree.ts)区分用户事件和程序更新。`setSelectedIds`、`clearSelection` 不派发 `selection-changed`。`toggleFold`、`expandTo` 和定位成功的 `scrollToItem` 会把折叠变化写回调用方对象的 `fold`，不派发 `fold-changed`。过滤期间的显式修改在清除过滤后仍然生效。`item-drop` 只报告重排意图。[回归用例](../../element/tree/test/base.spec.js)覆盖选择、过滤和非法落点。
 
 ### 5.1 `<v-tree>` HTML Attributes
 
 | Attribute | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `selection-mode` | `'single' \| 'multiple' \| 'none'` | `'single'` | 节点选中模式 |
-| `draggable-items` | `boolean`（布尔属性） | `false` | 是否开启节点拖拽重排意图检测 |
+| `draggable-items` | `boolean`（布尔属性） | `false` | 属性存在时开启拖拽，字面值 `draggable-items="false"` 和移除属性均关闭拖拽 |
 | `line-height` | `number` | `24` | 单行固定像素高度，映射到 `getProperty('lineHeight')` 所读的内部状态 |
 
 ### 5.2 `<v-tree>` 公共方法
@@ -154,7 +154,7 @@ flowchart LR
 | `clearSelection(): void` | 清空所有选中状态 |
 | `toggleFold(id: string, fold?: boolean): void` | 折叠或展开指定节点（未传 `fold` 则取反） |
 | `expandTo(id: string): boolean` | 自动展开目标节点的所有祖先节点（返回目标是否存在） |
-| `scrollToItem(id: string): boolean` | 自动展开祖先并滚动定位。目标不存在或被过滤时返回 false |
+| `scrollToItem(id: string): boolean` | 先检查目标是否存在且未被过滤。失败返回 `false`，不展开祖先、不修改 `fold`。成功时展开祖先并滚动定位，返回 `true` |
 | `setFilter<T>(filter: string \| ((item: TreeItem<T>) => boolean) \| null): void` | 按关键字（大小写不敏感匹配 `name`）或谓词函数过滤树，传 `null` 恢复全量 |
 | `registerUpdateItem(fn: ($item: TreeItemElement, data: TreeItemRenderData) => void): void` | 注册自定义行 DOM 更新函数 |
 | `registerStyle(cssText: string): void` | 向当前 `<v-tree>` 实例注入自定义样式（内部采用 `CSSStyleSheet` 合并至 `adoptedStyleSheets`） |

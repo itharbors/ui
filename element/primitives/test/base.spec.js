@@ -714,6 +714,9 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
             ['input', ''],
             ['change', ''],
         ]);
+        events.length = 0;
+        $inp.clear();
+        assert.deepStrictEqual(events, [['clear']]);
     });
 
     it('5. <v-number> 范围精度约束、上下步进与前缀横向拖拽微调 (Scrubbing)', () => {
@@ -721,6 +724,12 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
 
         assert.strictEqual(normalizeNumericValue(0.1 + 0.2, 0, 10, null, 0.1), 0.3);
         assert.strictEqual(normalizeNumericValue(99, -10, 50, 2, 1), 50);
+        assert.strictEqual(normalizeNumericValue(1, null, 0.95, null, 0.1), 0.95);
+        assert.strictEqual(normalizeNumericValue(0.94, null, 0.94, null, 0.1), 0.94);
+        assert.strictEqual(normalizeNumericValue(-1, -0.95, null, null, 0.1), -0.95);
+        assert.strictEqual(normalizeNumericValue(1.23e-7, null, null, null, 1.2e-7), 1.2e-7);
+        assert.strictEqual(normalizeNumericValue(1.6, null, null, null, 1), 2);
+        assert.strictEqual(normalizeNumericValue(1.6, null, null, 1, 1), 1.6);
 
         const $num = document.createElement('v-number');
         $num.setAttribute('value', '10');

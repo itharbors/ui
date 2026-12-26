@@ -1076,6 +1076,8 @@ export class TreeElement extends BaseElement {
      * 自动展开祖先并将目标节点滚动至可视区域内
      */
     public scrollToItem(id: string): boolean {
+        // A filtered-out target cannot be scrolled to. Avoid mutating its ancestors on failure.
+        if (this.filterFn && !this.getProperty('list').some(item => item.id === id)) return false;
         if (!this.expandTo(id)) {
             return false;
         }

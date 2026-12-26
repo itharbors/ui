@@ -104,6 +104,11 @@ export function upsertManagedBlockInText(
         throw new Error('Malformed @itharbors/ui:agents markers (end marker precedes start marker).');
     }
 
+    if (startIdx !== existingContent.lastIndexOf(AGENTS_MARKER_START) ||
+        endIdx !== existingContent.lastIndexOf(AGENTS_MARKER_END)) {
+        throw new Error('Duplicate @itharbors/ui:agents markers. Expected a single managed block.');
+    }
+
     if (startIdx !== -1 && endIdx !== -1) {
         const before = existingContent.slice(0, startIdx);
         const after = existingContent.slice(endIdx + AGENTS_MARKER_END.length);
@@ -145,14 +150,15 @@ export function initAgentsFiles(
             : ['AGENTS.md'];
 
     const managedBlock = buildManagedAgentsBlock(store, skin);
-    const reports: InitFileReport[] = [];
-
-    for (const rel of rawFiles) {
-        const absFile = path.resolve(targetDir, rel);
+    // Preflight every managed block before writing any file.
+    const files = new Set(rawFiles.map(rel => path.resolve(targetDir, rel)));
+    const plans = Array.from(files, absFile => {
         const exists = fs.existsSync(absFile);
         const existing = exists ? fs.readFileSync(absFile, 'utf8') : null;
-        const { nextContent, action } = upsertManagedBlockInText(existing, managedBlock);
-
+        return { absFile, ...upsertManagedBlockInText(existing, managedBlock) };
+    });
+    const reports: InitFileReport[] = [];
+    for (const { absFile, nextContent, action } of plans) {
         if (action !== 'unchanged') {
             fs.mkdirSync(path.dirname(absFile), { recursive: true });
             fs.writeFileSync(absFile, nextContent, 'utf8');
@@ -160,7 +166,7 @@ export function initAgentsFiles(
 
         reports.push({
             file: absFile,
-            relativePath: path.relative(targetDir, absFile) || rel,
+            relativePath: path.relative(targetDir, absFile),
             action,
             skin,
         });

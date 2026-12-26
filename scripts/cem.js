@@ -180,7 +180,7 @@ const ELEMENT_TAXONOMY_META = {
         eventDescriptions: {
             input: 'Fires on each keystroke or clear action',
             change: 'Fires on blur/Enter commit when value changes',
-            clear: 'Fires when clear trigger or clear() is invoked',
+            clear: 'Fires on clear. After mount, disabled or read-only inputs ignore clear().',
         },
     },
     'v-number': {
@@ -201,10 +201,10 @@ const ELEMENT_TAXONOMY_META = {
             min: { type: 'number', values: 'number', default: '—', description: 'Inclusive minimum clamp bound' },
             max: { type: 'number', values: 'number', default: '—', description: 'Inclusive maximum clamp bound' },
             step: { type: 'number', values: 'number', default: '1', description: 'Increment delta for arrows, stepper, and scrub' },
-            precision: { type: 'number', values: 'integer', default: 'auto', description: 'Fixed decimal display digits' },
+            precision: { type: 'number', values: 'integer', default: 'auto', description: 'Decimal digits (0–100), inferred from step by default. Bounds take precedence.' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Placeholder text forwarded to inner input' },
             controls: { type: 'boolean', values: 'true | false', default: 'true', description: 'Shows or hides stepper up/down buttons' },
-            scrub: { type: 'boolean', values: 'true | false', default: 'false', description: 'Enables horizontal drag scrubbing on prefix slot' },
+            scrub: { type: 'boolean', values: 'true | false', default: 'false', description: 'Drag the prefix with one pointer. Locking or cancelling ends the drag without committing.' },
             invalid: { type: 'boolean', values: 'true | false', default: 'false', description: 'Applies danger validation border' },
             readonly: { type: 'boolean', values: 'true | false', default: 'false', description: 'Allows focus & copy while blocking edits/stepping' },
             disabled: { type: 'boolean', values: 'true | false', default: 'false', description: 'Disables input, stepper, and scrub' },
@@ -339,7 +339,7 @@ const ELEMENT_TAXONOMY_META = {
         summary: 'Combobox dropdown composing <v-popup sync-width="min" exportparts="popup"> with keyboard navigation, option descriptions and render callbacks.',
         attrMeta: {
             placement: { type: 'string', values: 'string', default: "'bottom-start'", description: 'Popup side and alignment' },
-            value: { type: 'string', values: 'string', default: "''", description: 'Currently selected option value' },
+            value: { type: 'string', values: 'string', default: "''", description: 'Selected value. The empty string clears selection and displays the placeholder.' },
             placeholder: { type: 'string', values: 'string', default: "''", description: 'Shown when value is empty' },
             clearable: { type: 'boolean', values: 'true | false', default: 'false', description: 'Shows clear trigger when filled' },
             invalid: { type: 'boolean', values: 'true | false', default: 'false', description: 'Marks trigger with danger border' },
@@ -383,7 +383,7 @@ const ELEMENT_TAXONOMY_META = {
         summary: '100k-node pooled virtual scrolling tree engine with 1M-px height normalization, single/multiple selection, 4-way keyboard roving focus, filtering, and controlled DnD.',
         attrMeta: {
             'selection-mode': { type: 'SelectionMode', values: "'single' | 'multiple' | 'none'", default: "'single'", description: 'Controls click/Ctrl/Shift selection behavior' },
-            'draggable-items': { type: 'boolean', values: 'true | false', default: 'false', description: 'Enables controlled drag-and-drop item-drop intents' },
+            'draggable-items': { type: 'boolean', values: 'true | false', default: 'false', description: 'Enables controlled drag-and-drop intents unless absent or set to false' },
             'line-height': { type: 'number', values: 'px', default: '24', description: 'Row height in pixels used for virtual scroll pool math' },
         },
         partDescriptions: {
@@ -435,7 +435,7 @@ const ELEMENT_TAXONOMY_META = {
         budgetKB: 16.5,
         bundleEntry: 'element/graph/source/index.ts',
         bundleFile: 'element/graph/bundle/ui-graph.esm.js',
-        summary: 'Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and JSON serialization.',
+        summary: 'Three-layer hybrid node graph canvas (HiDPI Canvas grid + SVG edges + Shadow DOM nodes) with wildcard type registry, GeometryCache, incremental incident-edge updates, and version 1 JSON serialization. Duplicate line IDs are rejected.',
         attrMeta: {
             type: { type: 'string', values: "'default' | 'flow-chart' | 'class-diagram' | string", default: "'default'", description: 'Active graph registry namespace' },
             'auto-delete': { type: 'boolean', values: 'true | false', default: 'false', description: 'Automatically deletes selected lines/nodes on Delete/Backspace unless delete-requested is preventDefault()ed' },
@@ -449,7 +449,7 @@ const ELEMENT_TAXONOMY_META = {
             'node-unselected': 'Fires on <v-graph> host (bubbles: false) when a node leaves selected state',
             'node-connected': 'Controlled connection gesture intent (bubbles: false); call graph.addLine(e.detail.line) to commit',
             'line-added': 'Fires on <v-graph> host (bubbles: false) after addLine passes lineFilter and mounts',
-            'line-removed': 'Fires on <v-graph> host (bubbles: false) when a line is removed directly or via node cascade',
+            'line-removed': 'Fires on <v-graph> (bubbles: false) when an accepted line is removed directly or via a node. Cancelling a queued line is silent.',
             'line-changed': 'Fires on <v-graph> host (bubbles: false) after setLineDetail(id, details)',
             'line-selected': 'Fires on <v-graph> host (bubbles: false) when an SVG edge enters selected state',
             'line-unselected': 'Fires on <v-graph> host (bubbles: false) when an SVG edge leaves selected state',

@@ -767,6 +767,39 @@ describe('@itharbors/ui-graph 节点图单元测试', () => {
             assert.ok(Math.abs(afterWorld.y - beforeWorld.y) < 1e-6);
         });
 
+        it('reserves line IDs across frames and leaves the graph intact on invalid imports', () => {
+            const graph = document.createElement('v-graph');
+            document.body.appendChild(graph);
+            const removed = [];
+            graph.addEventListener('line-removed', e => removed.push(e.detail.id));
+            for (const [i, id] of ['a', 'b', 'c', 'd'].entries()) {
+                graph.addNode({ type: 'node', position: { x: i * 150, y: 0 }, details: { title: id } }, id);
+            }
+            const edge = (a, b) => ({ type: 'curve', details: {}, input: { node: a }, output: { node: b } });
+            const ab = edge('a', 'b');
+            const cd = edge('c', 'd');
+            strictEqual(graph.addLine(ab, 'pending'), 'pending');
+            strictEqual(graph.addLine(cd, 'pending'), undefined);
+            strictEqual(graph.removeLine('pending'), ab);
+            deepStrictEqual(removed, []);
+            strictEqual(graph.addLine(ab, 'edge'), 'edge');
+            env.flushRAF();
+            strictEqual(graph.addLine(cd, 'edge'), undefined);
+            strictEqual(graph.getLine('edge'), ab);
+            const snapshot = graph.exportGraph();
+            for (const data of [{}, { ...snapshot, version: 2 }, { ...snapshot, nodes: {} },
+                { ...snapshot, lines: { broken: { type: 'curve' } } }]) {
+                graph.importGraph(data);
+                deepStrictEqual(graph.exportGraph(), snapshot);
+            }
+            strictEqual(graph.removeLine('edge'), ab);
+            strictEqual(graph.addLine(cd, 'edge'), 'edge');
+            graph.removeNode('a');
+            env.flushRAF();
+            strictEqual(graph.getLine('edge'), cd);
+            deepStrictEqual(removed, ['edge']);
+        });
+
         it('支持无 setTimeout(20) 同帧确定性 addNode + addLine、邻接级联删除、fitView/focusNode 与导入导出', () => {
             const { registerNode } = graphModule;
 
