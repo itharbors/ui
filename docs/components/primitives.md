@@ -116,6 +116,9 @@ element/primitives/source/
 - **交互规范**：默认 `tabindex="0"`，`role="button"`；[按钮实现](../../element/primitives/source/button/element.ts)在 `Enter` 按下或 `Space` 松开时触发原生 `click`，同一次激活只需监听 `click`。禁用或加载时拦截点击。
 
 ### 3.5 `<v-input>` —— 单行文本输入框
+
+`<v-input>` 和 `<v-number>` 都在编辑时派发 `input`，按 Enter 或失焦时仅为尚未提交的值变化派发一次 `change`。聚焦期间通过属性或 JS 写入不同的值会替换待提交内容，之后按 Enter 或失焦也不会为这次写入派发事件。受控应用在 `input` 中原样回写当前值，仍可正常提交。若在 `change` 中格式化并回填，失焦不会再次提交。详见 [React 绑定验证](../guides/verification.md#react-与移动端验证范围)。
+
 - **Observed Attributes & Properties**：
   - `value`: `string`（同时提供 JS getter/setter `$input.value` 与 Attribute 初始值）
   - `placeholder`、`name`、`maxlength`、`autocomplete`、`aria-label`
@@ -137,7 +140,7 @@ element/primitives/source/
   - `placeholder`、`min`、`max`、`step`（有限正数，缺省或无效时取 `1`）、`precision`（小数位数，接受 `0` 到 `100` 的整数）
   - `disabled`、`readonly`、`invalid`、`controls`（默认显示步进按钮，`controls="false"`、禁用或只读时隐藏）、`scrub`（布尔属性：开启后按住 `prefix` 插槽区域左右拖拽可连续微调数值，兼顾通用表单与参数面板）
 - **数值范围与精度**　未设置有效 `precision` 时，按 `step` 的十进制小数位数取整，包括科学计数法。默认步长下 `1.6` 取 `2`，步长 `1.2e-7` 对应 8 位小数。有效上下限优先于精度。原值达到边界或舍入后越界时保留准确的边界值，例如 `max="0.95" precision="0"` 时输入 `0.94` 得到 `0.95`。
-- **拖动与取消**　仅发起拖动的指针可更新数值。移动时值改变会派发 `input`，正常松开时若值有变化再派发 `change`。切换为只读或禁用、移除 `scrub`、卸载组件、收到 `pointercancel` 或丢失指针捕获都会结束拖动，保留最后有效值，取消时不派发 `change`。
+- **拖动与取消**　仅发起拖动的指针可更新数值。移动时值改变会派发 `input`，正常松开时若值有变化再派发 `change`。切换为只读或禁用、移除 `scrub`、卸载组件、收到 `pointercancel` 或丢失指针捕获都会结束拖动，保留最后有效值，取消时不派发 `change`，随后失焦也不补发。
 - **状态反射**：`[disabled]`、`[readonly]`、`[focused]`、`[invalid]`、`[scrubbing]`
 - **公共方法**：`stepUp()`、`stepDown()`、`focus()`、`blur()`
 - **Parts**：`base`、`prefix`、`input`、`stepper`、`step-up`、`step-down`、`suffix`

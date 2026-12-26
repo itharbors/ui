@@ -11,6 +11,8 @@
 
 [React 与移动端用例](../../test/p1-browser.js)通过开发依赖运行。注册元素后再渲染，使用 ref 调用 focus()，将对象数组直接交给 options 属性，自定义事件通过小写 oninput、onchange 读取 detail.value。表单取消用 onClick 中的 preventDefault()。测试包含 StrictMode 挂载、受控值更新和卸载。
 
+在 React 19.3.1 中，原生 `addEventListener` 和 JSX 小写 `oninput`、`onchange` 直接收到宿主派发的 `CustomEvent`。驼峰 `onInput`、`onChange` 收到 React 合成事件，载荷在 `event.nativeEvent.detail`。当前生成的 JSX 声明把两种写法都标为 `CustomEvent`，无法反映这个差异。建议按事件名使用小写绑定或在宿主上直接监听，同一业务回调只绑定一次。清空和展开状态使用 `onclear`、`onopen-changed`。
+
 浏览器测试使用 Chromium 触摸模拟和合成 visualViewport 变化。真实设备的键盘、缩放和浏览器焦点策略需另行验证。
 
 ## 发布前复测

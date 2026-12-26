@@ -14,7 +14,7 @@ export const CEM_PACKAGE_SIZES = {
     "primitives": {
         "package": "@itharbors/ui-primitives",
         "ownGzipKB": "8.70",
-        "ownMinKB": "32.70",
+        "ownMinKB": "32.71",
         "standaloneGzipKB": "11.48",
         "budgetGzipKB": "10.00"
     },
@@ -826,11 +826,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 3748,
-            "ownGzipBytes": 1530,
-            "ownMinKB": "3.66",
+            "ownMinBytes": 3687,
+            "ownGzipBytes": 1521,
+            "ownMinKB": "3.60",
             "ownGzipKB": "1.49",
-            "standaloneGzipKB": "4.50",
+            "standaloneGzipKB": "4.49",
             "budgetGzipKB": "1.50"
         },
         "observedAttributes": [
@@ -1145,11 +1145,11 @@ export const CEM_ELEMENTS_BY_TAG = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 4849,
-            "ownGzipBytes": 2047,
-            "ownMinKB": "4.74",
+            "ownMinBytes": 4925,
+            "ownGzipBytes": 2046,
+            "ownMinKB": "4.81",
             "ownGzipKB": "2.00",
-            "standaloneGzipKB": "4.98",
+            "standaloneGzipKB": "4.99",
             "budgetGzipKB": "2.00"
         },
         "observedAttributes": [
@@ -4496,11 +4496,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 3748,
-            "ownGzipBytes": 1530,
-            "ownMinKB": "3.66",
+            "ownMinBytes": 3687,
+            "ownGzipBytes": 1521,
+            "ownMinKB": "3.60",
             "ownGzipKB": "1.49",
-            "standaloneGzipKB": "4.50",
+            "standaloneGzipKB": "4.49",
             "budgetGzipKB": "1.50"
         },
         "observedAttributes": [
@@ -4815,11 +4815,11 @@ export const CEM_ELEMENTS = {
             "package": "@itharbors/ui-primitives"
         },
         "bundleSize": {
-            "ownMinBytes": 4849,
-            "ownGzipBytes": 2047,
-            "ownMinKB": "4.74",
+            "ownMinBytes": 4925,
+            "ownGzipBytes": 2046,
+            "ownMinKB": "4.81",
             "ownGzipKB": "2.00",
-            "standaloneGzipKB": "4.98",
+            "standaloneGzipKB": "4.99",
             "budgetGzipKB": "2.00"
         },
         "observedAttributes": [

@@ -45,36 +45,40 @@ export class InputElement extends BaseElement {
         return STYLE;
     }
 
-    #input: HTMLInputElement | null = null;
-    #clearButton: HTMLElement | null = null;
-    #val?: string;
+    #input?: HTMLInputElement;
+    #clearButton?: HTMLElement;
     #com = '';
 
     public get value(): string {
-        return this.#input?.value ?? this.#val ?? '';
+        return this.#input?.value ?? this.#com;
     }
 
     public set value(v: string) {
-        const s = v == null ? '' : String(v);
-        this.#val = s;
-        if (this.#input && this.#input.value !== s) this.#input.value = s;
-        this.#syncState();
+        const before = this.value;
+        const s = String(v ?? '');
+        if (!this.#input) this.#com = s;
+        else if (before !== s) this.#input.value = s;
+        this.#syncState(before);
     }
 
-    #syncState(): void {
-        const f = this.value.length > 0;
+    #syncState(before = this.value): void {
+        // Only an effective programmatic change replaces the pending edit.
+        const value = this.value;
+        if (before !== value) this.#com = value;
+        const f = !!value;
         this.reflectState('filled', f);
         this.reflectState('empty', !f);
         const el = this.#input;
         if (el) {
             this.#clearButton!.hidden = !f || !this.hasAttribute('clearable') || el.disabled || el.readOnly;
-            this.#form?.setFormValue(el.value);
+            this.#form?.setFormValue(value);
             this.#form?.setValidity(el.validity, el.validationMessage, el);
         }
     }
 
     protected formResetCallback() {
-        this.value = this.#com = this.getAttribute('value') || '';
+        this.value = this.getAttribute('value') || '';
+        this.#com = this.value;
     }
 
     protected formDisabledCallback(disabled: boolean) {
@@ -85,28 +89,29 @@ export class InputElement extends BaseElement {
     }
 
     #commit(e?: Event): void {
-        if (this.value !== this.#com) {
-            this.#com = this.value;
-            this.dispatch<InputValueDetail>('change', { detail: { value: this.value, originalEvent: e } });
+        const value = this.value;
+        if (value !== this.#com) {
+            this.#com = value;
+            this.dispatch<InputValueDetail>('change', { detail: { value, originalEvent: e } });
         }
     }
 
     protected onInit(): void {
         const $in = (this.#input = this.shadowRoot.querySelector('input')!);
         const $cl = (this.#clearButton = this.shadowRoot.querySelector('b')!);
-        $in.value = this.#com = this.#val ?? this.getAttribute('value') ?? '';
+        // Store the native, sanitized value before BaseElement replays attributes.
+        this.value = this.#com;
+        this.#com = $in.value;
 
-        this.data.addAttributeListener('value', (v) => {
-            if (this.value !== v) this.value = this.#com = v;
-        });
+        this.data.addAttributeListener('value', v => this.value = v);
         // The value listener above handles the property/attribute distinction.
         for (const a of (this.constructor as typeof InputElement).observedAttributes.slice(1)) {
-            this.data.addAttributeListener(a, () => {
+            this.data.addAttributeListener(a, v => {
+                const before = $in.value;
                 if (a !== 'clearable' && a !== 'invalid') {
-                    const value = this.getAttribute(a);
-                    value == null ? $in.removeAttribute(a) : $in.setAttribute(a, value);
+                    this.hasAttribute(a) ? $in.setAttribute(a, v) : $in.removeAttribute(a);
                 }
-                this.#syncState();
+                this.#syncState(before);
             });
         }
 
@@ -133,7 +138,6 @@ export class InputElement extends BaseElement {
             e.stopPropagation();
             this.clear(e);
         });
-        this.#syncState();
     }
 
     public focus(): void {
@@ -150,7 +154,7 @@ export class InputElement extends BaseElement {
 
     public clear(originalEvent?: Event): void {
         if (this.#input?.disabled || this.#input?.readOnly) return;
-        const had = this.value !== '';
+        const had = this.value;
         this.value = this.#com = '';
         this.focus();
         this.dispatch('clear', { detail: {} });

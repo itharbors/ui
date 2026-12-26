@@ -988,11 +988,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 3748,
-              "ownGzipBytes": 1530,
-              "ownMinKB": "3.66",
+              "ownMinBytes": 3687,
+              "ownGzipBytes": 1521,
+              "ownMinKB": "3.60",
               "ownGzipKB": "1.49",
-              "standaloneGzipKB": "4.50",
+              "standaloneGzipKB": "4.49",
               "budgetGzipKB": "1.50"
             },
             "observedAttributes": [
@@ -1338,11 +1338,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4849,
-              "ownGzipBytes": 2047,
-              "ownMinKB": "4.74",
+              "ownMinBytes": 4925,
+              "ownGzipBytes": 2046,
+              "ownMinKB": "4.81",
               "ownGzipKB": "2.00",
-              "standaloneGzipKB": "4.98",
+              "standaloneGzipKB": "4.99",
               "budgetGzipKB": "2.00"
             },
             "observedAttributes": [

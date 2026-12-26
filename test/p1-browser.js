@@ -2,6 +2,95 @@
 
 const assert = require('node:assert/strict');
 const esbuild = require('esbuild');
+const path = require('node:path');
+
+async function fieldCommits(context) {
+    const page = await context.newPage();
+    try {
+        await page.addScriptTag({ type: 'module', path: path.join(__dirname, '../element/primitives/bundle/ui-primitives.esm.js') });
+        for (const [tag, typed, saved] of [['v-input', 'a', 'A'], ['v-number', 7, 42]]) {
+            const key = String(typed);
+            const host = page.locator(tag);
+            const start = () => page.evaluate(async tag => {
+                await customElements.whenDefined(tag);
+                const form = document.createElement('form');
+                const el = document.createElement(tag);
+                if (tag === 'v-input') el.setAttribute('clearable', '');
+                form.append(el);
+                document.body.replaceChildren(form);
+                window.events = [];
+                for (const name of ['input', 'change', 'clear']) {
+                    el.addEventListener(name, e => window.events.push([name, e.detail.value]));
+                }
+                el.focus();
+            }, tag);
+            const check = async expected => {
+                const events = await host.evaluate(el => {
+                    el.blur();
+                    return window.events;
+                });
+                assert.deepEqual(events, expected, tag);
+            };
+            for (const enter of [false, true]) {
+                await start();
+                await host.evaluate((el, value) => { el.value = value; }, saved);
+                if (enter) await page.keyboard.press('Enter');
+                await check([]);
+
+                await start();
+                await page.keyboard.press(key);
+                if (enter) await page.keyboard.press('Enter');
+                await check([['input', typed], ['change', typed]]);
+            }
+
+            await start();
+            await page.keyboard.press(key);
+            await host.evaluate((el, value) => { el.value = value; }, saved);
+            await check([['input', typed]]);
+
+            await start();
+            await page.keyboard.press(key);
+            await page.keyboard.press('Enter');
+            await host.evaluate((el, value) => { el.value = value; }, saved);
+            await check([['input', typed], ['change', typed]]);
+
+            await start();
+            await page.keyboard.press(key);
+            if (tag === 'v-input') {
+                await host.locator('[part=clear]').click();
+                await check([['input', typed], ['clear', undefined], ['input', ''], ['change', '']]);
+                await start();
+                await page.keyboard.press(key);
+                await page.locator('form').evaluate(form => form.reset());
+                await check([['input', typed]]);
+                await start();
+                await host.evaluate(el => {
+                    el.value = ' x ';
+                    el.blur();
+                    el.focus();
+                    el.setAttribute('type', 'email');
+                });
+            } else {
+                await page.keyboard.press('Backspace');
+                await check([['input', typed], ['input', null]]);
+                for (const lock of ['disabled', 'readonly']) {
+                    await start();
+                    await page.keyboard.press(key);
+                    await host.evaluate((el, attr) => el.setAttribute(attr, ''), lock);
+                    await check([['input', typed]]);
+                }
+                await start();
+                await host.evaluate(el => {
+                    el.setAttribute('max', '5');
+                    el.setAttribute('value', '42');
+                });
+            }
+            await check([]);
+        }
+    } finally {
+        await page.close();
+    }
+}
 
 async function reactControls(context) {
     const { outputFiles } = await esbuild.build({
@@ -12,17 +101,34 @@ async function reactControls(context) {
                 import React, { useState, useRef, StrictMode } from 'react';
                 import { createRoot } from 'react-dom/client';
                 import '@itharbors/ui-primitives/input';
+                import '@itharbors/ui-primitives/number';
                 import '@itharbors/ui-primitives/button';
                 import '@itharbors/ui-primitives/select';
+                window.received = [];
+                const record = (handler, event) => {
+                    window.received.push([handler, event.type, event.detail.value]);
+                };
                 function App() {
+                    const [number, setNumber] = useState(null);
+                    const listen = set => ({
+                        oninput: e => { record('lower', e); set(e.detail.value); },
+                        onchange: e => {
+                            record('lower', e);
+                            if (e.detail.value === 'a') set('A');
+                            if (e.detail.value === 7) set(42);
+                        },
+                        onInput: e => record('camel', e.nativeEvent),
+                        onChange: e => record('camel', e.nativeEvent),
+                    });
                     const [text, setText] = useState('');
                     const [selected, setSelected] = useState('one');
                     const ref = useRef(null);
                     return <form id="example" onSubmit={e => { e.preventDefault(); window.submits++; }}>
-                        <v-input ref={ref} name="title" required value={text} oninput={e => setText(e.detail.value)}/>
+                        <v-input ref={ref} name="title" required value={text} {...listen(setText)}/>
+                        <v-number value={number} {...listen(setNumber)}/>
                         <v-select value={selected} onchange={e => setSelected(e.detail.value)}
                             options={[{ label:'One', value:'one' }, { label:'Two', value:'two' }]}/>
-                        <output>{text + '/' + selected}</output>
+                        <output data-number={number}>{text + '/' + selected}</output>
                         <v-button disabled={!text} onClick={() => { setText(''); setSelected('one'); ref.current.focus(); }}>Clear</v-button>
                         <v-button type="submit" onClick={e => e.preventDefault()}>Cancel submit</v-button>
                     </form>;
@@ -45,6 +151,31 @@ async function reactControls(context) {
         const clear = page.getByText('Clear', { exact: true });
         await clear.waitFor();
         assert.equal(await clear.getAttribute('aria-disabled'), 'true');
+        for (const [tag, typed, saved] of [['v-input', 'a', 'A'], ['v-number', 7, 42]]) {
+            const field = page.locator(tag);
+            await field.evaluate(el => {
+                window.received = [];
+                for (const type of ['input', 'change']) {
+                    el.addEventListener(type, e => window.received.push(['native', type, e.detail.value]));
+                }
+                el.focus();
+            });
+            await page.keyboard.press(String(typed));
+            // Wait for the controlled echo before confirming the edit.
+            await page.waitForFunction(value => {
+                const output = document.querySelector('output');
+                return typeof value === 'number' ? output.dataset.number === String(value) : output.textContent === value + '/one';
+            }, typed);
+            await page.keyboard.press('Enter');
+            await page.waitForFunction(([tag, saved]) => document.querySelector(tag).value === saved, [tag, saved]);
+            await field.evaluate(el => el.blur());
+            const received = await page.evaluate(() => window.received);
+            for (const handler of ['native', 'lower', 'camel']) {
+                assert.deepEqual(received.filter(([name]) => name === handler), [
+                    [handler, 'input', typed], [handler, 'change', typed],
+                ], tag + ' ' + handler);
+            }
+        }
         await page.locator('v-input input').fill('示例');
         await page.locator('v-select header').press('ArrowDown');
         await page.keyboard.press('ArrowDown');
@@ -128,4 +259,4 @@ async function mobileControls(browser, baseUrl) {
         await page.close();
     }
 }
-module.exports = { reactControls, mobileControls };
+module.exports = { fieldCommits, reactControls, mobileControls };

@@ -675,6 +675,60 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         assert.strictEqual(submitted, 1);
     });
 
+    for (const [tag, initial, edit, saved] of [['v-input', 'server', 'a', 'A'], ['v-number', 10, 7, 42]]) {
+        it(`<${tag}> 程序赋值静默，同值回写保留提交，确认后回填不重复提交`, () => {
+            require('../dist/index.js');
+            const host = document.createElement(tag);
+            host.value = saved;
+            document.body.appendChild(host);
+            assert.strictEqual(host.value, saved);
+            const inner = host.shadowRoot.querySelector('[part="input"]');
+            const events = [];
+            host.addEventListener('input', e => {
+                events.push(['input', e.detail.value]);
+                host.value = e.detail.value;
+            });
+            host.addEventListener('change', e => {
+                events.push(['change', e.detail.value]);
+                host.value = saved;
+            });
+            const enter = () => inner.dispatchEvent(new env.MockEvent('keydown', { key: 'Enter' }));
+            host.focus();
+            host.value = initial;
+            host.blur();
+            host.focus();
+            host.value = saved;
+            enter();
+            assert.deepStrictEqual(events, []);
+
+            inner.value = String(edit);
+            inner.dispatchEvent(new env.MockEvent('input', { bubbles: true }));
+            host.setAttribute('invalid', '');
+            assert.deepStrictEqual(events, [['input', edit]]);
+            enter();
+            enter();
+            host.blur();
+            assert.strictEqual(host.value, saved);
+            assert.deepStrictEqual(events, [['input', edit], ['change', edit]]);
+        });
+    }
+
+    it('<v-number> 拖动时程序回填不在松开或失焦时提交', () => {
+        require('../dist/number/index.js');
+        const host = document.createElement('v-number');
+        host.setAttribute('scrub', '');
+        document.body.appendChild(host);
+        const events = [];
+        for (const type of ['input', 'change']) host.addEventListener(type, e => events.push([type, e.detail.value]));
+        host.focus();
+        host.shadowRoot.querySelector('[part="prefix"]').dispatchEvent(new env.MockEvent('pointerdown'));
+        document.dispatchEvent(new env.MockEvent('pointermove', { clientX: 4 }));
+        host.value = 42;
+        document.dispatchEvent(new env.MockEvent('pointerup'));
+        host.blur();
+        assert.deepStrictEqual(events, [['input', 1]]);
+    });
+
     it('4. <v-input> 受控/非受控值同步、[filled]/[empty]/[focused] 状态反射与一键清空', () => {
         require('../dist/input/index.js');
 

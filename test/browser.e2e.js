@@ -1256,7 +1256,8 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                     await new Promise(requestAnimationFrame);
                     const events = [];
                     for (const name of ['input', 'change']) field.addEventListener(name, e => events.push([name, e.detail.value]));
-                    pointer(field.shadowRoot.querySelector('i'), 'pointerdown', 0);
+                    field.focus();
+                    pointer(field.shadowRoot.querySelector('[part=prefix]'), 'pointerdown', 0);
                     pointer(document, 'pointermove', 4);
                     if (mode === 'other') {
                         pointer(document, 'pointermove', 24, 2);
@@ -1276,6 +1277,7 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
                     const active = field.hasAttribute('scrubbing');
                     pointer(document, 'pointermove', 8);
                     pointer(document, 'pointerup', 8);
+                    field.blur();
                     results[mode] = { active, value: field.value, events };
                     field.remove();
                 }
@@ -1400,7 +1402,8 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         });
     });
 
-    const { reactControls, mobileControls } = require('./p1-browser');
+    const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
+    it('v-input and v-number commit user edits once and ignore programmatic updates', () => fieldCommits(context));
     it('9. React 19 controlled values, refs, keyboard and form cancellation', () => reactControls(context));
     it('10. Touch dialog, textarea autosize and simulated keyboard viewport', () => mobileControls(browser, baseUrl));
 

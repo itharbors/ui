@@ -66,7 +66,7 @@ export class NumberElement extends BaseElement {
     }
 
     #in: HTMLInputElement | null = null;
-    #val?: number | null;
+    #val: number | null = null;
     #drag?: AbortController;
     #com: number | null = null;
 
@@ -85,18 +85,28 @@ export class NumberElement extends BaseElement {
         return s && s > 0 ? s : 1;
     }
 
-    #clp(v: number): number | null {
-        return !isFinite(v)
+    #clp(v: number | string | null): number | null {
+        return v == null || v === '' || !isFinite(+v)
             ? null
-            : normalizeNumericValue(v, this.#num('min'), this.#num('max'), this.#precision(), this.#stp());
+            : normalizeNumericValue(+v, this.#num('min'), this.#num('max'), this.#precision(), this.#stp());
     }
 
     public get value(): number | null {
-        return this.#val ?? null;
+        return this.#val;
     }
 
     public set value(v: number | null) {
-        const p = v == null || (v as any) === '' ? null : this.#clp(+v);
+        const p = this.#clp(v);
+        // Controlled echoes must not acknowledge an uncommitted edit.
+        if (p !== this.#val) this.#com = p;
+        this.#write(p);
+    }
+
+    #locked() {
+        return this.hasAttribute('disabled') || this.hasAttribute('readonly');
+    }
+
+    #write(p: number | null) {
         this.#val = p;
 
         if (this.#in) {
@@ -111,11 +121,11 @@ export class NumberElement extends BaseElement {
 
     // Scrubbing always uses the initial value. Discrete steps commit immediately.
     #move(steps: number, from?: number | null) {
-        if (this.hasAttribute('disabled') || this.hasAttribute('readonly')) return;
+        if (this.#locked()) return;
         const prev = this.value;
         const commit = from === undefined;
         if (commit) from = this.#com = prev;
-        this.value = (from ?? this.#num('min') ?? 0) + steps * this.#stp();
+        this.#write(this.#clp((from ?? this.#num('min') ?? 0) + steps * this.#stp()));
         if (prev === this.value) return;
         this.dispatch('input', { detail: { value: this.value } });
         if (commit) this.#change();
@@ -137,10 +147,13 @@ export class NumberElement extends BaseElement {
         this.#in?.blur();
     }
 
-    #stop() {
-        this.#drag?.abort();
+    #stop(commit?: boolean) {
+        if (!this.#drag) return;
+        this.#drag.abort();
         this.#drag = undefined;
         this.reflectState('scrubbing', false);
+        if (commit) this.#change();
+        else this.#com = this.value;
     }
 
     protected onRemoved() {
@@ -149,10 +162,10 @@ export class NumberElement extends BaseElement {
 
     protected onInit(): void {
         const $in = (this.#in = this.shadowRoot.querySelector('input')!);
-        const canScrub = () => !$in.disabled && !$in.readOnly && this.hasAttribute('scrub');
+        const canScrub = () => !this.#locked() && this.hasAttribute('scrub');
         const sync = (value: number | null) => {
             this.value = value;
-            this.#com = this.value;
+            if (this.#locked()) this.#com = this.value;
             $in.disabled = this.hasAttribute('disabled');
             $in.readOnly = this.hasAttribute('readonly');
             if (!canScrub()) this.#stop();
@@ -164,8 +177,9 @@ export class NumberElement extends BaseElement {
         }
 
         const commit = (originalEvent: Event) => {
+            if (this.#drag) return;
             const r = $in.value.trim();
-            this.value = !r ? null : isFinite(+r) ? +r : this.#com;
+            this.#write(isFinite(+r) ? this.#clp(r) : this.#com);
             this.#change(originalEvent);
         };
 
@@ -175,13 +189,16 @@ export class NumberElement extends BaseElement {
             originalEvent.stopPropagation();
             const r = $in.value.trim();
             if (!r.endsWith('.') && isFinite(+r)) {
-                this.#val = r ? this.#clp(+r) : null;
+                this.#val = this.#clp(r);
                 this.dispatch('input', { detail: { value: this.#val, originalEvent } });
             }
         });
         $in.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') (e.preventDefault(), this.#move(e.key === 'ArrowUp' ? 1 : -1));
-            else if (e.key === 'Enter') commit(e);
+            if (e.key === 'Enter') commit(e);
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                this.#move(e.key === 'ArrowUp' ? 1 : -1);
+            }
         });
 
         this.shadowRoot.querySelectorAll('button').forEach((b, i) => {
@@ -200,14 +217,14 @@ export class NumberElement extends BaseElement {
                 if (ev.type === 'pointermove') {
                     this.#move(Math.round((ev.clientX - e.clientX) / 4), prev);
                 } else {
-                    this.#stop();
-                    if (ev.type === 'pointerup') this.#change();
+                    this.#stop(ev.type === 'pointerup');
                 }
             };
             for (const type of ['pointermove', 'pointerup', 'pointercancel', 'lostpointercapture'] as const)
                 document.addEventListener(type, handle, { capture: true, signal: this.#drag.signal });
         });
-        sync(this.#val === undefined ? this.#num('value') : this.#val);
+        // BaseElement replays the initial value attribute after onInit.
+        sync(this.value);
     }
 }
 
