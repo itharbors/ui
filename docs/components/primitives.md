@@ -66,12 +66,12 @@ element/primitives/source/
 | `./button` | `<v-button>` | 动作原语 | `<= 1.5 KB` | `1.50 KB` | 鼠标/键盘 `Enter/Space` 激活、禁用/加载态拦截、原生表单提交/重置辅助 |
 | `./input` | `<v-input>` | 录入原语 | `<= 1.5 KB` | `1.41 KB` | 单行输入受控/非受控同步、前后缀插槽、一键清空、焦点与校验状态反射 |
 | `./number` | `<v-number>` | 录入原语 | `<= 2.0 KB` | `2.00 KB` | 数值解析、`min/max/step/precision` 约束、上下键/按钮步进与横向拖拽微调（Scrub） |
-| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `0.98 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
-| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.86 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
+| `./checkbox` | `<v-checkbox>` | 布尔原语 | `<= 1.2 KB` | `0.99 KB` | 勾选、半选（`indeterminate`）、空格切换与关联文本点击 |
+| `./switch` | `<v-switch>` | 布尔原语 | `<= 1.0 KB` | `0.87 KB` | 开关轨道/滑块状态机、键盘空格/回车切换、`role="switch"` |
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.53 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.99 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.54 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `12.01 KB gzip`）。
 
 ---
 
@@ -160,6 +160,17 @@ element/primitives/source/
   - `<v-switch>`：`base`、`track`（轨道）、`thumb`（滑块圆点）、`label`
 - **Slots**：默认 `<slot>`（右侧说明标签文本）
 - **无障碍与键盘**：分别声明 `role="checkbox"` / `role="switch"` 与 `aria-checked`；聚焦按 `Space`（`<v-switch>` 额外支持 `Enter`）切换并派发 `change`（`{ checked: boolean }`）。
+
+支持包裹式标签、同级显式关联和默认插槽文本。每次直接点按控件、点按文字或聚焦后按 Space 只切换一次。应用监听控件的 `change`，读取 `event.detail.checked`。受控回写 `checked` 不再派发事件。不要在标签上再绑定切换逻辑。
+
+```html
+<label><v-checkbox name="grid"></v-checkbox> 显示网格</label>
+<v-switch id="snap" name="snap"></v-switch>
+<label for="snap">吸附到网格</label>
+<v-checkbox name="guides">显示参考线</v-checkbox>
+```
+
+动态列表可用同级的 `label[for]` 与唯一的 `id`，两种控件均适用。嵌套时，若祖先标签的 `control` 正是当前控件，控件处理点击后会取消这次点击的默认转发，避免浏览器再次激活它。点击仍正常冒泡，祖先监听器可见 `defaultPrevented`。点击标签文字时由浏览器将激活转给控件。默认插槽用于说明文本，不嵌套其他交互控件。
 
 ### 3.8 `<v-popup>` —— 零依赖浮层定位底座
 移动端有 visualViewport 时按可视范围和偏移定位，监听缩放、滚动与软键盘引发的可视区域变化。

@@ -12,6 +12,7 @@ const HTML = /*html*/`<div part="base"><i part="track"><b part="thumb"></b></i><
 const STYLE = /*css*/`
 :host { display: inline-flex; vertical-align: middle; user-select: none; outline: 0; }
 div { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ui-color-text); font-size: var(--ui-font-size); line-height: 1.4; }
+slot { display: inline; }
 :host(:disabled) { opacity: .45; }
 :host(:disabled) div { cursor: not-allowed; }
 i {

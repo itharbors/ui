@@ -1,6 +1,6 @@
 {
   "name": "@itharbors/ui-primitives",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Zero-dependency, wireframe-first Web Components UI primitives (<v-text>, <v-panel>, <v-divider>, <v-button>, <v-input>, <v-number>, <v-checkbox>, <v-switch>, <v-popup>, <v-select>).",
   "main": "./dist/index.js",
   "module": "./bundle/ui-primitives.esm.js",
@@ -119,6 +119,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@itharbors/ui-core": "^1.2.1"
+    "@itharbors/ui-core": "^1.2.2"
   }
 }

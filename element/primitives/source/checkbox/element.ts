@@ -17,6 +17,7 @@ const HTML = /*html*/`
 const STYLE = /*css*/`
 :host { display: inline-flex; vertical-align: middle; user-select: none; outline: none; }
 [part="base"] { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ui-color-text); font-size: var(--ui-font-size); line-height: 1.4; }
+slot { display: inline; }
 :host(:disabled) { opacity: .45; }
 :host(:disabled) [part="base"] { cursor: not-allowed; }
 [part="control"] {

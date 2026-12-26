@@ -114,6 +114,8 @@ export abstract class FormElement extends BaseElement {
         this.addEventListener('click', e => {
             if (this.unavailable) e.preventDefault();
             else if (!e.defaultPrevented) {
+                // A wrapping label can forward this very click back to its own control.
+                if (this.closest('label')?.control === this) e.preventDefault();
                 if (e.composedPath?.()[0] === this) this.focus();
                 activate();
             }

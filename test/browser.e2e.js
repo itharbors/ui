@@ -1410,6 +1410,8 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
     it('Optional popup exit respects veto, nested focus, reopen, reduced motion and disposal', () => require('./integration-browser').popupExit(context));
     it('Select uses the trigger border box inside a narrow dialog', () => require('./integration-browser').selectAnchor(context));
     it('React tab order, native keyboard and delegated pointer and context events', () => require('./integration-browser').button(context));
+    it('Toggle labels activate once with a mouse and Space', () => require('./toggle-labels-browser')(browser, false));
+    it('Toggle labels activate once with touch and Space', () => require('./toggle-labels-browser')(browser, true));
     it('Associated fields, labels, keyboard submission, reset and validity', () => require('./forms-browser').forms(context));
     const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
     it('v-input and v-number commit user edits once and ignore programmatic updates', () => fieldCommits(context));

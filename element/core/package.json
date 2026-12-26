@@ -1,6 +1,6 @@
 {
   "name": "@itharbors/ui-core",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Zero-dependency Web Components micro-kernel base element, dual-channel reactive DataManager, and SSR-safe theme tokens.",
   "main": "./dist/index.js",
   "module": "./bundle/ui-core.esm.js",
