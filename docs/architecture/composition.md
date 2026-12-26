@@ -107,3 +107,27 @@ itharbors-ui blueprint tab-panels textarea-field textarea-field --layout grid --
 CLI 返回的 code 是单个 HTML 文档。MCP 的 ui_get_blueprint 接受首个 id 和有序的 additionalIds 数组，以及 layout 和 density。布局默认 stack，也可选 grid。只有 Composition 类别支持拼装，整页编辑器保留自己的启动逻辑。CLI 单个 ID 不指定布局时保持原契约。MCP 省略 layout 和 additionalIds 才返回单条蓝图，空数组也会触发拼装。详见 [CLI 与 MCP](../tooling/cli-mcp.md)。
 
 拼装器只读取仓库生成的模板。不同实例使用独立的 ID、标签关联、ARIA 引用和表单字段名，拼装器对相同的绑定脚本文本去重。新增组合须使用双引号属性（当前为 `id`、`name`、`for`、`aria-controls`、`aria-labelledby`、`aria-describedby` 中的标识符加实例前缀），样式以 .ui-recipe 为根，交互在实例根内查询。不得依赖固定 ID 选择器或跨实例 DOM。独立页面使用同一份 import map，预览路由卸载时清理所有行为。
+
+## 搜索、字段与分层关闭
+
+筛选和结果导航由调用方提供。单一固定值用 v-select。输入后检索一组命令时，组合 v-input 或原生 input 与普通结果容器。无需增加第二种选择元素或依赖渲染框架。
+
+```js
+import { bindSearch } from '@itharbors/ui-primitives/behaviors/search';
+
+const search = bindSearch(field, results, {
+    trigger,
+    fallbackFocus,
+    onQuery: value => filterResults(value),
+    onSelect: (id, row) => activateResult(id, row),
+    onOpenChange: (open, reason) => observeSearch(open, reason),
+});
+search.open();
+// 应用更新候选后可立即调用 search.refresh()，卸载时调用 search.dispose()
+```
+
+- 每行用唯一、非空字符串 `data-value` 标识，内容由应用渲染，行本身不需要是按钮。禁用用 disabled 或 aria-disabled="true"。列表更新、隐藏、重排和禁用变更自动刷新。按 ID 保留活动行，无匹配时定位第一个可用项。用 `[data-active]` 设置高亮。行为维护 combobox/listbox/option 语义，跨 Shadow DOM 的活动项与受控列表依赖浏览器的 ARIA 元素引用支持。
+- open() 聚焦输入，input 调用 onQuery，程序赋值不会自动过滤。上下键循环并滚动到活动行。Enter 只选择一次，空列表不提交表单。组字期间键盘留给输入法。点击或 Enter 先关闭后通知 onSelect，允许新页面接管焦点。Esc 和 close() 回到触发器，触发器已卸载则用 fallbackFocus。Tab 和外点不抢焦点。onOpenChange 原因包括 api、trigger、input、keyboard、tab、escape、select、outside 和 disabled。
+- 标签、错误说明、原生表单的键盘提交见[字段关联与提交](../components/primitives.md#字段关联与提交)。表单保存只绑定 submit。搜索拦截的 Enter 不再提交。
+- bindDialog 与 bindPopup 共同支持 `beforeClose(reason)`、`onOpenChange(open, reason)` 和 fallbackFocus。由控制器 open()/close() 管理开合，close() 返回是否允许关闭。同步返回 false 可拒绝关闭，应用可在异步确认完成后解除拒关条件并再次调用 close()。面向弹窗的表单应在 submit 中 preventDefault，再走控制器，直接调用原生 dialog.close()、method="dialog" 或直接写 popup.open 会绕过关闭策略。销毁时调用 dispose()，bindPopup 原来的可调用清理函数仍然有效。
+- 模态范围由 showModal() 保证。将子弹层放在所属 dialog 内。Esc 和外点按打开次序只退出最上层，程序触发多层关闭时从子层开始清理。应用不要在捕获阶段抢先执行全局取消。浏览器历史、目标权限、忙碌状态和保存策略由应用持有。菜单在窄屏使用可滚动内容，图标按钮提供可访问名称。禁止用禁用外观代替真正的 disabled。

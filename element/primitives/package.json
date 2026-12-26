@@ -33,6 +33,7 @@
     "./behaviors/textarea": { "types": "./behaviors/textarea.d.mts", "import": "./behaviors/textarea.mjs" },
     "./behaviors/dialog": { "types": "./behaviors/dialog.d.mts", "import": "./behaviors/dialog.mjs" },
     "./behaviors/popup": { "types": "./behaviors/popup.d.mts", "import": "./behaviors/popup.mjs" },
+    "./behaviors/search": { "types": "./behaviors/search.d.mts", "import": "./behaviors/search.mjs" },
     "./behaviors/form": { "types": "./behaviors/form.d.mts", "import": "./behaviors/form.mjs" },
     "./behaviors/split": { "types": "./behaviors/split.d.mts", "import": "./behaviors/split.mjs" },
     ".": {

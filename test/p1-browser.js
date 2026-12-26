@@ -104,6 +104,9 @@ async function reactControls(context) {
                 import '@itharbors/ui-primitives/number';
                 import '@itharbors/ui-primitives/button';
                 import '@itharbors/ui-primitives/select';
+                import '@itharbors/ui-primitives/checkbox';
+                import '@itharbors/ui-primitives/switch';
+                window.toggles = [];
                 window.received = [];
                 window.selectEvents = [];
                 const record = (handler, event) => {
@@ -122,11 +125,17 @@ async function reactControls(context) {
                         onChange: e => record('camel', e.nativeEvent),
                     });
                     const [text, setText] = useState('');
+                    const toggle = tag => ({
+                        onchange: e => toggles.push([tag, 'lower', e.detail.checked]),
+                        onChange: e => toggles.push([tag, 'camel', e.nativeEvent.detail.checked]),
+                    });
                     const [selected, setSelected] = useState('one');
                     const ref = useRef(null);
                     return <form id="example" onSubmit={e => { e.preventDefault(); window.submits++; }}>
                         <v-input ref={ref} name="title" required value={text} {...listen(setText)}/>
                         <v-number value={number} {...listen(setNumber)}/>
+                        <v-checkbox {...toggle('check')}/>
+                        <v-switch {...toggle('switch')}/>
                         <v-select value={selected} onchange={e => setSelected(e.detail.value)}
                             onopen-changed={e => window.selectEvents.push(e.detail.open)}
                             onclear={() => window.selectEvents.push('clear')}
@@ -181,7 +190,37 @@ async function reactControls(context) {
                 ], tag + ' ' + handler);
             }
         }
-        await page.locator('v-input input').fill('示例');
+        for (const [tag, name] of [['v-checkbox', 'check'], ['v-switch', 'switch']]) {
+            const boolean = page.locator(tag);
+            await boolean.evaluate(el => {
+                window.toggles = [];
+                el.checked = true;
+                el.checked = false;
+                for (const init of [{ isComposing: true }, { keyCode: 229 }, { repeat: true }])
+                    el.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, ...init }));
+            });
+            await boolean.press('Space');
+            assert.deepEqual(await page.evaluate(() => toggles), [[name, 'lower', true], [name, 'camel', true]]);
+        }
+        const text = page.locator('v-input input');
+        await text.evaluate(el => {
+            window.received = [];
+            el.focus();
+            el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, composed: true }));
+            el.value = '中文';
+            el.setSelectionRange(1, 1);
+            el.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true, isComposing: true }));
+            el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, isComposing: true }));
+            el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, composed: true }));
+        });
+        await page.waitForFunction(() => document.querySelector('output').textContent === '中文/one');
+        assert.equal(await text.evaluate(el => el.selectionStart), 1);
+        assert.deepEqual(await page.evaluate(() => received.filter(e => e[1] === 'change')), []);
+        await page.keyboard.press('Enter');
+        await text.blur();
+        assert.deepEqual(await page.evaluate(() => received.filter(e => e[0] === 'lower')),
+            [['lower', 'input', '中文'], ['lower', 'change', '中文']]);
+        await text.fill('示例');
         await page.locator('v-select header').press('ArrowDown');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('Enter');

@@ -1307,6 +1307,7 @@ async function generateCEM(options = {}) {
 
     // 3. Measure package-level and element-level Gzip sizes
     const coreDisk = measureDiskFile('element/core/bundle/ui-core.esm.js');
+    const formDisk = measureDiskFile('element/core/bundle/form.esm.js');
     const coreThemeCssDisk = measureDiskFile('element/core/bundle/theme.css');
     const primitivesFullOwn = await measureOwnEntry('element/primitives/source/index.ts', null, true);
     const primitivesFullDisk = measureDiskFile('element/primitives/bundle/ui-primitives.esm.js');
@@ -1327,6 +1328,7 @@ async function generateCEM(options = {}) {
             ownGzipKB: coreDisk ? coreDisk.gzipKB : '3.50',
             ownMinKB: coreDisk ? coreDisk.minKB : '9.62',
             budgetGzipKB: '3.50',
+            formGzipKB: formDisk?.gzipKB ?? null,
             themeCssGzipKB: coreThemeCssDisk ? coreThemeCssDisk.gzipKB : null,
         },
         primitives: {
@@ -1968,6 +1970,8 @@ function buildBlueprintsManifest(elementsByTag, packageSizes) {
 
         // Estimate combined net Gzip footprint of core + distinct engine/primitive bundles used
         let gzipSum = parseFloat(packageSizes.core.ownGzipKB || '3.49');
+        if (bp.elements.some(tag => ['v-input', 'v-number', 'v-checkbox', 'v-switch', 'v-select'].includes(tag)))
+            gzipSum += Number(packageSizes.core.formGzipKB);
         const countedBundles = new Set();
         for (const tag of bp.elements) {
             const el = elementsByTag[tag];
@@ -2006,7 +2010,7 @@ function buildLlmsTxt(elementsByTag, designTokens, packageSizes, blueprintsManif
         '',
         '## 1. Packages & Measured Gzip Footprint',
         '',
-        `- \`@itharbors/ui-core\`: \`${packageSizes.core.ownGzipKB} KB gzip\` (budget <= ${packageSizes.core.budgetGzipKB} KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static \`@itharbors/ui-core/theme.css\` (SSR zero-FOUC).`,
+        `- \`@itharbors/ui-core\`: \`${packageSizes.core.ownGzipKB} KB gzip\` (budget <= ${packageSizes.core.budgetGzipKB} KB) — BaseElement, ShadowCache, DataManager, registerStyle, reflectState, setTheme, plus static \`@itharbors/ui-core/theme.css\` (SSR zero-FOUC). Optional \`@itharbors/ui-core/form\` adds \`${packageSizes.core.formGzipKB} KB gzip\` for form controls.`,
         `- \`@itharbors/ui-primitives\`: \`${packageSizes.primitives.ownGzipKB} KB gzip\` all 10 primitives (budget <= ${packageSizes.primitives.budgetGzipKB} KB) — Subpath auto-register (\`@itharbors/ui-primitives/<name>\`) & 100% tree-shakeable pure classes (\`@itharbors/ui-primitives/pure\`).`,
         `- \`@itharbors/ui-tree\`: \`${packageSizes.tree.ownGzipKB} KB gzip\` (budget <= ${packageSizes.tree.budgetGzipKB} KB) — \`<v-tree>\`, \`<v-tree-item>\` virtualized tree view.`,
         `- \`@itharbors/ui-graph\`: \`${packageSizes.graph.ownGzipKB} KB gzip\` (budget <= ${packageSizes.graph.budgetGzipKB} KB) — \`<v-graph>\`, \`<v-graph-node>\`, \`<v-graph-node-param>\`, plus \`flow-chart\` (\`${packageSizes.graph.presets['flow-chart'].ownGzipKB} KB\`) & \`class-diagram\` (\`${packageSizes.graph.presets['class-diagram'].ownGzipKB} KB\`) presets.`,

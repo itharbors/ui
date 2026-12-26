@@ -713,6 +713,22 @@ describe('@itharbors/ui-primitives 通用 UI 骨架组件单元测试 (Batch 1)'
         });
     }
 
+    it('<v-number> 同值属性回写保留待提交编辑', () => {
+        require('../dist/number/index.js');
+        const host = document.createElement('v-number');
+        document.body.appendChild(host);
+        const input = host.shadowRoot.querySelector('[part="input"]');
+        const changes = [];
+        host.addEventListener('input', e => host.setAttribute('value', String(e.detail.value)));
+        host.addEventListener('change', e => changes.push(e.detail.value));
+        host.focus();
+        input.value = '7';
+        input.dispatchEvent(new env.MockEvent('input'));
+        input.dispatchEvent(new env.MockEvent('keydown', { key: 'Enter' }));
+        host.blur();
+        assert.deepStrictEqual(changes, [7]);
+    });
+
     it('<v-number> 拖动时程序回填不在松开或失焦时提交', () => {
         require('../dist/number/index.js');
         const host = document.createElement('v-number');

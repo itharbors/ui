@@ -67,7 +67,7 @@ export function bindField(field, { label, description, error } = {}) {
     const refs = ['ariaLabelledByElements', 'ariaDescribedByElements'];
     for (const key of refs) {
         const old = target[key];
-        if (old?.length) undo.push(() => { target[key] = old; });
+        if (old?.length) undo.unshift(() => { target[key] = old; });
     }
     const observer = new MutationObserver(refresh);
     for (const node of [label, description, error]) {
@@ -77,16 +77,17 @@ export function bindField(field, { label, description, error } = {}) {
         if (bindings.get(field) !== binding) return;
         const invalid = !!(error && !error.hidden && error.textContent.trim());
         const hints = [description, invalid && error].filter(node => node && !node.hidden);
-        for (const node of targets) node.setAttribute('aria-invalid', String(invalid));
+        if (error) for (const node of targets) node.setAttribute('aria-invalid', String(invalid));
         if (label) field.setAttribute('aria-labelledby', identify(label));
         if (hints.length) field.setAttribute('aria-describedby', hints.map(identify).join(' '));
-        else field.removeAttribute('aria-describedby');
+        else if (description || error) field.removeAttribute('aria-describedby');
         if (target !== field) {
             // ID references cannot cross a shadow root. Use element references when supported.
             if (label) {
                 if ('ariaLabelledByElements' in target) target.ariaLabelledByElements = [label];
                 else target.setAttribute('aria-label', label.textContent.trim());
             }
+            if (!description && !error) return;
             if ('ariaDescribedByElements' in target) target.ariaDescribedByElements = hints;
             else target.setAttribute('aria-description', hints.map(node => node.textContent.trim()).join(' '));
         }

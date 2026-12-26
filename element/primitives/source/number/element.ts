@@ -122,11 +122,12 @@ export class NumberElement extends FormElement {
     #move(steps: number, from?: number | null) {
         if (this.locked) return;
         const prev = this.#val;
-        if (from === undefined) this.#com = prev;
-        this.#write(this.#clp(((from === undefined ? prev : from) ?? this.#num('min') ?? 0) + steps * this.#stp()));
+        const commit = from === undefined;
+        if (commit) from = this.#com = prev;
+        this.#write(this.#clp((from ?? this.#num('min') ?? 0) + steps * this.#stp()));
         if (prev === this.#val) return;
         this.dispatch('input', { detail: { value: this.#val } });
-        if (from === undefined) this.#change();
+        if (commit) this.#change();
     }
 
     public stepUp(): void {
@@ -166,15 +167,13 @@ export class NumberElement extends FormElement {
             if (this.locked) this.#com = this.#val;
             this.setFieldValue(this.#val);
         };
-        const reset = () => {
+        this.bindText($in, sync, () => {
             this.#stop();
             this.#write(this.#com = this.#clp(this.#num('value')));
-        };
-        this.bindText($in, sync, reset);
-        this.data.addAttributeListener('value', reset);
+        });
         this.data.addAttributeListener('scrub', sync);
-        for (const a of ['min', 'max', 'step', 'precision']) {
-            this.data.addAttributeListener(a, () => this.value = this.#val);
+        for (const a of ['value', 'min', 'max', 'step', 'precision']) {
+            this.data.addAttributeListener(a, () => this.value = a === 'value' ? this.#num(a) : this.#val);
         }
 
         const commit = (originalEvent: Event) => {

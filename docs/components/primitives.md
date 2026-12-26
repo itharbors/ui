@@ -69,7 +69,7 @@ element/primitives/source/
 | `./popup` | `<v-popup>` | 浮层底座 | `<= 2.0 KB` | `1.85 KB` | 零依赖锚点定位、Top Layer 层级逃逸（防 `overflow:hidden` 裁切）、视口边缘自动翻转（`flip`）与平移避障（`shift`） |
 | `./select` | `<v-select>` | 选择原语 | `<= 2.5 KB` | `2.49 KB` | 基于 `<v-popup>` 的下拉单选框、键盘 `↑/↓/Enter/Esc` 导航、清空与搜索匹配定位 |
 
-> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.57 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.97 KB gzip`）。
+> **整包合计实测**：`ui-primitives.esm.js` 全量 10 个组件合计仅 **`8.55 KB gzip`**（远低于 `<= 10.00 KB` 总预算红线；含 `@itharbors/ui-core` 的独立包共 `11.96 KB gzip`）。
 
 ---
 
@@ -209,7 +209,7 @@ element/primitives/source/
 | v-checkbox、v-switch | 勾选时提交 value（默认 on），未勾选缺省，required 检查勾选 | 首次挂载的 checked 和复选框 indeterminate |
 | v-select | 字符串，空串表示未选择，非空未知 ID 保留 | value 属性，或声明式 selected 选项，或空串 |
 
-重置和程序赋值不派发用户事件。受控场景还须在表单 reset 时同步应用状态。禁用字段不提交，readonly 仅适用于文本与数值，可复制并参与提交。布尔控件忽略组字和长按重复键。数值输入允许空串，input 载荷已按 step 推断的精度或显式 precision 舍入并限制到 min/max，显示在提交时格式化。无效草稿不会产生新的数值，确认时恢复上次提交。需区分非法原串和合法空值时用 `<v-input inputmode="numeric" enterkeyhint="done">` 并自行验证。两种输入都支持 enterkeyhint 和 aria-label。invalid 属性只控制样式。
+重置和程序赋值不派发用户事件。编辑中转为禁用或只读时不补交未确认的变更。选择框使用唯一字符串 value，打开期间更新 options 时按值保留高亮。方向键会将活动项滚入视口，Esc 在选择框内消费。受控场景还须在表单 reset 时同步应用状态。禁用字段不提交，readonly 仅适用于文本与数值，可复制并参与提交。布尔控件忽略组字和长按重复键。数值输入允许空串，input 载荷已按 step 推断的精度或显式 precision 舍入并限制到 min/max，显示在提交时格式化。无效草稿不会产生新的数值，确认时恢复上次提交。需区分非法原串和合法空值时用 `<v-input inputmode="numeric" enterkeyhint="done">` 并自行验证。两种输入都支持 enterkeyhint 和 aria-label。invalid 属性只控制样式。
 
 ```js
 import { bindForm, bindField } from '@itharbors/ui-primitives/behaviors/form';

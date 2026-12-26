@@ -1402,6 +1402,9 @@ describe(`Headless ${engine} E2E, 4-Layer Styling Contract & Accessibility (a11y
         });
     });
 
+    it('Independent tree actions, external split width and textarea drafts', () => require('./compositions-browser')(context));
+    it('Search refresh, IME, selection, clear and focus fallback', () => require('./layers-browser').search(context));
+    it('Nested dialogs, selections and popups close one layer with veto', () => require('./layers-browser').layers(context));
     it('Associated fields, labels, keyboard submission, reset and validity', () => require('./forms-browser').forms(context));
     const { fieldCommits, reactControls, mobileControls } = require('./p1-browser');
     it('v-input and v-number commit user edits once and ignore programmatic updates', () => fieldCommits(context));

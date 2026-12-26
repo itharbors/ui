@@ -69,7 +69,6 @@ export class SelectElement extends FormElement {
     #exp = false;
     #tr?: HTMLElement;
     #up?: (reRender?: boolean) => void;
-    #so?: (next: boolean, emit: boolean) => void;
 
     public get options(): SelectOption[] {
         return this.#opts;
@@ -81,12 +80,10 @@ export class SelectElement extends FormElement {
 
     public setOptions(list: SelectOption[]): void {
         this.#js = true;
-        this.#opts = (list || []).map((o) => ({
-            ...o,
-            value: `${o.value ?? ''}`,
-            label: `${o.label ?? o.value ?? ''}`,
-            disabled: !!o.disabled,
-        }));
+        this.#opts = (list || []).map(o => {
+            const value = String(o.value ?? '');
+            return { ...o, value, label: String(o.label ?? value), disabled: !!o.disabled };
+        });
         this.#up?.(true);
     }
 
@@ -105,7 +102,13 @@ export class SelectElement extends FormElement {
     }
 
     public set open(v: boolean) {
-        this.#so ? this.#so(!!v, false) : this.reflectState('open', !!v);
+        this.reflectState('open', !!v && !this.unavailable);
+    }
+
+    #toggle() {
+        if (this.unavailable) return;
+        this.open = !this.open;
+        this.dispatch('open-changed', { detail: { open: this.open } });
     }
 
     public clear(): void {
@@ -125,15 +128,15 @@ export class SelectElement extends FormElement {
     }
 
     protected onInit(): void {
-        const q = (s: string) => this.shadowRoot.querySelector(s) as any;
+        const q = (s: string) => this.shadowRoot.querySelector(s)!;
         const $pop = q('v-popup') as PopupElement;
         const $tr = (this.#tr = q('header') as HTMLElement);
         const $val = q('em') as HTMLElement;
         const $cl = q('b') as HTMLElement;
         const $lb = q('section') as HTMLElement;
         let idx = -1;
+        let active: string | undefined;
 
-        if (!this.#exp) this.#v = this.getAttribute('value') || '';
 
         const step = (i: number, d: 1 | -1) => {
             for (; i >= 0 && i < this.#opts.length; i += d) if (!this.#opts[i].disabled) return i;
@@ -141,6 +144,12 @@ export class SelectElement extends FormElement {
         };
 
         const up = (this.#up = (reRender?: boolean) => {
+            if (this.open && (reRender || idx < 0)) {
+                const found = this.#opts.findIndex(o => !o.disabled && o.value === (active ?? this.#v));
+                idx = found < 0 ? step(0, 1) : found;
+            }
+            if (!this.open) idx = -1;
+            active = this.#opts[idx]?.value;
             if (reRender) {
                 $lb.textContent = '';
                 if (!this.#opts.length) {
@@ -174,25 +183,14 @@ export class SelectElement extends FormElement {
             $pop.open = this.open;
             $tr.setAttribute('aria-expanded', `${this.open}`);
             this.syncFocusable($tr);
-            const list = $lb.querySelectorAll('[role=option]');
-            for (let i = 0; i < list.length; i++) {
-                const el = list[i];
-                const sel = !!(this.#v && this.#opts[i]?.value === this.#v);
-                el.setAttribute('aria-selected', `${sel}`);
+            this.#opts.forEach((o, i) => {
+                const el = $lb.children[i];
+                const sel = f && o.value === this.#v;
+                el.setAttribute('aria-selected', String(sel));
                 el.toggleAttribute('selected', sel);
                 el.toggleAttribute('active', i === idx);
-            }
-        });
-
-        const setOpen = (this.#so = (next: boolean, emit: boolean) => {
-            if ((next && this.unavailable) || this.open === next) return;
-            this.reflectState('open', next);
-            if (next) {
-                const s = this.#opts.findIndex((o) => o.value === this.#v && !o.disabled);
-                idx = s >= 0 ? s : step(0, 1);
-            }
-            up();
-            if (emit) this.dispatch('open-changed', { detail: { open: next } });
+                if (i === idx) el.scrollIntoView?.({ block: 'nearest' });
+            });
         });
 
         const pick = (i: number) => {
@@ -200,7 +198,7 @@ export class SelectElement extends FormElement {
             if (!o || o.disabled || this.unavailable) return;
             const chg = this.#v !== o.value;
             this.value = o.value;
-            setOpen(false, true);
+            if (this.open) this.#toggle();
             this.focus();
             if (chg) this.dispatch('change', { detail: { value: o.value, option: o.value ? o : null } });
         };
@@ -215,13 +213,14 @@ export class SelectElement extends FormElement {
             }
             up(true);
         };
-        const sync = () => { if (this.unavailable) setOpen(false, false); up(); };
+        const sync = () => { if (this.unavailable) this.open = false; up(); };
         this.bindControl($tr, sync, () => {
             this.#exp = this.hasAttribute('value');
             this.#v = this.getAttribute('value') || '';
-            setOpen(false, false);
+            this.open = false;
             ref();
         });
+        if (!this.#exp) this.#v = this.getAttribute('value') || '';
         ref();
         q('slot[hidden]')?.addEventListener('slotchange', ref);
 
@@ -231,25 +230,25 @@ export class SelectElement extends FormElement {
         }
 
         this.bindFocus($tr);
-        $tr.addEventListener('click', () => setOpen(!this.open, true));
+        $tr.addEventListener('click', () => this.#toggle());
         this.bindAction($lb);
         this.bindAction($cl, e => (e.stopPropagation(), this.clear()));
         this.bindKeys($tr, e => {
             const k = e.key;
             if (k === 'ArrowDown' || k === 'ArrowUp') {
                 e.preventDefault();
-                if (!this.open) return setOpen(true, true);
+                if (!this.open) return this.#toggle();
                 const d = k === 'ArrowDown' ? 1 : -1;
                 const n = step(d > 0 ? idx + 1 : idx <= 0 ? this.#opts.length - 1 : idx - 1, d);
                 if (n >= 0) ((idx = n), up());
             } else if (k === 'Enter' || k === ' ') {
                 e.preventDefault();
                 if (e.repeat) return;
-                !this.open ? setOpen(true, true) : idx >= 0 && pick(idx);
+                !this.open ? this.#toggle() : idx >= 0 && pick(idx);
             } else if (k === 'Escape' && this.open) {
                 e.preventDefault();
                 e.stopPropagation();
-                setOpen(false, true);
+                this.#toggle();
             } else if (!k[1] && !e.ctrlKey && !e.metaKey) {
                 const h = this.#opts.findIndex((o) => !o.disabled && o.label.toLowerCase().startsWith(k.toLowerCase()));
                 if (h >= 0) this.open ? ((idx = h), up()) : pick(h);
@@ -259,7 +258,7 @@ export class SelectElement extends FormElement {
 
     protected onMounted(signal: AbortSignal): void {
         document.addEventListener('pointerdown', e => {
-            if (this.open && !e.composedPath?.().includes(this)) this.#so?.(false, true);
+            if (this.open && !e.composedPath?.().includes(this)) this.#toggle();
         }, { signal });
     }
 }

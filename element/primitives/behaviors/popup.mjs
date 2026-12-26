@@ -1,3 +1,5 @@
+import { layerFor } from './layers.mjs';
+
 // Bind one trigger and one content region. The last opened layer owns Escape.
 const stacks = new WeakMap();
 const bindings = new WeakMap();
@@ -6,6 +8,8 @@ export function bindPopup(popup, kind, options = {}) {
     const trigger = popup.querySelector(':scope > [slot="anchor"]');
     const content = popup.querySelector(':scope > :not([slot])');
     const doc = popup.ownerDocument;
+    const layer = layerFor(popup);
+    const { beforeClose, onOpenChange, fallbackFocus } = options;
     const layers = stacks.get(doc) ?? [];
     stacks.set(doc, layers);
     const { closeOnEscape = true, closeOnOutside = true, closeOnFocusOut = true, restoreFocus = true } = options;
@@ -18,41 +22,53 @@ export function bindPopup(popup, kind, options = {}) {
         item.closest('[role="menu"]') === content && !item.matches('[disabled],[aria-disabled="true"]'));
     const listen = (el, event, fn) => el.addEventListener(event, fn, { signal });
     let timer;
-    function close(restore = false) {
+    function close(restore = false, reason = 'api', force = false) {
         clearTimeout(timer);
-        if (!popup.open && !layers.includes(popup)) return;
+        if (!popup.open && !layers.includes(popup)) return true;
+        if (!force && beforeClose?.(reason) === false) return false;
         for (const child of [...layers].reverse()) {
-            if (child !== popup && popup.contains(child)) bindings.get(child)?.close();
+            if (child !== popup && popup.contains(child) && !bindings.get(child)?.close(false, reason, force)) return false;
         }
+        layer.hide();
         const index = layers.indexOf(popup);
         if (index >= 0) layers.splice(index, 1);
         popup.open = false;
         if (!tip) trigger.setAttribute('aria-expanded', 'false');
-        if (restore && restoreFocus && !tip) trigger.focus();
+        if (restore && restoreFocus && !tip) (trigger.isConnected ? trigger : fallbackFocus)?.focus();
+        if (!force) onOpenChange?.(false, reason);
+        return true;
     }
-    function open(last = false) {
+    function open(last = false, reason = 'api') {
+        if (signal.aborted) return;
         clearTimeout(timer);
-        if (!popup.open) {
+        if (!layers.includes(popup)) {
             popup.open = true;
             layers.push(popup);
+            layer.show();
+            onOpenChange?.(true, reason);
         }
         if (tip) return;
         trigger.setAttribute('aria-expanded', 'true');
         if (menu) items().at(last ? -1 : 0)?.focus();
         else content.querySelector('[data-initial-focus]')?.focus();
     }
-    close();
-    if (!tip) trigger.setAttribute('aria-expanded', 'false');
-    listen(doc, 'keydown', e => {
-        if (!closeOnEscape || e.key !== 'Escape' || e.defaultPrevented || layers.at(-1) !== popup) return;
-        e.preventDefault();
-        close(true);
-    });
-    listen(doc, 'pointerdown', e => {
-        if (closeOnOutside && !e.composedPath().includes(popup)) close();
-    });
+    if (popup.open) open();
+    else if (!tip) trigger.setAttribute('aria-expanded', 'false');
+    const escape = event => {
+        if (popup.open && layer.escape(event) && closeOnEscape) close(true, 'escape');
+    };
+    listen(popup, 'keydown', escape);
+    listen(doc, 'keydown', escape);
+    doc.addEventListener('pointerdown', e => {
+        if (!popup.open || !layer.top(e) || e.composedPath().includes(popup)) return;
+        const nested = layers.some(el => el !== popup && el.contains(popup));
+        if (closeOnOutside && !close(nested, 'outside')) e.preventDefault();
+        // Firefox can deliver focusout after a child popover has already disappeared.
+        if (nested) e.preventDefault();
+    }, { signal, capture: true });
     listen(popup, 'focusout', e => {
-        if (closeOnFocusOut && !popup.contains(e.relatedTarget) && (!tip || !popup.matches(':hover'))) close();
+        if (closeOnFocusOut && layer.top() && !popup.contains(e.relatedTarget) && (!tip || !popup.matches(':hover')))
+            close(false, 'focusout');
     });
     if (tip) {
         listen(trigger, 'focus', () => open());
@@ -65,24 +81,31 @@ export function bindPopup(popup, kind, options = {}) {
             if (!trigger.matches(':focus')) timer = setTimeout(close, 150);
         });
     } else {
-        listen(trigger, 'click', () => popup.open ? close(true) : open());
+        listen(trigger, 'click', () => popup.open ? close(true, 'trigger') : open(false, 'trigger'));
         listen(content, 'click', e => {
             if (e.target.closest('v-popup') !== popup) return;
             const item = e.target.closest('[data-dismiss], [role="menuitem"]');
             if (!item || item.matches('[aria-disabled="true"]')) return;
             let owner = bindings.get(popup);
             while (owner.menu && owner.parent()?.menu) owner = owner.parent();
-            owner.close(true);
+            owner.close(true, 'dismiss');
         });
     }
     if (menu) {
+        content.addEventListener('click', event => {
+            if (event.target.closest('[role="menuitem"]:is([disabled],[aria-disabled="true"])')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, { signal, capture: true });
         listen(trigger, 'keydown', e => {
+            if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
             if (parent()?.menu ? e.key !== 'ArrowRight' : !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
             e.preventDefault();
             open(e.key === 'ArrowUp');
         });
         listen(content, 'keydown', e => {
-            if (e.defaultPrevented || e.target.closest('[role="menu"]') !== content) return;
+            if (e.isComposing || e.keyCode === 229 || e.defaultPrevented || e.target.closest('[role="menu"]') !== content) return;
             if (e.key === 'ArrowLeft' && parent()?.menu) {
                 e.preventDefault();
                 close(true);
@@ -99,9 +122,11 @@ export function bindPopup(popup, kind, options = {}) {
     function dispose() {
         if (bindings.get(popup)?.dispose !== dispose) return;
         controller.abort();
-        close();
+        close(false, 'api', true);
         bindings.delete(popup);
     }
     bindings.set(popup, { dispose, close, parent, menu });
-    return dispose;
+    return Object.assign(dispose, {
+        dispose, open: () => open(), close: () => !signal.aborted && close(true),
+    });
 }

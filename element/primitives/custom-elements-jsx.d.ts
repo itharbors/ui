@@ -230,14 +230,14 @@ export interface SelectElementJSXProps extends Omit<UiPrimitivesBaseHTMLAttribut
     /** Form data key */
     name?: string;
     options?: SelectOption[];
+    'onopen-changed'?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
+    /** @deprecated React does not bind this spelling. Use onopen-changed. */
+    onOpenChanged?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
     onclear?: (event: CustomEvent<Record<string, never>>) => void;
     /** @deprecated React does not bind this spelling. Use onclear. */
     onClear?: (event: CustomEvent<Record<string, never>>) => void;
     onchange?: (event: CustomEvent<SelectChangeDetail>) => void;
     onChange?: (event: CustomEvent<SelectChangeDetail>) => void;
-    'onopen-changed'?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
-    /** @deprecated React does not bind this spelling. Use onopen-changed. */
-    onOpenChanged?: (event: CustomEvent<SelectOpenChangedDetail>) => void;
 }
 
 type ReactFieldProps<P, E> = {

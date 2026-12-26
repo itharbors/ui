@@ -179,6 +179,7 @@ const graph = document.querySelector('v-graph')!;
 graph.fitView(32);
 
 const field: React.JSX.IntrinsicElements['v-input'] = {
+    ref: instance => instance?.select(),
     oninput: e => e.detail.value.trim(),
     onInput: e => e.nativeEvent.detail.value.trim(),
     onChange: e => {
@@ -204,7 +205,7 @@ export const SampleView = () => (
         <v-switch checked onChange={(e) => { const c: boolean = e.nativeEvent.detail.checked; void c; }} />
         <v-popup open placement="bottom-start" flip shift />
         <v-select options={[{ value: 'a', label: 'Alpha' }]} onChange={(e) => { const opt = e.nativeEvent.detail.option; void opt; }} />
-        <v-tree selection-mode="multiple" draggable-items onitem-drop={(e) => e.detail.position} />
+        <v-tree onfold-changed={e => e.detail.fold} onselection-changed={e => e.detail.selectedIds} selection-mode="multiple" draggable-items onitem-drop={(e) => e.detail.position} />
         <v-graph type="flow-chart" auto-delete onnode-connected={(e) => e.detail.line.input.node} />
     </v-panel>
 );

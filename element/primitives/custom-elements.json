@@ -1390,9 +1390,9 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 4801,
-              "ownGzipBytes": 2046,
-              "ownMinKB": "4.69",
+              "ownMinBytes": 4768,
+              "ownGzipBytes": 2044,
+              "ownMinKB": "4.66",
               "ownGzipKB": "2.00",
               "standaloneGzipKB": "5.78",
               "budgetGzipKB": "2.00"
@@ -2363,6 +2363,13 @@
           ],
           "events": [
             {
+              "name": "open-changed",
+              "type": {
+                "text": "CustomEvent<SelectOpenChangedDetail>"
+              },
+              "description": "Fires on user open or dismiss toggle"
+            },
+            {
               "name": "clear",
               "type": {
                 "text": "CustomEvent<{}>"
@@ -2375,13 +2382,6 @@
                 "text": "CustomEvent<SelectChangeDetail>"
               },
               "description": "Fires when user selects a new option or clears value"
-            },
-            {
-              "name": "open-changed",
-              "type": {
-                "text": "CustomEvent<SelectOpenChangedDetail>"
-              },
-              "description": "Fires on user open or dismiss toggle"
             }
           ],
           "slots": [
@@ -2447,11 +2447,11 @@
               "package": "@itharbors/ui-primitives"
             },
             "bundleSize": {
-              "ownMinBytes": 6163,
-              "ownGzipBytes": 2551,
-              "ownMinKB": "6.02",
+              "ownMinBytes": 6183,
+              "ownGzipBytes": 2554,
+              "ownMinKB": "6.04",
               "ownGzipKB": "2.49",
-              "standaloneGzipKB": "7.69",
+              "standaloneGzipKB": "7.68",
               "budgetGzipKB": "2.50"
             },
             "observedAttributes": [
@@ -2478,6 +2478,18 @@
             ],
             "eventContracts": [
               {
+                "name": "open-changed",
+                "type": {
+                  "text": "CustomEvent<SelectOpenChangedDetail>"
+                },
+                "description": "Fires on user open or dismiss toggle",
+                "detailType": "SelectOpenChangedDetail",
+                "detailShape": "{ open: boolean }",
+                "bubbles": true,
+                "cancelable": true,
+                "isNativeEvent": false
+              },
+              {
                 "name": "clear",
                 "type": {
                   "text": "CustomEvent<{}>"
@@ -2497,18 +2509,6 @@
                 "description": "Fires when user selects a new option or clears value",
                 "detailType": "SelectChangeDetail",
                 "detailShape": "{ value: string; option: SelectOption | null }",
-                "bubbles": true,
-                "cancelable": true,
-                "isNativeEvent": false
-              },
-              {
-                "name": "open-changed",
-                "type": {
-                  "text": "CustomEvent<SelectOpenChangedDetail>"
-                },
-                "description": "Fires on user open or dismiss toggle",
-                "detailType": "SelectOpenChangedDetail",
-                "detailShape": "{ open: boolean }",
                 "bubbles": true,
                 "cancelable": true,
                 "isNativeEvent": false
